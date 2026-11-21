@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9Yu0blkfZRRwHwFQIoV5PtVn0CnbckTZHM41dL02q5A='; style-src 'sha256-/SZVBr9+oNOFM2MPszn1MpoYdDSyvDxs+DXP2ywKb2M='; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lhv7+CSpmFjEq4Fmva2jeCCiNQPpDMYTtrBlaZMsvSQ='; style-src 'sha256-LPm9CwUcJGleJjC3xTZpsLi56765Kv2RfK1vAmnaTFA='; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>duskcode Workshop</title>
-<meta name="description" content="Plugins, skills, packs and agents for duskcode, checked and signed. Install them from Plugins, Workshop in the app.">
+<meta name="description" content="Plugins, skills, packs, agents and connectors for duskcode, checked and signed. Install them from Plugins, Workshop in the app.">
 <link rel="icon" href="img/mark-64.png" type="image/png">
 <style>
 :root {
@@ -68,7 +68,10 @@ h1 span { color: var(--amber); }
   font: 16px inherit; padding: 10px 0; outline: none;
 }
 .search input::placeholder { color: var(--muted); }
-.count { color: var(--muted); font-size: 14px; margin: 12px 0 0; min-height: 22px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
+.tabs button { min-width: 0; color: var(--soft); font: inherit; font-size: var(--small); }
+.tabs button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.count { color: var(--muted); font-size: 14px; margin: 12px 0; min-height: 22px; }
 
 /* The install path: what to do in the app, since this page installs nothing. */
 .install {
@@ -105,7 +108,7 @@ h2 { font-size: clamp(26px, 3.6vw, 34px); letter-spacing: -.015em; margin: 0 0 1
 /* The cover carries its own top radius inside the 1px border. */
 .frame { aspect-ratio: 40 / 21; border-radius: 11px 11px 0 0; overflow: hidden; background: var(--raised); }
 .frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
-.ph { width: 100%; height: 100%; display: grid; place-items: center; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); color: rgba(150,149,174,.6); border-radius: inherit; }
+.ph { width: 100%; height: 100%; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 105%, #40345b, transparent 75%), linear-gradient(145deg, var(--raised), var(--panel)); box-shadow: inset 0 0 0 1px var(--line); color: rgba(150,149,174,.6); border-radius: inherit; }
 .body { display: flex; flex-direction: column; gap: 4px; padding: 12px 12px 8px; }
 .name { display: flex; align-items: center; gap: 8px; height: 22px; }
 .name h3 { flex: 1; min-width: 0; margin: 0; font-size: var(--body); font-weight: 600; line-height: 22px; }
@@ -125,8 +128,8 @@ h2 { font-size: clamp(26px, 3.6vw, 34px); letter-spacing: -.015em; margin: 0 0 1
 .foot .meta { margin-left: auto; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .tier { display: inline-flex; align-items: center; gap: 4px; font-size: var(--meta); font-weight: 500; white-space: nowrap; }
 .t-official { color: var(--accent); }
+.t-verified { color: var(--info); }
 .t-community { color: var(--muted); }
-.empty { grid-column: 1 / -1; color: var(--muted); margin: 0; }
 
 /* An item's details open over the page, so a card never grows. */
 dialog {
@@ -181,9 +184,8 @@ footer span { margin-right: auto; }
     </nav>
     <div class="hero">
       <h1>The <span>Workshop</span> of duskcode</h1>
-      <p class="lead">Plugins, skills, packs and agents. A plugin runs in its own sandbox, sees none of your keys and reaches only the sites it names; skills and agents are text.</p>
+      <p class="lead">Plugins, skills, packs, agents and connectors. A plugin runs in its own sandbox, sees none of your keys and reaches only the sites it names; skills and agents are text.</p>
       <label class="search" hidden><input id="search" type="search" placeholder="Search the Workshop" autocomplete="off" aria-label="Search the Workshop"></label>
-      <p class="count" id="count" aria-live="polite"></p>
       <div class="install" role="group" aria-labelledby="install-title">
         <h2 id="install-title">Install in duskcode</h2>
         <ol>
@@ -200,7 +202,16 @@ footer span { margin-right: auto; }
 <main>
 <section aria-label="Items">
   <div class="wrap">
-    <noscript><p class="noscript">This is the Workshop of duskcode: plugins, skills, packs and agents on a list signed with a key built into duskcode. Drawing the list here needs JavaScript; the list itself is <a href="index.json">index.json</a>. To install an item, open duskcode, go to Plugins, then Workshop, and search its name.</p></noscript>
+    <noscript><p class="noscript">This is the Workshop of duskcode: plugins, skills, packs, agents and connectors on a list signed with a key built into duskcode. Drawing the list here needs JavaScript; the list itself is <a href="index.json">index.json</a>. To install an item, open duskcode, go to Plugins, then Workshop, and search its name.</p></noscript>
+    <div class="tabs" id="kinds" role="group" aria-label="Filter by item kind" hidden>
+      <button class="btn" type="button" data-kind="all" aria-pressed="true">All</button>
+      <button class="btn" type="button" data-kind="plugin" aria-pressed="false">Plugins</button>
+      <button class="btn" type="button" data-kind="skill" aria-pressed="false">Skills</button>
+      <button class="btn" type="button" data-kind="pack" aria-pressed="false">Packs</button>
+      <button class="btn" type="button" data-kind="agent" aria-pressed="false">Agents</button>
+      <button class="btn" type="button" data-kind="connector" aria-pressed="false">Connectors</button>
+    </div>
+    <p class="count" id="count" role="status" hidden></p>
     <div class="items" id="items"></div>
   </div>
 </section>
@@ -245,8 +256,8 @@ footer span { margin-right: auto; }
 // The list is third-party data: every value goes in as text, never as markup.
 var SYSTEMS = { macos: 'macOS', linux: 'Linux', windows: 'Windows' };
 var CLIENTS = { gui: 'Desktop', tui: 'Terminal', web: 'Browser' };
-var KINDS = { plugin: 'Plugin', pack: 'Pack', skill: 'Skill', agent: 'Agent' };
-var FORMATS = [1, 2];
+var KINDS = { plugin: 'Plugin', pack: 'Pack', skill: 'Skill', agent: 'Agent', connector: 'Connector' };
+var FORMATS = [1, 2, 3];
 var COVER = /^covers\/[A-Za-z0-9._-]+\.(webp|png)$/;
 // "Official" is true only for the list this address serves: the one signed with the key
 // built into duskcode. A copy of the page on another host serves another list.
@@ -255,15 +266,20 @@ var SVG = 'http://www.w3.org/2000/svg';
 // Constant glyphs, 16 px tier marks and 40 px placeholders: [viewBox size, filled, path].
 var GLYPHS = {
   official: [16, true, 'M8 1 2.5 3v4.6c0 3.2 2.2 6 5.5 7.4 3.3-1.4 5.5-4.2 5.5-7.4V3L8 1Zm-.8 9.6L4.6 8l1-1 1.6 1.6 3.3-3.3 1 1-4.3 4.3Z'],
+  verified: [16, false, 'M8 1.5 13.5 4v4.3c0 2.7-2.3 5.2-5.5 6.2-3.2-1-5.5-3.5-5.5-6.2V4L8 1.5ZM5.5 8l1.7 1.7 3.3-3.3'],
   community: [16, false, 'M6 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM1.5 13.5c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4M10.5 3.2a2.5 2.5 0 0 1 0 4.6M12 9.8c1.5.5 2.5 1.8 2.5 3.7'],
   plugin: [40, false, 'M15 6h10v7h7v10h-5a4 4 0 1 0 0 8h5v3H8V13h7V6Z'],
   pack: [40, false, 'M6 13 20 6l14 7-14 7L6 13Zm0 7 14 7 14-7M6 27l14 7 14-7'],
   skill: [40, false, 'M11 5h13l6 6v24H11V5Zm13 0v6h6M16 19h9M16 25h9'],
+  connector: [40, false, 'M15 7v8m10-8v8M12 15h16v5a8 8 0 0 1-8 8 8 8 0 0 1-8-8v-5Zm8 13v6'],
   agent: [40, false, 'M20 8a6 6 0 1 1 0 12 6 6 0 0 1 0-12ZM8 34c0-7 5.4-11 12-11s12 4 12 11']
 };
-var TIERS = { official: 'Official', community: 'Community' };
+var TIERS = { official: 'Official', verified: 'Verified', community: 'Community' };
 var listTier = tierFor(location.origin + location.pathname);
 var all = [];
+var members = [];
+var selected = 'all';
+var catalogStatus = 'Loading the Workshop…';
 var returnTo = null;
 
 function tierFor(address) {
@@ -306,12 +322,44 @@ function own(map, key) { return Object.prototype.hasOwnProperty.call(map, key) ?
 
 function arr(value) { return Array.isArray(value) ? value : []; }
 
-function kindOf(item) { return own(KINDS, item.kind) ? item.kind : 'plugin'; }
+function kindOf(item) { return item.kind === undefined ? 'plugin' : (own(KINDS, item.kind) && item.kind); }
 
-function tierMark() {
-  var mark = el('span', 'tier t-' + listTier);
-  mark.appendChild(glyph(listTier));
-  mark.appendChild(el('span', '', TIERS[listTier]));
+// Older signed Workshop packs have a member list but no member type. Match known
+// Workshop identities exactly. Pinned packs can identify members by their signed paths.
+var WORKSHOP_PACKS = 'https://github.com/DroBov1Tya/duskcode-workshop/tree/main/packs/';
+var LEGACY_SKILL_PACKS = [
+  'anthropic', 'duskcode-engineering', 'nvidia', 'openai',
+  'dev-workflow-skills', 'duskcode-security', 'gpu-computing-skills', 'web-builder-skills'
+];
+
+function packMembers(item) {
+  var files = new Set(arr(item.upstream && item.upstream.files).map(function (file) {
+    return file && file.to;
+  }));
+  var workshop = item.homepage === WORKSHOP_PACKS + item.name;
+  var legacy = workshop && (item.name === 'duskcode-agents' ? 'agent'
+    : LEGACY_SKILL_PACKS.includes(item.name) ? 'skill' : null);
+  return Array.from(new Set(arr(item.skills))).filter(function (name) {
+    return typeof name === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(name);
+  }).map(function (name) {
+    var skill = files.has(name + '/SKILL.md'), agent = files.has(name + '/AGENT.md');
+    var kind = files.size ? (skill !== agent && (skill ? 'skill' : 'agent')) : legacy;
+    return kind ? { name: name, kind: kind, pack: item } : null;
+  }).filter(Boolean);
+}
+
+function entryTier(item, sourceTier) {
+  var entry = item.pack || item;
+  var thirdParty = entry.badge === 'verified'
+    || (typeof entry.author === 'string' && !['duskcode', 'DroBov1Tya'].includes(entry.author));
+  return sourceTier === 'official' && thirdParty ? 'verified' : sourceTier;
+}
+
+function tierMark(item) {
+  var tier = entryTier(item, listTier);
+  var mark = el('span', 'tier t-' + tier);
+  mark.appendChild(glyph(tier));
+  mark.appendChild(el('span', '', TIERS[tier]));
   return mark;
 }
 
@@ -355,10 +403,12 @@ function card(item) {
   name.appendChild(title);
   name.appendChild(el('span', 'kind', KINDS[kindOf(item)]));
   body.appendChild(name);
-  body.appendChild(el('p', 'desc', item.description || ''));
+  body.appendChild(el('p', 'desc', item.pack ? 'Included in ' + item.pack.name : item.description || ''));
   var foot = el('div', 'foot');
-  foot.appendChild(tierMark());
-  if (item.category) foot.appendChild(el('span', 'meta', item.category));
+  foot.appendChild(tierMark(item));
+  var source = item.pack || item;
+  var category = source.category || arr(source.categories)[0];
+  if (category) foot.appendChild(el('span', 'meta', category));
   body.appendChild(foot);
   node.appendChild(body);
   return node;
@@ -409,28 +459,62 @@ function details(item, from) {
   sheet.appendChild(cover(item));
   var title = el('h2', '', item.name);
   title.id = 'item-name';
-  title.appendChild(el('code', '', item.version || ''));
+  if (item.version) title.appendChild(el('code', '', item.version));
   sheet.appendChild(title);
   var facts = el('div', 'facts'), items = arr(item.skills);
-  facts.appendChild(tierMark());
-  facts.appendChild(el('span', '', KINDS[kind] + (kind === 'pack' ? ' of ' + items.length : '')));
-  if (item.category) facts.appendChild(el('span', '', item.category));
+  facts.appendChild(tierMark(item));
+  facts.appendChild(el('span', '', KINDS[kind]));
+  var categories = arr(item.categories);
+  if (categories.length || item.category) facts.appendChild(el('span', '', categories.join(', ') || item.category));
+  if (item.author) facts.appendChild(el('span', '', item.author));
+  if (item.license) facts.appendChild(el('span', '', item.license));
   sheet.appendChild(facts);
-  sheet.appendChild(el('p', '', item.description || ''));
-  if (kind === 'plugin') {
+  if (item.description) sheet.appendChild(el('p', '', item.description));
+  if (item.pack) {
+    sheet.appendChild(block('Included in a pack', 'Install ' + item.pack.name + ' to add this ' + kind + '.'));
+  } else if (kind === 'connector') {
+    var server = item.server || {};
+    if (server.url) sheet.appendChild(block('Remote MCP server', server.url));
+    if (server.command) sheet.appendChild(block('Runs on your computer', [server.command].concat(arr(server.args)).join(' ')));
+    var auth = own({ none: 'No sign-in required', oauth: 'Sign in with your account', key: 'API key or token' }, server.auth);
+    if (auth) sheet.appendChild(block('Authentication', auth));
+    if (server.run_by) sheet.appendChild(block('Maintained by', own({ vendor: 'Service provider', community: 'Community' }, server.run_by) || server.run_by));
+    if (server.reaches) sheet.appendChild(block('What it can access', server.reaches));
+  } else if (kind === 'plugin') {
     var systems = arr(item.platforms).map(function (s) { return own(SYSTEMS, s) || s; });
     var clients = arr(item.clients).map(function (c) { return own(CLIENTS, c) || c; });
     sheet.appendChild(block('Runs on', (systems.length ? systems.join(', ') : 'Every system') + ' · ' + (clients.length ? clients.join(', ') : 'every client')));
     var lines = consent(item);
     sheet.appendChild(block('What it may access', lines.length ? list(lines) : 'Nothing beyond its own folder.'));
+    var servers = arr(item.mcp).filter(function (server) { return server && server.name; });
+    if (servers.length) sheet.appendChild(block('MCP servers', list(servers.map(function (server) {
+      var endpoint = server.url || [server.command].concat(arr(server.args)).join(' ').trim();
+      return endpoint ? server.name + ' (' + endpoint + ')' : server.name;
+    }))));
+    if (arr(item.programs).length) sheet.appendChild(block('Programs', list(item.programs)));
+    if (items.length) sheet.appendChild(block('Included skills', list(items)));
+  } else if (kind === 'pack' && items.length) {
+    var contained = packMembers(item);
+    var memberKind = contained.length === items.length && contained.every(function (member) {
+      return member.kind === contained[0].kind;
+    }) ? contained[0].kind : null;
+    sheet.appendChild(block(memberKind === 'skill' ? 'Included skills' : memberKind === 'agent' ? 'Included agents' : 'Pack contents', list(items)));
   } else {
-    sheet.appendChild(block('What it holds', items.length ? list(items) : 'Text only.'));
-    sheet.appendChild(block('What it may access', 'Nothing: it is text the model reads and runs nothing.'));
+    sheet.appendChild(block('Content', kind === 'agent' ? 'Agent instructions' : kind === 'skill' ? 'Skill instructions' : 'Pack'));
   }
-  sheet.appendChild(installStep(item.name));
-  if (/^https:\/\//.test(item.homepage || '')) {
-    var source = el('a', 'source', 'Source and notes');
-    source.href = item.homepage;
+  sheet.appendChild(installStep(item.pack ? item.pack.name : item.name, kind));
+  var links = [kind === 'connector' && item.server && item.server.docs, item.homepage, item.source,
+    item.pack && item.pack.homepage, item.pack && item.pack.source];
+  var href = links.find(function (url) {
+    if (typeof url !== 'string' || !/^https:\/\//i.test(url) || url.replace(HIDDEN, '') !== url) return false;
+    try {
+      var parsed = new URL(url);
+      return parsed.protocol === 'https:' && !parsed.username && !parsed.password;
+    } catch (_) { return false; }
+  });
+  if (href) {
+    var source = el('a', 'source', kind === 'connector' ? 'Connector documentation' : item.pack ? 'Pack source and notes' : 'Source and notes');
+    source.href = href;
     source.rel = 'noopener noreferrer';
     sheet.appendChild(source);
   }
@@ -439,13 +523,20 @@ function details(item, from) {
   close.focus();
 }
 
-function installStep(name) {
-  var box = el('div', 'how-to'), text = el('p', '', 'In duskcode: Plugins, then Workshop, and search ');
+function installStep(name, kind) {
+  var prefix = kind === 'connector'
+    ? 'In Dusk 0.77 or later, open Plugins, then Workshop, and search '
+    : 'In duskcode, open Plugins, then Workshop, and search ';
+  var box = el('div', 'how-to'), text = el('p', '', prefix);
   text.appendChild(el('code', '', name));
   box.appendChild(text);
   var copy = el('button', 'btn', 'Copy name');
   copy.type = 'button';
   copy.addEventListener('click', function () {
+    if (!navigator.clipboard) {
+      copy.textContent = 'Copy unavailable';
+      return;
+    }
     navigator.clipboard.writeText(String(name).replace(HIDDEN, '')).then(
       function () { copy.textContent = 'Copied'; },
       function () { copy.textContent = 'Copy failed'; });
@@ -455,19 +546,33 @@ function installStep(name) {
 }
 
 function show() {
-  var words = document.getElementById('search').value.trim().toLowerCase();
-  var shown = all.filter(function (p) {
-    var text = [p.name, p.description, p.category, KINDS[kindOf(p)]].concat(arr(p.tags)).join(' ');
-    return !words || text.toLowerCase().indexOf(words) !== -1;
+  var grid = document.getElementById('items'), count = document.getElementById('count');
+  if (catalogStatus) {
+    grid.replaceChildren();
+    count.textContent = catalogStatus;
+    return;
+  }
+  var query = document.getElementById('search').value.trim().toLowerCase();
+  // All shows installable entries. Member cards appear in their kind's view, with
+  // the containing pack as their install target.
+  var entries = selected === 'skill' || selected === 'agent' ? all.concat(members) : all;
+  var category = entries.filter(function (item) { return selected === 'all' || kindOf(item) === selected; });
+  var shown = category.filter(function (item) {
+    var source = item.pack || item;
+    var text = [item.name, source.name, source.description, source.category, source.author, KINDS[kindOf(item)]]
+      .concat(arr(source.tags), arr(source.categories), kindOf(item) === 'pack' ? arr(item.skills) : [])
+      .join(' ').toLowerCase();
+    return query.split(/\s+/).every(function (word) { return text.includes(word); });
   });
-  var grid = document.getElementById('items');
-  grid.replaceChildren.apply(grid, shown.map(card));
-  if (!shown.length) grid.appendChild(el('p', 'empty', all.length ? 'Nothing matches.' : 'No items yet.'));
-  document.getElementById('count').textContent = shown.length + ' of ' + all.length + ' items';
-}
-
-function failed(text) {
-  document.getElementById('items').replaceChildren(el('p', 'empty', text));
+  shown.sort(function (a, b) { return a.name.localeCompare(b.name); });
+  var cards = document.createDocumentFragment();
+  shown.forEach(function (item) { cards.appendChild(card(item)); });
+  grid.replaceChildren(cards);
+  var label = selected === 'all' ? 'items' : KINDS[selected].toLowerCase() + 's';
+  count.textContent = !category.length ? 'No ' + label + ' in this catalog yet.'
+    : !shown.length ? 'No ' + label + ' match your search.'
+    : shown.length + ' of ' + category.length + ' ' + (category.length === 1
+      ? (selected === 'all' ? 'item' : KINDS[selected].toLowerCase()) : label);
 }
 
 var dialog = document.getElementById('item');
@@ -477,17 +582,39 @@ dialog.addEventListener('click', function (event) { if (event.target === dialog)
 dialog.addEventListener('close', function () { if (returnTo && returnTo.isConnected) returnTo.focus(); });
 document.querySelector('.search').hidden = false;
 document.getElementById('search').addEventListener('input', show);
+var filters = document.getElementById('kinds');
+filters.hidden = false;
+document.getElementById('count').hidden = false;
+filters.querySelectorAll('button').forEach(function (button) {
+  button.addEventListener('click', function () {
+    selected = button.dataset.kind;
+    filters.querySelectorAll('button').forEach(function (tab) {
+      tab.setAttribute('aria-pressed', String(tab === button));
+    });
+    show();
+  });
+});
+show();
 
 fetch('index.json', { cache: 'no-cache' })
   .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(function (index) {
-    if (FORMATS.indexOf(index.format) === -1) return failed('This list is in a format this page does not read.');
-    all = (Array.isArray(index.plugins) ? index.plugins : [])
-      .filter(function (p) { return p && typeof p.name === 'string'; })
-      .sort(function (a, b) { return a.name < b.name ? -1 : 1; });
+    if (!index || !Array.isArray(index.plugins)) throw new Error('Invalid catalog');
+    if (!FORMATS.includes(index.format)) {
+      catalogStatus = 'This catalog format is unsupported.';
+      return show();
+    }
+    all = index.plugins.filter(function (item) {
+      return item && typeof item.name === 'string' && kindOf(item);
+    });
+    members = all.filter(function (item) { return kindOf(item) === 'pack'; }).flatMap(packMembers);
+    catalogStatus = '';
     show();
   })
-  .catch(function () { failed('The list did not load. Try again in a moment.'); });
+  .catch(function () {
+    catalogStatus = 'The Workshop could not load. Reload the page to try again.';
+    show();
+  });
 </script>
 </body>
 </html>
