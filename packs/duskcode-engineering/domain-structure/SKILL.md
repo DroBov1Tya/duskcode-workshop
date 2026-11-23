@@ -111,8 +111,9 @@ beside them and keep the mandated files thin.
 ## Audit
 
 1. List every directory with its file count, and every source file with its line count,
-   sorted by size. Read each front door and the first lines of suspicious files; read
-   excerpts, not whole files.
+   sorted by size, for example
+   `git ls-files -z '*.rs' | xargs -0 wc -l | sort -rn | head -40`. Read each front
+   door and the first lines of suspicious files; read excerpts, not whole files.
 2. Flag: root files that are features; grab-bag modules; files past about 400 lines
    with more than one reason to change (name the reasons); directories with no door doc
    or with one file; imports that reach past a door; layer-named groups; a concept
@@ -131,9 +132,9 @@ beside them and keep the mandated files thin.
   those for later.
 - Keep old import paths working through the door when callers are many; remove the
   alias in a later change.
-- Move with the version-control move command so history follows. One commit per
-  restructure that builds, passes lint and the full tests. Check the working tree first;
-  never move files others are editing without agreement.
+- Move with the version-control move command (`git mv`) so history follows. One commit
+  per restructure that builds, passes lint and the full tests. Check the working tree
+  first; never move files others are editing without agreement.
 - Update the map document in the same commit. Ask before a restructure that touches
   many packages or public import paths.
 
@@ -146,6 +147,9 @@ explain itself; where tests live; the known exceptions and why. No file lists, n
 function names. Update it in the commit that adds, removes, renames or splits a
 directory; an edit inside a file never touches it. When the map and the tree disagree,
 the tree is right and the map is a bug to fix now.
+
+This is not the `.tree/` map of the `project-tree` skill: that one records what each
+path does, as dated observations; `structure.md` states the rules and the shape.
 
 ## Before finishing a change
 

@@ -1,6 +1,6 @@
 ---
 name: systematic-debugging
-description: Find the root cause of a bug, failing test, crash or wrong output before changing code. Use when something behaves unexpectedly, a fix did not hold, or the cause is not yet proven.
+description: Find the root cause of a bug, failing test, crash or wrong output before changing code. Use when something behaves unexpectedly, a fix did not hold, or the cause is not yet proven; skip it when the cause is already shown and only the fix remains.
 source: "dusk_code"
 author: "Neil Ermak"
 license: MIT
@@ -13,7 +13,7 @@ shown, not while it is guessed.
 
 ## 1. Pin the symptom
 
-- State expected and actual behaviour in one sentence each.
+- State expected and actual behavior in one sentence each.
 - Collect the exact error, stack trace, log lines and inputs. Read them in full; the
   first error usually matters more than the last.
 - Reproduce it with one command through `run_command`. A bug that cannot be reproduced
@@ -27,8 +27,8 @@ shown, not while it is guessed.
   the path, or read them in a debugger, until the first wrong value is found.
 - Compare with a working case: an older commit, a similar code path, a passing test.
   `git bisect` finds the change that broke it when a good commit is known.
-- Search the code with `rg` for the function, the error text and the other callers
-  before assuming the code that failed is the code at fault.
+- Search the code with `search_files` for the function, the error text and the other
+  callers before assuming the code that failed is the code at fault.
 
 ## 3. Prove the cause
 
@@ -49,7 +49,7 @@ Stop and reconsider when:
   green. See the `test-driven-development` skill for the loop.
 - Fix the cause, not the symptom: no retry, sleep or broad catch that hides it, unless
   the cause is outside the code and that is stated.
-- Look for the same mistake elsewhere with `rg`.
+- Look for the same mistake elsewhere with `search_files`.
 - Run the full relevant suite, not only the new test, and remove temporary logging.
 
 ## Report
