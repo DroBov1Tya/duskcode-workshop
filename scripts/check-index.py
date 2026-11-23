@@ -23,7 +23,9 @@ only skills, packs and agents pinned upstream, no pictures or stars; a company's
 name is only a warning there, since the name is its author's. `--fetch` downloads the
 pinned files of every entry, or of the entries named, and checks each as duskcode does
 before it writes anything: size, SHA-256, UTF-8 text without NUL, and SKILL.md's front
-matter as the skill graph reads it.
+matter as the skill graph reads it. A connector from a pinned release (docs/connectors.md)
+is refused outside a signed list's Official items; `--fetch` downloads each of its
+platform archives and checks its SHA-256 and that the binary it names is a file in it.
 """
 
 import hashlib
@@ -147,6 +149,63 @@ def raw(n, url, limit):
             if attempt == 5:
                 fail(n, f"{url}: {getattr(error, 'reason', error)}")
             time.sleep(2 ** attempt)
+
+
+# Where a release archive may be served from: GitHub, then its release asset hosts.
+RELEASE_HOSTS = {"github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com"}
+MAX_RELEASE_BYTES = 256 * 1024 * 1024
+
+
+def fetch_release(n, release):
+    """Every platform's archive of a release connector, downloaded from github.com/<repo>/
+    releases/download/<tag>/<file> as duskcode does (https, redirects to GitHub's asset hosts
+    only, a size cap), checked against its SHA-256, and its entries read: relative paths
+    only, no link, and the binary a file in it."""
+    import io
+    import tarfile
+    import urllib.parse
+    import urllib.request
+    import zipfile
+
+    class Redirects(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            parsed = urllib.parse.urlsplit(newurl)
+            if parsed.scheme != "https" or parsed.hostname not in RELEASE_HOSTS:
+                fail(n, f"the release redirected to {parsed.scheme}://{parsed.hostname}, not a GitHub asset host")
+            return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+    opener = urllib.request.build_opener(Redirects)
+    for target, asset in release["assets"].items():
+        url = f"https://github.com/{release['repository']}/releases/download/{release['tag']}/{asset['file']}"
+        request = urllib.request.Request(url, headers={"User-Agent": "duskcode-workshop-check"})
+        try:
+            with opener.open(request, timeout=120) as response:
+                data = response.read(MAX_RELEASE_BYTES + 1)
+        except OSError as error:
+            fail(n, f"{url}: {error}")
+        if len(data) > MAX_RELEASE_BYTES:
+            fail(n, f"{asset['file']} is over {MAX_RELEASE_BYTES} bytes")
+        if hashlib.sha256(data).hexdigest() != asset["sha256"]:
+            fail(n, f"{asset['file']} is not the archive the list pins")
+        try:
+            if asset["file"].endswith(".zip"):
+                with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                    # Some zip tools write `\` between parts; duskcode reads it as `/`.
+                    names = [(i.filename.replace("\\", "/"), i) for i in archive.infolist()]
+                    entries = [(name, not name.endswith("/"),
+                                (i.external_attr >> 16) & 0o170000 == 0o120000) for name, i in names]
+            else:
+                with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
+                    entries = [(m.name, m.isfile(), not (m.isfile() or m.isdir())) for m in archive.getmembers()]
+        except (OSError, EOFError, tarfile.TarError, zipfile.BadZipFile) as error:
+            fail(n, f"{asset['file']} cannot be read: {error}")
+        for path, _, odd in entries:
+            parts = path.rstrip("/").split("/")
+            if path.startswith("/") or ":" in parts[0] or ".." in parts or odd:
+                fail(n, f"{asset['file']}: {path} is absolute, climbs out, or is a link or device")
+        if (asset["binary"], True, False) not in [(p.rstrip("/"), f, o) for p, f, o in entries]:
+            fail(n, f"{asset['file']} holds no file {asset['binary']}")
+    return len(release["assets"])
 
 
 def check_pins(root):
@@ -277,6 +336,11 @@ def check(path, root=ROOT, unsigned=False, fetch=None):
                 fail(n, "a connector's name is a word of a-z, 0-9 and -")
             if why := repo.server_problems(n, e.get("server")):
                 sys.exit(why[0])
+            if "release" in e["server"]:
+                if unsigned or index["format"] != 3 or e.get("badge") != "official":
+                    fail(n, "a release binary comes only from the signed official list, as an Official item")
+                if fetch is not None and (not fetch or n in fetch):
+                    fetched += fetch_release(n, e["server"]["release"])
         elif "server" in e:
             fail(n, "only a connector names a server")
         elif not e.get("downloads") and "upstream" not in e:

@@ -34,10 +34,24 @@ UNAFFILIATED = "not affiliated with or endorsed by"
 # A connector to a hosted service copies nothing here; the service's own terms apply.
 VENDOR_TERMS = "LicenseRef-vendor-terms"
 # What a connector's server may say, as duskcode's reader takes it (store/connector.rs).
-SERVER_FIELDS = {"url", "command", "args", "auth", "secrets", "docs", "run_by", "reaches"}
+SERVER_FIELDS = {"url", "command", "release", "args", "auth", "secrets", "docs", "run_by", "reaches"}
 CONNECTOR_FIELDS = {"name", "version", "description", "server"}
 RUNNERS = {"npx": "@", "uvx": "==="}
 MAX_SECRETS = 4
+# A local server from a pinned GitHub release (docs/connectors.md, "A release binary"):
+# one archive per platform, named by its Rust target triple, with its SHA-256 and the path
+# of the binary inside it. Only the official list's Official items may carry one.
+RELEASE_FIELDS = {"repository", "tag", "assets"}
+ASSET_FIELDS = {"file", "sha256", "binary"}
+TARGETS = ("x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "x86_64-apple-darwin",
+           "aarch64-apple-darwin", "x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc")
+GITHUB_REPOSITORY = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/[A-Za-z0-9._-]{1,100}$")
+RELEASE_TAG = re.compile(r"^v?[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]{1,40})?$")
+RELEASE_FILE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}\.(?:tar\.gz|zip)$")
+SHA256 = re.compile(r"^[0-9a-f]{64}$")
+BINARY_PART = re.compile(r"^[A-Za-z0-9._+-]{1,64}$")
+MAX_BINARY_PATH = 200
+MAX_BINARY_DEPTH = 8
 MAX_ARGS = 16
 
 WORD = re.compile(r"^[a-z0-9-]{1,32}$")
@@ -262,20 +276,26 @@ def public_https(url):
 
 
 def server_problems(name, server):
-    """A connector's `server`: an https address on a public host, or npx/uvx with a package
-    pinned to one exact version; how it signs in; the names of its secrets, never values."""
+    """A connector's `server`: an https address on a public host, npx/uvx with a package
+    pinned to one exact version, or a GitHub release pinned to one tag with the SHA-256 of
+    each platform's archive; how it signs in; the names of its secrets, never values."""
     if not isinstance(server, dict) or set(server) - SERVER_FIELDS:
         return [f"{name}: server holds {' '.join(sorted(SERVER_FIELDS))}, nothing else"]
     found = []
     url, command, args = server.get("url"), server.get("command"), server.get("args") or []
     auth, secrets = server.get("auth", "none"), server.get("secrets") or []
-    if (url is None) == (command is None):
-        found.append(f"{name}: a server has a url or a command, not both")
+    release = server.get("release")
+    if [url, command, release].count(None) != 2:
+        found.append(f"{name}: a server has one of a url, a command or a release")
     elif url is not None:
         if not public_https(url):
             found.append(f"{name}: the url is not https on a named public host")
         if args:
             found.append(f"{name}: a remote server has no args")
+    elif release is not None:
+        found += release_problems(name, release)
+        if not isinstance(args, list) or len(args) > MAX_ARGS or not all(line_ok(a) for a in args):
+            found.append(f"{name}: args are up to {MAX_ARGS} plain lines")
     else:
         found += command_problems(name, command, args)
         line = " ".join([command, *args])
@@ -299,6 +319,54 @@ def server_problems(name, server):
         found.append(f"{name}: run_by is vendor or community")
     if not line_ok(server.get("reaches")):
         found.append(f"{name}: reaches is one plain line of up to {MAX_LINE}: what the agent reaches")
+    return found
+
+
+def binary_path_ok(path, windows):
+    """A relative path inside the archive, `/` between its parts: no absolute path, no `.`
+    or `..`, plain names only; `.exe` exactly on Windows."""
+    if not isinstance(path, str) or not 0 < len(path) <= MAX_BINARY_PATH:
+        return False
+    parts = path.split("/")
+    return len(parts) <= MAX_BINARY_DEPTH \
+        and all(p not in (".", "..") and BINARY_PART.match(p) for p in parts) \
+        and parts[-1].lower().endswith(".exe") == windows
+
+
+def release_problems(name, release):
+    """A pinned GitHub release: owner/name on github.com, one exact tag (never latest),
+    and for each platform the archive's file name, its SHA-256 and the binary inside it."""
+    if not isinstance(release, dict) or set(release) != RELEASE_FIELDS:
+        return [f"{name}: a release holds {' '.join(sorted(RELEASE_FIELDS))}, nothing else"]
+    found = []
+    repository, tag, assets = release["repository"], release["tag"], release["assets"]
+    if not isinstance(repository, str) or not GITHUB_REPOSITORY.match(repository) \
+            or repository.split("/")[1] in (".", ".."):
+        found.append(f"{name}: the release's repository is owner/name on github.com")
+    if not isinstance(tag, str) or not RELEASE_TAG.match(tag):
+        found.append(f"{name}: the release's tag is one exact version, v1.2.3, never latest")
+    if not isinstance(assets, dict) or not assets:
+        return found + [f"{name}: a release names an archive for at least one platform"]
+    files = set()
+    for target, asset in assets.items():
+        if target not in TARGETS:
+            found.append(f"{name}: {target} is not one of the platforms {' '.join(TARGETS)}")
+            continue
+        if not isinstance(asset, dict) or set(asset) != ASSET_FIELDS:
+            found.append(f"{name}: {target} holds {' '.join(sorted(ASSET_FIELDS))}, nothing else")
+            continue
+        file = asset["file"]
+        if not isinstance(file, str) or not RELEASE_FILE.match(file):
+            found.append(f"{name}: {target}: the file is a plain .tar.gz or .zip name of the release")
+        elif file in files:
+            found.append(f"{name}: {target}: {file} is named for two platforms")
+        else:
+            files.add(file)
+        if not isinstance(asset["sha256"], str) or not SHA256.match(asset["sha256"]):
+            found.append(f"{name}: {target}: the sha256 is 64 lowercase hex digits")
+        if not binary_path_ok(asset["binary"], "-windows-" in target):
+            found.append(f"{name}: {target}: the binary is a plain relative path inside the archive, "
+                         "with / between its parts, ending in .exe on Windows only")
     return found
 
 
@@ -339,6 +407,9 @@ def connector_problems(folder, meta):
         found.append(f"{name}: the description is one line of up to {MAX_TEXT} characters")
     elif badge(meta.get("author")) == "verified" and UNAFFILIATED not in doc["description"].lower():
         found.append(f"{name}: the description of somebody else's server says \"{UNAFFILIATED} <author>\"")
+    server = doc["server"]
+    if isinstance(server, dict) and "release" in server and badge(meta.get("author")) != "official":
+        found.append(f"{name}: a release binary is listed only as the owner's own work, with the Official badge")
     if {p.name for p in folder.iterdir()} - {"connector.yml", ".DS_Store"}:
         found.append(f"{name}: a connector's folder holds only connector.yml")
     return found + server_problems(name, doc["server"]) + credit_problems(

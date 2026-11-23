@@ -38,6 +38,8 @@ next list; nothing reaches users before that.
 - A connector is the exception for names: it is named for the service it connects to,
   and its description says it is that service's own server. Its cover still names what
   the service is for, never the service ([connectors.md](connectors.md)).
+- A connector that runs a release binary (`server.release`) is listed only as the owner's
+  own work, with the Official badge ([connectors.md](connectors.md#a-release-binary)).
 - The description of somebody else's work ends with "Not affiliated with or endorsed by
   <author>."
 - No license, or one that does not allow copying (anything outside MIT, Apache-2.0,
