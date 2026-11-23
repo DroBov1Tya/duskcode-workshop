@@ -1,6 +1,6 @@
 ---
 name: concurrency-engineer
-description: Async execution, ownership, races, cancellation, attempt fencing and bounded resource use.
+description: "Async execution, ownership, cancellation and bounded resource use. Use for a suspected race, deadlock, lost wake-up, stale attempt or leak on cancel, or to design locking, queues and task lifecycle. Not for general performance tuning."
 entry: false
 links: []
 skills: [duskcode-engineering/systematic-debugging]
