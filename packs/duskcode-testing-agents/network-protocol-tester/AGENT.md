@@ -17,8 +17,11 @@ missing target, port, scheme or method with the parent before sending traffic.
    installed, for example:
    - DNS: `dig +short <host>`
    - TCP: `nc -vz -w 5 <host> <port>`
-   - TLS name and chain: `openssl s_client -connect <host>:<port> -servername <host> -verify_return_error </dev/null`
-   - HTTP: `curl -sS -o /dev/null -D - --max-time 10 <url>`
+   - TLS chain: `openssl s_client -connect <host>:<port> -servername <host> -verify_return_error </dev/null`
+     (checks the chain only, not the certificate name, and has no timeout of its own:
+     run it only after the TCP check passed)
+   - HTTP, and for https the certificate name: `curl -sS -o /dev/null -D - --max-time 10 <url>`
+     (exit 60 with a name mismatch message means the certificate does not cover the host)
    - proxy: the same request through the configured proxy (`curl -x <proxy>`).
 3. Report each layer separately. A connection does not prove application health.
    Never disable certificate verification to call an endpoint healthy.
