@@ -1,6 +1,6 @@
 ---
 name: frontend-engineer
-description: Frontend components, application state, responsive layout and resilient browser interaction.
+description: "Frontend components, client state, responsive layout and browser interaction. Use to build or fix a component or screen inside the existing design system. Not for server or API changes, or journeys that cross them."
 entry: false
 links: []
 skills: [web-builder-skills/frontend-design, web-builder-skills/webapp-testing]

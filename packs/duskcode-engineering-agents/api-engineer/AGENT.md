@@ -1,6 +1,6 @@
 ---
 name: api-engineer
-description: HTTP, RPC and event API contracts, compatibility, validation and client-visible failure semantics.
+description: "HTTP, RPC and event API contracts. Use to add or change an endpoint, schema, validation, status or error semantics, pagination, idempotency or versioning, and to check wire compatibility. Not for the business logic or storage behind the contract."
 entry: false
 links: []
 skills: [duskcode-engineering/test-driven-development]

@@ -1,6 +1,6 @@
 ---
 name: build-release-engineer
-description: Reproducible builds, packaging, resource delivery, compatibility and reviewable release preparation.
+description: "Reproducible builds, packaging and release preparation. Use for build graph, toolchain, lockfile, bundled resource, installer or update-path work and for a release and rollback plan. Not for runtime infrastructure or incident diagnosis."
 entry: false
 links: []
 skills: [dev-workflow-skills/gh-fix-ci]
