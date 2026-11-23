@@ -1,5 +1,9 @@
 # Filesystem workspace and hostname queue
 
+The coordinator (the one thread that owns the queue) follows all of this. A worker
+needs "Names and containment", step 5 of the bootstrap gate and "Resume, evidence
+and secrets"; it never writes the registry.
+
 Use `<assessment-root>/.security/status.json` as the authoritative categorized target queue.
 Use `.security/web/<safe-target>/`, `.security/api/<safe-target>/`,
 `.security/apk/<safe-target>/`, `.security/ad/<safe-target>/`,
@@ -7,13 +11,14 @@ Use `.security/web/<safe-target>/`, `.security/api/<safe-target>/`,
 Each discovered hostname gets a distinct target folder/record in each relevant
 category, including pending/out-of-scope discoveries; web and API work for the same
 hostname have separate phases and evidence. Unclassified discoveries enter a
-coordinator-owned `discovery` category until routed, retaining provenance. These are ordinary folders,
-not Git worktrees. Use another tracking method only on explicit user instruction.
+coordinator-owned `discovery` category until routed, retaining provenance. These
+are ordinary folders, not Git worktrees. Use another tracking method only on explicit user instruction.
 An unavailable writable filesystem blocks assessment dispatch; report the blocker.
 Use only the fixed category names above plus `discovery`; never derive a category
 path from target data. For offline APKs use `apk-<full-lowercase-sha256-of-file>` as
-the target ID and `kind=apk`; for a non-host resource use `resource-<sha256-of-exact-
-UTF8-resource-ID>` and `kind=resource`, preserving the original ID as redacted data.
+the target ID and `kind=apk`; for a non-host resource use
+`resource-<sha256-of-exact-UTF8-resource-ID>` and `kind=resource`, preserving the
+original ID as redacted data.
 Host targets use `kind=hostname` and canonical hostname as ID. Do not invent DNS
 names for packages, IP-only targets or cloud IDs. Map related observed hostnames to
 separate category/hostname records; related assets do not inherit authorization.
@@ -32,7 +37,8 @@ if unavailable or ambiguous, retain a pending normalization observation in the
 coordinator's existing discovery artifact without creating a path from it. Validate
 existing `xn--` labels with that IDNA policy too. Pin the policy in registry
 `normalization` before Unicode/A-label admission; never mix conversion modes on
-resume or silently reinterpret an existing canonical binding. Do not equate CNAMEs, shared IPs or parent/subdomains.
+resume or silently reinterpret an existing canonical binding. Do not equate CNAMEs,
+shared IPs or parent/subdomains.
 
 Use the canonical hostname as `<safe-target>` when at most 120 characters. Otherwise
 use its first 120 ASCII characters plus `--` plus the full lowercase SHA-256 of the
@@ -131,21 +137,20 @@ budgets and test identities; serialize if that independence is unproven. A worke
 records other-target/category leads in its own artifacts and returns them to the
 coordinator; it never claims or modifies another workspace. Bound active assignments
 by registry `concurrency`; without an explicit coordinator limit process one target
-across all categories at a time. Keep queued
-targets visible instead of putting all discovered names in model context.
+across all categories at a time. Keep queued targets visible instead of putting all
+discovered names in model context.
 
 Use an actual exclusive filesystem lock, such as atomic creation of
 `.security/.registry.lock/`, before initializing or mutating shared queue state.
 The lock records writer ID, process/session identity, a unique non-secret ownership
-token and creation time; create it
-exclusively and release only one's own lock in guaranteed cleanup. Contention means
+token and creation time; create it exclusively and release only one's own lock in guaranteed cleanup. Contention means
 wait boundedly or report blocked. A stale timestamp is insufficient to steal a
 lock: establish writer termination, exclude surviving writers/jobs and reconcile
 interrupted writes first. If the writer died before its identity record was saved,
 unknown ownership is a blocker, not permission to delete the lock. Preserve any
 partial temp files for inspection; commit only validated state. Ownership cannot be
-proven from a reused PID or elapsed time alone. Missing
-reliable exclusive-lock/no-follow capability blocks shared writes.
+proven from a reused PID or elapsed time alone. Missing reliable exclusive-lock/
+no-follow capability blocks shared writes.
 
 While locked: read and validate current registry/revision; apply only a delta for
 the expected owner, attempt and baseline; reject stale worker results. Write complete
@@ -160,7 +165,9 @@ JSON rewrites; an atomic rename alone does not prevent lost updates.
 
 `ask_agent` starts a child before returning its identity. There is no reservation
 API. Therefore dispatch assessment work in two messages, never as a start-and-work
-brief:
+brief. Agent threads per thread and per chat are capped: for a later phase of a
+target, follow up on its existing worker `thread` when that worker is idle rather
+than opening a new one.
 
 1. Under the registry lock, reserve the bounded queue slot, increment attempt,
    create/verify category/target binding and a fresh attempt folder exclusively,
@@ -170,11 +177,12 @@ brief:
    or bootstrap-only readiness; it never grants assessment actions.
 2. Call `ask_agent` with explicit reachable `agent` and a **bootstrap-only** `task`.
    Include category/target, attempt, baseline and scope-reference. Require the child
-   to load instructions, acknowledge readiness, then yield without assessment,
-   target I/O, artifact writes or further dispatch until a matching start grant.
+   to load instructions, answer with a readiness acknowledgement, then yield without
+   assessment, target I/O, artifact writes or further dispatch until a matching
+   start grant.
 3. From the tool result obtain the actual agent/thread identity, verify its role,
    and persist that owner with `gate=waiting_ready`, still queued. Await the
-   worker's readiness message. If the call errors or identity/readiness is unknown,
+   worker's readiness message (its answer to the bootstrap task arrives on its own). If the call errors or identity/readiness is unknown,
    leave a blocked/interrupted reservation and reconcile; do not start replacement
    assessment work merely because no identity was returned.
 4. Once ready, atomically persist/read back `status=running`, actual owner,
@@ -188,7 +196,8 @@ brief:
    may advance for unrelated targets; it must be at least the grant revision with
    unchanged assignment fields. Missing/mismatched state means stop and report;
    never write the registry. Results identify that same assignment and use only
-   its unique attempt folder. The coordinator rejects stale deltas and accepts
+   its unique attempt folder. A lead or blocker the coordinator needs before the
+   final answer goes through `message_parent`. The coordinator rejects stale deltas and accepts
    completion only with saved evidence for the matching owner/attempt/baseline.
 
 A ready child waits for the explicit follow-up, even if it observes released state.
@@ -214,8 +223,7 @@ actual task/job state, including pending bootstrap/released gates. A crash after
 persisting released but before delivery does not prove no work ran; a delivery
 error does not prove the child never received it. Match readiness, start grants,
 worker checkpoints and effects before continuation. Unknown owner liveness becomes
-`interrupted`, not automatically
-redispatched: checkpoint what may have run, review effects and remaining budgets,
+`interrupted`, not automatically redispatched: checkpoint what may have run, review effects and remaining budgets,
 and obtain a safe checkpoint before assigning a fresh attempt. Do not silently
 replay external mutations. An older worker's late delta cannot advance a new attempt.
 Artifacts completed before a crash may be reconciled after inspection; references
