@@ -24,8 +24,9 @@ name is only a warning there, since the name is its author's. `--fetch` download
 pinned files of every entry, or of the entries named, and checks each as duskcode does
 before it writes anything: size, SHA-256, UTF-8 text without NUL, and SKILL.md's front
 matter as the skill graph reads it. A connector from a pinned release (docs/connectors.md)
-is refused outside a signed list's Official items; `--fetch` downloads each of its
-platform archives and checks its SHA-256 and that the binary it names is a file in it.
+is `kind: release-connector`, and refused outside a signed list's Official items; `--fetch`
+downloads each of its platform archives and checks its size, SHA-256, entries and that the
+binary it names is a file in it.
 """
 
 import hashlib
@@ -47,7 +48,11 @@ DOWNLOAD = {"os", "arch", "url", "sha256", "size"}
 WORD = re.compile(r"^[a-z0-9-]{1,32}$")
 NAME = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 SHA = re.compile(r"^[0-9a-f]{64}$")
-KINDS = {"plugin", "skill", "pack", "agent", "connector"}
+KINDS = {"plugin", "skill", "pack", "agent", "connector", "release-connector"}
+# A connector that runs a pinned release binary is listed as `release-connector`: a
+# duskcode up to 0.77 skips an entry of a kind it does not know, but refuses the whole list
+# over a `connector` whose server holds a field it does not know, such as `release`.
+CONNECTORS = {"connector", "release-connector"}
 # What format 3 adds to an entry; all of them or none.
 CREDIT = {"author", "license", "source", "categories", "badge"}
 # What format 3 adds to a plugin: what it runs and adds, checked against its manifest.
@@ -153,16 +158,22 @@ def raw(n, url, limit):
 
 # Where a release archive may be served from: GitHub, then its release asset hosts.
 RELEASE_HOSTS = {"github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com"}
-MAX_RELEASE_BYTES = 256 * 1024 * 1024
+# duskcode's caps (store/connector/release.rs, store/unpack.rs): the archive, what it
+# unpacks to, its entries, and here a deadline for each whole download.
+MAX_RELEASE_BYTES = repo.MAX_RELEASE_BYTES
+MAX_UNPACKED_BYTES = 256 * 1024 * 1024
+MAX_ARCHIVE_ENTRIES = 4000
+RELEASE_DEADLINE = 300
 
 
 def fetch_release(n, release):
     """Every platform's archive of a release connector, downloaded from github.com/<repo>/
     releases/download/<tag>/<file> as duskcode does (https, redirects to GitHub's asset hosts
-    only, a size cap), checked against its SHA-256, and its entries read: relative paths
-    only, no link, and the binary a file in it."""
+    only, a size cap, a deadline), checked against its SHA-256 and size, and its entries
+    read under duskcode's caps: relative paths only, no link, and the binary a file in it."""
     import io
     import tarfile
+    import time
     import urllib.parse
     import urllib.request
     import zipfile
@@ -174,29 +185,56 @@ def fetch_release(n, release):
                 fail(n, f"the release redirected to {parsed.scheme}://{parsed.hostname}, not a GitHub asset host")
             return super().redirect_request(req, fp, code, msg, headers, newurl)
 
+    def download(url, limit):
+        """The body, read in pieces against an overall deadline, not only a per-read one."""
+        deadline = time.monotonic() + RELEASE_DEADLINE
+        request = urllib.request.Request(url, headers={"User-Agent": "duskcode-workshop-check"})
+        chunks, total = [], 0
+        try:
+            with opener.open(request, timeout=60) as response:
+                while chunk := response.read(1 << 20):
+                    total += len(chunk)
+                    if total > limit:
+                        fail(n, f"{url} is over {limit} bytes")
+                    if time.monotonic() > deadline:
+                        fail(n, f"{url} took over {RELEASE_DEADLINE} s")
+                    chunks.append(chunk)
+        except OSError as error:
+            fail(n, f"{url}: {error}")
+        return b"".join(chunks)
+
+    def tar_entries(data):
+        """Entries of a .tar.gz, read as a stream: no more than duskcode unpacks, in entries
+        or in decompressed bytes, so a small archive cannot make this read gigabytes."""
+        entries, unpacked = [], 0
+        with tarfile.open(fileobj=io.BytesIO(data), mode="r|gz") as archive:
+            for member in archive:
+                unpacked += member.size
+                if len(entries) >= MAX_ARCHIVE_ENTRIES or unpacked > MAX_UNPACKED_BYTES:
+                    fail(n, f"over {MAX_ARCHIVE_ENTRIES} entries or {MAX_UNPACKED_BYTES} bytes unpacked")
+                entries.append((member.name, member.isfile(), not (member.isfile() or member.isdir())))
+        return entries
+
+    def zip_entries(data):
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            infos = archive.infolist()
+            if len(infos) > MAX_ARCHIVE_ENTRIES or sum(i.file_size for i in infos) > MAX_UNPACKED_BYTES:
+                fail(n, f"over {MAX_ARCHIVE_ENTRIES} entries or {MAX_UNPACKED_BYTES} bytes unpacked")
+            # Some zip tools write `\` between parts; duskcode reads it as `/`.
+            names = [(i.filename.replace("\\", "/"), i) for i in infos]
+            return [(name, not name.endswith("/"), (i.external_attr >> 16) & 0o170000 == 0o120000)
+                    for name, i in names]
+
     opener = urllib.request.build_opener(Redirects)
     for target, asset in release["assets"].items():
         url = f"https://github.com/{release['repository']}/releases/download/{release['tag']}/{asset['file']}"
-        request = urllib.request.Request(url, headers={"User-Agent": "duskcode-workshop-check"})
-        try:
-            with opener.open(request, timeout=120) as response:
-                data = response.read(MAX_RELEASE_BYTES + 1)
-        except OSError as error:
-            fail(n, f"{url}: {error}")
-        if len(data) > MAX_RELEASE_BYTES:
-            fail(n, f"{asset['file']} is over {MAX_RELEASE_BYTES} bytes")
+        data = download(url, asset.get("size", MAX_RELEASE_BYTES))
+        if "size" in asset and len(data) != asset["size"]:
+            fail(n, f"{asset['file']} is {len(data)} bytes, not the {asset['size']} the list says")
         if hashlib.sha256(data).hexdigest() != asset["sha256"]:
             fail(n, f"{asset['file']} is not the archive the list pins")
         try:
-            if asset["file"].endswith(".zip"):
-                with zipfile.ZipFile(io.BytesIO(data)) as archive:
-                    # Some zip tools write `\` between parts; duskcode reads it as `/`.
-                    names = [(i.filename.replace("\\", "/"), i) for i in archive.infolist()]
-                    entries = [(name, not name.endswith("/"),
-                                (i.external_attr >> 16) & 0o170000 == 0o120000) for name, i in names]
-            else:
-                with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
-                    entries = [(m.name, m.isfile(), not (m.isfile() or m.isdir())) for m in archive.getmembers()]
+            entries = zip_entries(data) if asset["file"].endswith(".zip") else tar_entries(data)
         except (OSError, EOFError, tarfile.TarError, zipfile.BadZipFile) as error:
             fail(n, f"{asset['file']} cannot be read: {error}")
         for path, _, odd in entries:
@@ -206,6 +244,20 @@ def fetch_release(n, release):
         if (asset["binary"], True, False) not in [(p.rstrip("/"), f, o) for p, f, o in entries]:
             fail(n, f"{asset['file']} holds no file {asset['binary']}")
     return len(release["assets"])
+
+
+def release_problem(e, format, unsigned):
+    """Why a connector entry may not carry its release here, if it may not: a release
+    connector is `kind: release-connector` and only it, which a duskcode up to 0.77 leaves
+    out (under `kind: connector` it refuses the whole list), and it comes only from the
+    signed official list, format 3, as an Official item."""
+    release = isinstance(e.get("server"), dict) and "release" in e["server"]
+    if release != (e.get("kind") == "release-connector"):
+        return "a connector with a release is listed as kind release-connector, and only it: " \
+               "a duskcode up to 0.77 refuses the whole list over a connector whose server holds a release"
+    if release and (unsigned or format != 3 or e.get("badge") != "official"):
+        return "a release binary comes only from the signed official list, as an Official item"
+    return None
 
 
 def check_pins(root):
@@ -251,7 +303,7 @@ def check_credit(n, e, unsigned=False):
     """Who made it and how it is filed, and the badge that follows from the author."""
     if not CREDIT <= set(e):
         fail(n, f"a format 3 entry names {sorted(CREDIT)}")
-    connector = e.get("kind") == "connector"
+    connector = e.get("kind") in CONNECTORS
     why = repo.credit_problems(n, e["author"], e["license"], e["source"], connector) + repo.meta_problems(n, e)
     if why:
         sys.exit(why[0])
@@ -312,7 +364,7 @@ def check(path, root=ROOT, unsigned=False, fetch=None):
             fail(n, f"unknown fields {sorted(set(e) - known)}")
         if index["format"] == 3:
             check_credit(n, e, unsigned)
-        remote = e.get("kind") == "connector" and isinstance(e.get("server"), dict) and "url" in e["server"]
+        remote = e.get("kind") in CONNECTORS and isinstance(e.get("server"), dict) and "url" in e["server"]
         if unsigned and (("upstream" not in e and not remote) or set(e) & {"cover", "screenshots", "stars"}):
             fail(n, "a list without a key brings only skills, packs and agents pinned upstream and remote "
                     "connectors, without pictures or stars")
@@ -329,16 +381,16 @@ def check(path, root=ROOT, unsigned=False, fetch=None):
             fail(n, "unknown kind")
         if not e["version"] or len(e["version"]) > 40:
             fail(n, "bad version")
-        if e.get("kind") == "connector":
+        if e.get("kind") in CONNECTORS:
             if e.get("downloads") or set(e) & (BRINGS | {"skills", "providers", "permissions"}):
                 fail(n, "a connector has no downloads, mcp, programs, skills, providers or permissions")
             if not repo.WORD.match(n):
                 fail(n, "a connector's name is a word of a-z, 0-9 and -")
             if why := repo.server_problems(n, e.get("server")):
                 sys.exit(why[0])
+            if why := release_problem(e, index["format"], unsigned):
+                fail(n, why)
             if "release" in e["server"]:
-                if unsigned or index["format"] != 3 or e.get("badge") != "official":
-                    fail(n, "a release binary comes only from the signed official list, as an Official item")
                 if fetch is not None and (not fetch or n in fetch):
                     fetched += fetch_release(n, e["server"]["release"])
         elif "server" in e:

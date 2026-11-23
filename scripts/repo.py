@@ -39,19 +39,29 @@ CONNECTOR_FIELDS = {"name", "version", "description", "server"}
 RUNNERS = {"npx": "@", "uvx": "==="}
 MAX_SECRETS = 4
 # A local server from a pinned GitHub release (docs/connectors.md, "A release binary"):
-# one archive per platform, named by its Rust target triple, with its SHA-256 and the path
-# of the binary inside it. Only the official list's Official items may carry one.
+# one archive per platform, named by its Rust target triple, with its SHA-256, the path
+# of the binary inside it and, optionally, its size. Only the official list's Official
+# items may carry one. These rules are duskcode's (store/connector/release.rs) or
+# stricter, never looser: an entry its reader refuses fails the whole signed list.
 RELEASE_FIELDS = {"repository", "tag", "assets"}
 ASSET_FIELDS = {"file", "sha256", "binary"}
-TARGETS = ("x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "x86_64-apple-darwin",
-           "aarch64-apple-darwin", "x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc")
-GITHUB_REPOSITORY = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/[A-Za-z0-9._-]{1,100}$")
-RELEASE_TAG = re.compile(r"^v?[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]{1,40})?$")
-RELEASE_FILE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}\.(?:tar\.gz|zip)$")
-SHA256 = re.compile(r"^[0-9a-f]{64}$")
-BINARY_PART = re.compile(r"^[A-Za-z0-9._+-]{1,64}$")
+ASSET_OPTIONAL = {"size"}
+TARGETS = ("x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "x86_64-unknown-linux-musl",
+           "aarch64-unknown-linux-musl", "x86_64-apple-darwin", "aarch64-apple-darwin",
+           "x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc")
+GITHUB_OWNER = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?")
+GITHUB_NAME = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]{0,99}")
+RELEASE_TAG = re.compile(r"v?[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]{1,40})?")
+RELEASE_FILE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]*")
+SHA256 = re.compile(r"[0-9a-f]{64}")
+BINARY_PART = re.compile(r"[A-Za-z0-9_+-][A-Za-z0-9._+-]{0,63}")
+MAX_TAG = 64
+MAX_RELEASE_FILE = 128
+MAX_ASSETS = 8
 MAX_BINARY_PATH = 200
 MAX_BINARY_DEPTH = 8
+# The largest archive duskcode downloads (release.rs MAX_DOWNLOAD).
+MAX_RELEASE_BYTES = 128 * 1024 * 1024
 MAX_ARGS = 16
 
 WORD = re.compile(r"^[a-z0-9-]{1,32}$")
@@ -322,51 +332,72 @@ def server_problems(name, server):
     return found
 
 
+def archive_of(target):
+    """The archive duskcode takes for a platform: .zip on Windows, .tar.gz elsewhere."""
+    return ".zip" if "-windows-" in target else ".tar.gz"
+
+
 def binary_path_ok(path, windows):
-    """A relative path inside the archive, `/` between its parts: no absolute path, no `.`
-    or `..`, plain names only; `.exe` exactly on Windows."""
+    """A relative path inside the archive, `/` between its parts: no absolute path, no part
+    that starts with a dot (so never `.` or `..`), plain names only; `.exe` exactly on
+    Windows."""
     if not isinstance(path, str) or not 0 < len(path) <= MAX_BINARY_PATH:
         return False
     parts = path.split("/")
     return len(parts) <= MAX_BINARY_DEPTH \
-        and all(p not in (".", "..") and BINARY_PART.match(p) for p in parts) \
+        and all(BINARY_PART.fullmatch(p) for p in parts) \
         and parts[-1].lower().endswith(".exe") == windows
+
+
+def repository_ok(repository):
+    """owner/name as GitHub allows them: an owner of 1 to 39 letters, digits and inner
+    hyphens; a name of up to 100 plain characters that does not start with a dot."""
+    if not isinstance(repository, str) or repository.count("/") != 1:
+        return False
+    owner, name = repository.split("/")
+    return bool(GITHUB_OWNER.fullmatch(owner) and GITHUB_NAME.fullmatch(name))
 
 
 def release_problems(name, release):
     """A pinned GitHub release: owner/name on github.com, one exact tag (never latest),
-    and for each platform the archive's file name, its SHA-256 and the binary inside it."""
+    and for each platform the archive's file name, its SHA-256, the binary inside it and,
+    when given, its size."""
     if not isinstance(release, dict) or set(release) != RELEASE_FIELDS:
         return [f"{name}: a release holds {' '.join(sorted(RELEASE_FIELDS))}, nothing else"]
     found = []
     repository, tag, assets = release["repository"], release["tag"], release["assets"]
-    if not isinstance(repository, str) or not GITHUB_REPOSITORY.match(repository) \
-            or repository.split("/")[1] in (".", ".."):
+    if not repository_ok(repository):
         found.append(f"{name}: the release's repository is owner/name on github.com")
-    if not isinstance(tag, str) or not RELEASE_TAG.match(tag):
-        found.append(f"{name}: the release's tag is one exact version, v1.2.3, never latest")
-    if not isinstance(assets, dict) or not assets:
-        return found + [f"{name}: a release names an archive for at least one platform"]
+    if not isinstance(tag, str) or len(tag) > MAX_TAG or not RELEASE_TAG.fullmatch(tag):
+        found.append(f"{name}: the release's tag is one exact version of up to {MAX_TAG} characters, "
+                     "v1.2.3, never latest")
+    if not isinstance(assets, dict) or not 0 < len(assets) <= MAX_ASSETS:
+        return found + [f"{name}: a release names an archive for 1 to {MAX_ASSETS} platforms"]
     files = set()
     for target, asset in assets.items():
         if target not in TARGETS:
             found.append(f"{name}: {target} is not one of the platforms {' '.join(TARGETS)}")
             continue
-        if not isinstance(asset, dict) or set(asset) != ASSET_FIELDS:
-            found.append(f"{name}: {target} holds {' '.join(sorted(ASSET_FIELDS))}, nothing else")
+        if not isinstance(asset, dict) or not ASSET_FIELDS <= set(asset) <= ASSET_FIELDS | ASSET_OPTIONAL:
+            found.append(f"{name}: {target} holds {' '.join(sorted(ASSET_FIELDS))} and maybe size, nothing else")
             continue
-        file = asset["file"]
-        if not isinstance(file, str) or not RELEASE_FILE.match(file):
-            found.append(f"{name}: {target}: the file is a plain .tar.gz or .zip name of the release")
+        file, archive = asset["file"], archive_of(target)
+        if not isinstance(file, str) or len(file) > MAX_RELEASE_FILE or not RELEASE_FILE.fullmatch(file) \
+                or not file.endswith(archive) or len(file) == len(archive):
+            found.append(f"{name}: {target}: the file is a plain {archive} name of the release, "
+                         f"up to {MAX_RELEASE_FILE} characters")
         elif file in files:
             found.append(f"{name}: {target}: {file} is named for two platforms")
         else:
             files.add(file)
-        if not isinstance(asset["sha256"], str) or not SHA256.match(asset["sha256"]):
+        if not isinstance(asset["sha256"], str) or not SHA256.fullmatch(asset["sha256"]):
             found.append(f"{name}: {target}: the sha256 is 64 lowercase hex digits")
+        size = asset.get("size")
+        if "size" in asset and (type(size) is not int or not 0 < size <= MAX_RELEASE_BYTES):
+            found.append(f"{name}: {target}: the size is the archive's bytes, 1 to {MAX_RELEASE_BYTES}")
         if not binary_path_ok(asset["binary"], "-windows-" in target):
             found.append(f"{name}: {target}: the binary is a plain relative path inside the archive, "
-                         "with / between its parts, ending in .exe on Windows only")
+                         "with / between its parts, none starting with a dot, ending in .exe on Windows only")
     return found
 
 

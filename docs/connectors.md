@@ -70,6 +70,7 @@ server:
         file: pentacore-0.8.0-aarch64-apple-darwin.tar.gz   # the release's file name
         sha256: a4ce78ecddb88b91ba9c8bb4df42fb492295a07bab3ff6e2a47a156bf326d7ee
         binary: pentacore-0.8.0-aarch64-apple-darwin/pentacore   # its path in the archive
+        size: 15837154                                          # its bytes, optional
   args: []                             # the binary's own arguments, if any
   auth: none
 ```
@@ -107,20 +108,36 @@ the Workshop's owner, with the Official badge. duskcode refuses `release` from a
 item, a mirror (docs/mirrors.md), another repository's list or any other source, and
 `scripts/check-index.py` refuses a list that carries one any other way.
 
-- `repository` is `owner/name` on github.com, and `tag` one exact release tag
-  (`v1.2.3`, `1.2.3`, `v1.2.3-rc.1`), never `latest`. A pre-release is fine: the tag is
-  pinned, not looked up.
-- `assets` names, for each platform the release builds, its Rust target triple
-  (`x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`,
-  `aarch64-apple-darwin`, `x86_64-pc-windows-msvc`, `aarch64-pc-windows-msvc`) and:
-  - `file`: the archive's name in the release, a plain `.tar.gz` or `.zip` name;
+In the list it is `kind: release-connector`, not `connector`. A duskcode up to 0.77 reads
+every `connector` field by field and refuses the whole list over one it does not know, such
+as `release`; an entry of a kind it does not know it leaves out and reads the rest. So
+`scripts/publish.py` lists a release binary under its own kind, only in a format 3 list
+(the one that carries the badge), and `scripts/check-index.py` refuses `release` under any
+other kind.
+
+- `repository` is `owner/name` on github.com: an owner of 1 to 39 letters, digits and
+  inner hyphens, a name of up to 100 letters, digits, `.`, `_` and `-` that does not start
+  with a dot. `tag` is one exact release tag of up to 64 characters (`v1.2.3`, `1.2.3`,
+  `v1.2.3-rc.1`), never `latest`. A pre-release is fine: the tag is pinned, not looked up.
+- `assets` names, for one to eight platforms the release builds, its Rust target triple
+  (`x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-unknown-linux-musl`,
+  `aarch64-unknown-linux-musl`, `x86_64-apple-darwin`, `aarch64-apple-darwin`,
+  `x86_64-pc-windows-msvc`, `aarch64-pc-windows-msvc`; on Linux duskcode prefers a musl
+  build, which runs everywhere, to a glibc one) and:
+  - `file`: the archive's name in the release, up to 128 plain characters, not starting
+    with a dot: `.zip` for Windows, `.tar.gz` for every other platform;
   - `sha256`: its SHA-256, 64 lowercase hex digits. Download every archive yourself and
     hash it (`shasum -a 256`); a `SHA256SUMS` beside it in the release is a cross-check,
     not the source;
   - `binary`: the path of the program inside the archive, parts joined by `/` (an archive
-    whose zip tool wrote `\` is read as `/`), no `.` or `..`, ending in `.exe` exactly on
-    Windows.
+    whose zip tool wrote `\` is read as `/`), no part starting with a dot (so no `.` or
+    `..`), ending in `.exe` exactly on Windows;
+  - `size` (optional, and worth giving): the archive's bytes, at most 128 MiB. The
+    confirmation shows it, duskcode downloads no more than it, and `--fetch` refuses an
+    archive of another size.
   A platform left out is refused on that platform, with a message that says so.
+- duskcode unpacks `.tar.gz` only for now: a Windows `.zip` is listed, and checked here,
+  but refused on Windows with a message that says so until duskcode unpacks zip.
 - `args` are the binary's own arguments; `auth` is `none` or `key` with the environment
   variables the user fills in, as for any local server.
 
@@ -137,8 +154,10 @@ path. Nothing from the listing reaches a shell. Removing the connector removes t
 a new tag is a new version of the connector and a new folder.
 
 `scripts/check-index.py site/index.json --fetch <name>` downloads each archive the list
-pins and checks its SHA-256 and that the binary is a file in it; CI runs it weekly with the
-rest of `--fetch`.
+pins, under duskcode's caps (128 MiB, 4000 entries, 256 MiB unpacked, five minutes), and
+checks its size, its SHA-256, its entries and that the binary is a file in it; CI runs it
+weekly with the rest of `--fetch`. `scripts/test-release.py` holds the rules above to
+duskcode's.
 
 ## Names and covers
 
@@ -157,5 +176,6 @@ address is `https` on a named public host, a package is pinned, a release names 
 repository, one exact tag and a known platform, file, SHA-256 and binary path for each
 archive (and only for an Official item), secrets are plain names, OAuth only for a remote
 server, a key with one to four secrets. `scripts/publish.py` puts
-each connector in the list as `kind: connector` with its `server`; a duskcode older than
-connectors leaves such entries out and reads the rest of the list.
+each connector in the list as `kind: connector` with its `server`, and one with a release
+as `kind: release-connector`; a duskcode that does not know a kind leaves such entries out
+and reads the rest of the list.

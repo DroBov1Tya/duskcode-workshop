@@ -35,8 +35,11 @@ scripts/package-packs.sh; its version is 1.<date of its last commit>.0.
 
 A connector (connectors/<name>/connector.yml) has no package: its entry carries the
 `server` that duskcode adds to the user's connectors, the address, the pinned npx/uvx
-package or the pinned release binary (Official items only), how it signs in and the names of the secrets the user fills in. A duskcode
-before connectors leaves such an entry out of the list and reads the rest.
+package or the pinned release binary (Official items only), how it signs in and the names
+of the secrets the user fills in. A duskcode before connectors leaves such an entry out of
+the list and reads the rest. One that runs a release binary is `kind: release-connector`,
+since a duskcode up to 0.77 refuses the whole list over a `connector` whose server holds
+`release`, while it leaves out an entry of a kind it does not know.
 
 A plugin's release is tagged <name>-v<version>; its packages are named
 <name>-<version>-<os>-<arch>.tar.gz by scripts/package.sh.
@@ -305,7 +308,8 @@ def connector_entry(file, out):
     return {
         "name": name,
         "version": str(doc["version"]),
-        "kind": "connector",
+        # A duskcode up to 0.77 skips an unknown kind but refuses the list over `release`.
+        "kind": "release-connector" if "release" in server else "connector",
         "description": doc["description"],
         **({"homepage": server["docs"]} if server.get("docs") else {}),
         "server": server,
@@ -354,7 +358,14 @@ def main():
     elif held:
         print(f"{len(held)} pinned packs left out: only a format 3 list (--format=3) can name upstream files",
               file=sys.stderr)
-    plugins += [connector_entry(f, out) for f in sorted(ROOT.glob("connectors/*/connector.yml"))]
+    connectors = [connector_entry(f, out) for f in sorted(ROOT.glob("connectors/*/connector.yml"))]
+    releases = [c["name"] for c in connectors if c["kind"] == "release-connector"]
+    if FORMAT != 3 and releases:
+        # Only format 3 says who made an item, and a release binary is Official only.
+        print(f"release connectors left out: only a format 3 list (--format=3) can carry them: "
+              f"{' '.join(releases)}", file=sys.stderr)
+        connectors = [c for c in connectors if c["kind"] != "release-connector"]
+    plugins += connectors
     expires = (datetime.now(timezone.utc) + LIFETIME).replace(microsecond=0)
     index = {
         "format": FORMAT,

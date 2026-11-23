@@ -384,7 +384,12 @@ function own(map, key) { return Object.prototype.hasOwnProperty.call(map, key) ?
 
 function arr(value) { return Array.isArray(value) ? value : []; }
 
-function kindOf(item) { return own(KINDS, item.kind) ? item.kind : 'plugin'; }
+// A connector that runs a pinned release binary is listed under its own kind, so an older
+// duskcode leaves it out; here it is a connector like any other.
+function kindOf(item) {
+  if (item.kind === 'release-connector') return 'connector';
+  return own(KINDS, item.kind) ? item.kind : 'plugin';
+}
 
 // Official only for the owner's own work in the official list; anything else in it is
 // Verified, so a missing or unknown badge never raises an item.
