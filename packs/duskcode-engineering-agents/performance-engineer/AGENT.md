@@ -1,6 +1,6 @@
 ---
 name: performance-engineer
-description: Performance diagnosis and bounded measurement of latency, throughput, allocations and resource growth.
+description: "Performance diagnosis by measurement. Use when latency, throughput, allocations or resource growth miss a stated target, or to compare a change against a baseline. Not for correctness bugs or load against targets without authorization."
 entry: false
 links: []
 skills: [duskcode-engineering/systematic-debugging]
