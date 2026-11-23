@@ -40,6 +40,9 @@ For dispatch, the coordinator uses the actual `ask_agent` schema: new work sets
 follow-up sets `thread` to the returned existing worker identity and `agent` to its
 matching role. An assignment label inside `task` does not select a specialist.
 Check the returned agent/thread identity; omitted `agent` creates `general`.
+`effort` is optional: medium when omitted, and a worker keeps its level until asked
+with another. A worker's final answer returns on its own; it sends mid-work leads,
+questions and blockers with `message_parent`.
 Handoffs include `assigned_role`, actual returned role/thread, category/target and
 attempt; leaves request a named next role from their parent rather than delegating.
 
