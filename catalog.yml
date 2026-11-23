@@ -179,3 +179,9 @@ connectors:
     source: "https://github.com/mondaycom/mcp"
     categories: [productivity]
     tags: [boards, tasks, projects]
+  pentacore:
+    author: duskcode
+    license: MIT
+    source: "https://github.com/DroBov1Tya/PentaCore"
+    categories: [coding, research]
+    tags: [memory, agents, notes, sqlite, local]

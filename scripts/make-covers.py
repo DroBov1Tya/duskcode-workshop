@@ -68,6 +68,7 @@ COVERS = {
     "playwright": ("Browser hands", "CONNECTOR / LOCAL", "#f87171", "window"),
     "fetch": ("Pages to text", "CONNECTOR / LOCAL", "#e879f9", "arrows"),
     "monday": ("Boards & items", "CONNECTOR / TASKS", "#fda4af", "board"),
+    "pentacore": ("Agent memory", "CONNECTOR / LOCAL", "#fb923c", "cylinders"),
 }
 
 
