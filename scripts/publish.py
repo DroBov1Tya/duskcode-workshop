@@ -34,8 +34,8 @@ stars is not the item's, so duskcode drops it anyway. A pack is built by
 scripts/package-packs.sh; its version is 1.<date of its last commit>.0.
 
 A connector (connectors/<name>/connector.yml) has no package: its entry carries the
-`server` that duskcode adds to the user's connectors, the address or the pinned npx/uvx
-package, how it signs in and the names of the secrets the user fills in. A duskcode
+`server` that duskcode adds to the user's connectors, the address, the pinned npx/uvx
+package or the pinned release binary (Official items only), how it signs in and the names of the secrets the user fills in. A duskcode
 before connectors leaves such an entry out of the list and reads the rest.
 
 A plugin's release is tagged <name>-v<version>; its packages are named
