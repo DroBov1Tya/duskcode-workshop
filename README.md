@@ -125,10 +125,10 @@ showed the user.
 ## Trying it locally
 
 ```sh
-cargo build --release -p telegram
-mkdir -p target/aarch64-apple-darwin/release && cp target/release/telegram target/aarch64-apple-darwin/release/
-sh scripts/package.sh telegram aarch64-apple-darwin
-scripts/publish.py --local     # into dist/, signed with the key in your keychain
+cargo build --release -p telegram                    # build the telegram plugin
+mkdir -p target/aarch64-apple-darwin/release && cp target/release/telegram target/aarch64-apple-darwin/release/  # put the binary where package.sh looks
+sh scripts/package.sh telegram aarch64-apple-darwin  # package it for Apple silicon
+scripts/publish.py --local                           # publish into dist/, signed with the key in your keychain
 ```
 
 MIT.
