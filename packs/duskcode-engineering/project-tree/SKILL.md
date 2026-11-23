@@ -13,6 +13,9 @@ look and what each relevant path does. The map is a dated observation, not proof
 that today's source or working tree is unchanged. This skill is an agent workflow;
 it does not install a watcher or automatically inject maps into later prompts.
 
+`.tree/` describes what is there. The rules for where code should go, and the
+project's `structure.md`, belong to the `domain-structure` skill; do not copy them here.
+
 ## Read only what is needed
 
 1. Read `.tree/README.md` first, if present. Never concatenate `.tree/**` or load
@@ -48,10 +51,12 @@ it does not install a watcher or automatically inject maps into later prompts.
    `.tree/` before writing. If it belongs to another tool or has an incompatible
    format, stop and report the conflict; do not replace it or silently choose a new
    directory. Preserve existing user descriptions and notes.
-2. Discover paths from Git's tracked files and non-ignored untracked files, using
-   bounded listings rather than reading every file. In a non-Git project, use a
-   bounded directory listing that respects project exclusions. Do not traverse
-   symlinks outside the project, submodule contents or nested repositories.
+2. Discover paths from Git's tracked files (`git ls-files -- <scope>`) and non-ignored
+   untracked files (`git ls-files --others --exclude-standard -- <scope>`), using
+   bounded listings rather than reading every file. In a non-Git project, use
+   `project_graph` or a bounded directory listing that respects project exclusions.
+   Do not traverse symlinks outside the project, submodule contents or nested
+   repositories.
 3. Exclude `.tree/` itself, VCS internals, generated output, vendored dependencies,
    package caches, build folders, binary/media assets and secrets, even if tracked.
    Examples: `target/`, `node_modules/`, `vendor/`, `dist/`, `build/`, `.venv/`,
@@ -95,7 +100,8 @@ it does not install a watcher or automatically inject maps into later prompts.
    with a scoped name/status diff (for example `git diff --name-status <baseline>
    HEAD -- <scope>`) and inspect current staged/unstaged/untracked state. A different
    HEAD alone does not make an area stale; changed covered paths do. If the baseline
-   is missing or not an ancestor, inspect that area again and mark the old baseline
+   is missing or not an ancestor (`git merge-base --is-ancestor <baseline> HEAD`
+   exits non-zero), inspect that area again and mark the old baseline
    unusable rather than assuming a linear update. Non-Git maps require reinspection.
 3. Edit only affected rows and links. For moves, update both old and new area maps;
    remove deleted-path rows, repair inbound links, and preserve user notes. If a

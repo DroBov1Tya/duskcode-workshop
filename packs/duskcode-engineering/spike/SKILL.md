@@ -1,6 +1,6 @@
 ---
 name: spike
-description: Answer one open technical question with a small disposable experiment before real work starts. Use when feasibility, a library's behaviour, performance or a choice between approaches cannot be settled by reading docs or code.
+description: Answer one open technical question with a small disposable experiment before real work starts. Use when feasibility, a library's behavior, performance or a choice between approaches cannot be settled by reading docs or code; not for building the feature itself.
 source: "dusk_code"
 author: "Neil Ermak"
 license: MIT
@@ -14,7 +14,7 @@ folder that can be deleted without loss.
 ## Decide that a spike is needed
 
 Read first. If the docs, the source or the existing tests answer the question, report
-that and stop. Run a spike only when the answer depends on behaviour that has to be
+that and stop. Run a spike only when the answer depends on behavior that has to be
 observed: an API under real input, a crate on this platform, a latency budget, two
 designs compared on the same data.
 
@@ -56,7 +56,9 @@ Answer in this order:
 2. The evidence: the command, the input and the measured output.
 3. What the spike did not cover and could still change the answer.
 4. A recommendation for the real implementation, including what to keep from the spike
-   (an API call sequence, a configuration value) and what to discard.
+   (an API call sequence, a configuration value) and what to discard. Spike code is
+   not promoted: the real change is written again, test first
+   (`test-driven-development`).
 
 Then remove the throwaway folder or say where it is, so nobody mistakes it for working
 code.
