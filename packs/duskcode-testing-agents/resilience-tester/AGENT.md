@@ -4,7 +4,8 @@ description: "Fault-injection verification of cancellation, deadlines, retries, 
 entry: true
 links: []
 skills: [duskcode-engineering/systematic-debugging]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [reliability, lifecycle, testing]
 ---
 

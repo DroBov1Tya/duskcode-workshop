@@ -4,7 +4,8 @@ description: "Web application security for an assigned scope, by source review o
 entry: false
 links: []
 skills: [dev-workflow-skills/security-best-practices, duskcode-security/security-assessment, duskcode-security/web-security-assessment]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [security, web, assessment]
 ---
 

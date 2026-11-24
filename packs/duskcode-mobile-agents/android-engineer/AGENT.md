@@ -4,7 +4,8 @@ description: Android implementation in the app's existing Kotlin/Java stack - li
 entry: false
 links: []
 skills: [duskcode-engineering/systematic-debugging, duskcode-engineering/test-driven-development]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [android, mobile, lifecycle]
 ---
 

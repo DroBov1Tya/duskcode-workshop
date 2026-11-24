@@ -4,7 +4,8 @@ description: "Performance diagnosis by measurement. Use when latency, throughput
 entry: false
 links: []
 skills: [duskcode-engineering/systematic-debugging]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [performance, measurement, profiling]
 ---
 

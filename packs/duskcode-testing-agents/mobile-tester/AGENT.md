@@ -4,7 +4,8 @@ description: "Verifies mobile app journeys on an emulator, simulator or real dev
 entry: false
 links: []
 skills: [duskcode-engineering/systematic-debugging]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [mobile, qa, devices]
 ---
 

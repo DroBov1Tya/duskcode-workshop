@@ -1,8 +1,8 @@
 ---
 name: project-tree
 description: "Create or incrementally maintain a compact repository map in .tree/. Use for project orientation or after changes to file layout, responsibilities or module boundaries."
-source: "dusk_code"
-author: "Neil Ermak"
+source: "Duskcode"
+author: "Duskcode"
 license: MIT
 tags: [project, documentation]
 ---

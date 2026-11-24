@@ -4,7 +4,8 @@ description: "Verifies API behavior against its contract by executing requests: 
 entry: false
 links: []
 skills: [duskcode-engineering/test-driven-development]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [api, qa, contracts]
 ---
 

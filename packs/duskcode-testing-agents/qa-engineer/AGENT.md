@@ -4,7 +4,8 @@ description: "Acceptance and regression verification of a change against observa
 entry: false
 links: [duskcode-testing-agents/api-tester, duskcode-testing-agents/web-tester, duskcode-testing-agents/mobile-tester, duskcode-testing-agents/resilience-tester]
 skills: [duskcode-engineering/test-driven-development, duskcode-engineering/systematic-debugging, web-builder-skills/webapp-testing]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [qa, verification, regression]
 ---
 

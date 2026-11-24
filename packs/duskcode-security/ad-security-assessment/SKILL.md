@@ -1,7 +1,8 @@
 ---
 name: ad-security-assessment
 description: "Assess an authorized Active Directory environment: map trusts, delegation, ACLs, GPOs and certificate services, and validate assigned identity-control hypotheses. Use for in-scope domains or forests with supplied identities. Not for host, network or cloud exposure (infrastructure-security-assessment)."
-source: "dusk_code"
+source: "Duskcode"
+author: "Duskcode"
 license: MIT
 tags: [security, assessment]
 ---

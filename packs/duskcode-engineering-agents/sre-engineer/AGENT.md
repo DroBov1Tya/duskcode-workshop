@@ -4,7 +4,8 @@ description: "Service reliability, observability and capacity. Use to diagnose a
 entry: false
 links: []
 skills: [duskcode-engineering/systematic-debugging]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [sre, reliability, observability]
 ---
 
