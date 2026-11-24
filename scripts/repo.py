@@ -34,10 +34,34 @@ UNAFFILIATED = "not affiliated with or endorsed by"
 # A connector to a hosted service copies nothing here; the service's own terms apply.
 VENDOR_TERMS = "LicenseRef-vendor-terms"
 # What a connector's server may say, as duskcode's reader takes it (store/connector.rs).
-SERVER_FIELDS = {"url", "command", "args", "auth", "secrets", "docs", "run_by", "reaches"}
+SERVER_FIELDS = {"url", "command", "release", "args", "auth", "secrets", "docs", "run_by", "reaches"}
 CONNECTOR_FIELDS = {"name", "version", "description", "server"}
 RUNNERS = {"npx": "@", "uvx": "==="}
 MAX_SECRETS = 4
+# A local server from a pinned GitHub release (docs/connectors.md, "A release binary"):
+# one archive per platform, named by its Rust target triple, with its SHA-256, the path
+# of the binary inside it and, optionally, its size. Only the official list's Official
+# items may carry one. These rules are duskcode's (store/connector/release.rs) or
+# stricter, never looser: an entry its reader refuses fails the whole signed list.
+RELEASE_FIELDS = {"repository", "tag", "assets"}
+ASSET_FIELDS = {"file", "sha256", "binary"}
+ASSET_OPTIONAL = {"size"}
+TARGETS = ("x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "x86_64-unknown-linux-musl",
+           "aarch64-unknown-linux-musl", "x86_64-apple-darwin", "aarch64-apple-darwin",
+           "x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc")
+GITHUB_OWNER = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?")
+GITHUB_NAME = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]{0,99}")
+RELEASE_TAG = re.compile(r"v?[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]{1,40})?")
+RELEASE_FILE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]*")
+SHA256 = re.compile(r"[0-9a-f]{64}")
+BINARY_PART = re.compile(r"[A-Za-z0-9_+-][A-Za-z0-9._+-]{0,63}")
+MAX_TAG = 64
+MAX_RELEASE_FILE = 128
+MAX_ASSETS = 8
+MAX_BINARY_PATH = 200
+MAX_BINARY_DEPTH = 8
+# The largest archive duskcode downloads (release.rs MAX_DOWNLOAD).
+MAX_RELEASE_BYTES = 128 * 1024 * 1024
 MAX_ARGS = 16
 
 WORD = re.compile(r"^[a-z0-9-]{1,32}$")
@@ -262,20 +286,26 @@ def public_https(url):
 
 
 def server_problems(name, server):
-    """A connector's `server`: an https address on a public host, or npx/uvx with a package
-    pinned to one exact version; how it signs in; the names of its secrets, never values."""
+    """A connector's `server`: an https address on a public host, npx/uvx with a package
+    pinned to one exact version, or a GitHub release pinned to one tag with the SHA-256 of
+    each platform's archive; how it signs in; the names of its secrets, never values."""
     if not isinstance(server, dict) or set(server) - SERVER_FIELDS:
         return [f"{name}: server holds {' '.join(sorted(SERVER_FIELDS))}, nothing else"]
     found = []
     url, command, args = server.get("url"), server.get("command"), server.get("args") or []
     auth, secrets = server.get("auth", "none"), server.get("secrets") or []
-    if (url is None) == (command is None):
-        found.append(f"{name}: a server has a url or a command, not both")
+    release = server.get("release")
+    if [url, command, release].count(None) != 2:
+        found.append(f"{name}: a server has one of a url, a command or a release")
     elif url is not None:
         if not public_https(url):
             found.append(f"{name}: the url is not https on a named public host")
         if args:
             found.append(f"{name}: a remote server has no args")
+    elif release is not None:
+        found += release_problems(name, release)
+        if not isinstance(args, list) or len(args) > MAX_ARGS or not all(line_ok(a) for a in args):
+            found.append(f"{name}: args are up to {MAX_ARGS} plain lines")
     else:
         found += command_problems(name, command, args)
         line = " ".join([command, *args])
@@ -299,6 +329,75 @@ def server_problems(name, server):
         found.append(f"{name}: run_by is vendor or community")
     if not line_ok(server.get("reaches")):
         found.append(f"{name}: reaches is one plain line of up to {MAX_LINE}: what the agent reaches")
+    return found
+
+
+def archive_of(target):
+    """The archive duskcode takes for a platform: .zip on Windows, .tar.gz elsewhere."""
+    return ".zip" if "-windows-" in target else ".tar.gz"
+
+
+def binary_path_ok(path, windows):
+    """A relative path inside the archive, `/` between its parts: no absolute path, no part
+    that starts with a dot (so never `.` or `..`), plain names only; `.exe` exactly on
+    Windows."""
+    if not isinstance(path, str) or not 0 < len(path) <= MAX_BINARY_PATH:
+        return False
+    parts = path.split("/")
+    return len(parts) <= MAX_BINARY_DEPTH \
+        and all(BINARY_PART.fullmatch(p) for p in parts) \
+        and parts[-1].lower().endswith(".exe") == windows
+
+
+def repository_ok(repository):
+    """owner/name as GitHub allows them: an owner of 1 to 39 letters, digits and inner
+    hyphens; a name of up to 100 plain characters that does not start with a dot."""
+    if not isinstance(repository, str) or repository.count("/") != 1:
+        return False
+    owner, name = repository.split("/")
+    return bool(GITHUB_OWNER.fullmatch(owner) and GITHUB_NAME.fullmatch(name))
+
+
+def release_problems(name, release):
+    """A pinned GitHub release: owner/name on github.com, one exact tag (never latest),
+    and for each platform the archive's file name, its SHA-256, the binary inside it and,
+    when given, its size."""
+    if not isinstance(release, dict) or set(release) != RELEASE_FIELDS:
+        return [f"{name}: a release holds {' '.join(sorted(RELEASE_FIELDS))}, nothing else"]
+    found = []
+    repository, tag, assets = release["repository"], release["tag"], release["assets"]
+    if not repository_ok(repository):
+        found.append(f"{name}: the release's repository is owner/name on github.com")
+    if not isinstance(tag, str) or len(tag) > MAX_TAG or not RELEASE_TAG.fullmatch(tag):
+        found.append(f"{name}: the release's tag is one exact version of up to {MAX_TAG} characters, "
+                     "v1.2.3, never latest")
+    if not isinstance(assets, dict) or not 0 < len(assets) <= MAX_ASSETS:
+        return found + [f"{name}: a release names an archive for 1 to {MAX_ASSETS} platforms"]
+    files = set()
+    for target, asset in assets.items():
+        if target not in TARGETS:
+            found.append(f"{name}: {target} is not one of the platforms {' '.join(TARGETS)}")
+            continue
+        if not isinstance(asset, dict) or not ASSET_FIELDS <= set(asset) <= ASSET_FIELDS | ASSET_OPTIONAL:
+            found.append(f"{name}: {target} holds {' '.join(sorted(ASSET_FIELDS))} and maybe size, nothing else")
+            continue
+        file, archive = asset["file"], archive_of(target)
+        if not isinstance(file, str) or len(file) > MAX_RELEASE_FILE or not RELEASE_FILE.fullmatch(file) \
+                or not file.endswith(archive) or len(file) == len(archive):
+            found.append(f"{name}: {target}: the file is a plain {archive} name of the release, "
+                         f"up to {MAX_RELEASE_FILE} characters")
+        elif file in files:
+            found.append(f"{name}: {target}: {file} is named for two platforms")
+        else:
+            files.add(file)
+        if not isinstance(asset["sha256"], str) or not SHA256.fullmatch(asset["sha256"]):
+            found.append(f"{name}: {target}: the sha256 is 64 lowercase hex digits")
+        size = asset.get("size")
+        if "size" in asset and (type(size) is not int or not 0 < size <= MAX_RELEASE_BYTES):
+            found.append(f"{name}: {target}: the size is the archive's bytes, 1 to {MAX_RELEASE_BYTES}")
+        if not binary_path_ok(asset["binary"], "-windows-" in target):
+            found.append(f"{name}: {target}: the binary is a plain relative path inside the archive, "
+                         "with / between its parts, none starting with a dot, ending in .exe on Windows only")
     return found
 
 
@@ -339,6 +438,9 @@ def connector_problems(folder, meta):
         found.append(f"{name}: the description is one line of up to {MAX_TEXT} characters")
     elif badge(meta.get("author")) == "verified" and UNAFFILIATED not in doc["description"].lower():
         found.append(f"{name}: the description of somebody else's server says \"{UNAFFILIATED} <author>\"")
+    server = doc["server"]
+    if isinstance(server, dict) and "release" in server and badge(meta.get("author")) != "official":
+        found.append(f"{name}: a release binary is listed only as the owner's own work, with the Official badge")
     if {p.name for p in folder.iterdir()} - {"connector.yml", ".DS_Store"}:
         found.append(f"{name}: a connector's folder holds only connector.yml")
     return found + server_problems(name, doc["server"]) + credit_problems(
