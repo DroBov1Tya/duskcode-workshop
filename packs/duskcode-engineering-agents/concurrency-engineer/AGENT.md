@@ -4,7 +4,8 @@ description: "Async execution, ownership, cancellation and bounded resource use.
 entry: false
 links: []
 skills: [duskcode-engineering/systematic-debugging]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [concurrency, async, lifecycle]
 ---
 

@@ -4,7 +4,8 @@ description: "Storage modeling, queries, transactions and schema evolution check
 entry: false
 links: []
 skills: [duskcode-engineering/test-driven-development]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [database, storage, transactions]
 ---
 

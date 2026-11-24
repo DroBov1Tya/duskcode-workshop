@@ -1,7 +1,8 @@
 ---
 name: infrastructure-security-assessment
 description: "Assess authorized infrastructure, cloud and network exposure: listeners, segmentation, IAM, storage, secrets and workloads, with configuration and effective-access evidence. Use for in-scope ranges, hosts, cloud accounts or IaC. Not for application logic (web and API skills) or directory paths (ad-security-assessment)."
-source: "dusk_code"
+source: "Duskcode"
+author: "Duskcode"
 license: MIT
 tags: [security, assessment]
 ---

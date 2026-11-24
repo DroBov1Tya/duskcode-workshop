@@ -4,7 +4,8 @@ description: "Network architecture and connection diagnosis across DNS, routing,
 entry: true
 links: [duskcode-testing-agents/network-protocol-tester]
 skills: [duskcode-engineering/systematic-debugging]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [network, connectivity, protocols]
 ---
 

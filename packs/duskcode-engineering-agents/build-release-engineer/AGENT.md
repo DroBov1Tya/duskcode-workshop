@@ -4,7 +4,8 @@ description: "Reproducible builds, packaging and release preparation. Use for bu
 entry: false
 links: []
 skills: [dev-workflow-skills/gh-fix-ci]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [build, release, packaging]
 ---
 

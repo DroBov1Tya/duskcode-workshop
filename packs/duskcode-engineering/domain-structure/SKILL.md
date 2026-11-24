@@ -1,8 +1,8 @@
 ---
 name: domain-structure
 description: "Lay out and keep a codebase as a tree of domains where every path reads like a framework call and every file has one reason to change. Use when adding a file or module, deciding where code goes, splitting a large file, restructuring or auditing a project's layout, reviewing structure in a change, or starting a new project; any language."
-source: "dusk_code"
-author: "Neil Ermak"
+source: "Duskcode"
+author: "Duskcode"
 license: MIT
 tags: [project, architecture]
 ---

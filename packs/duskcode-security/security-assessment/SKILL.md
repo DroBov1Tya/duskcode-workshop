@@ -2,7 +2,8 @@
 name: security-assessment
 description: "Run an authorized security assessment or penetration test: scope, surface discovery, enumeration, targeted validation and an evidence-backed report, in a `.security/` workspace. Use when asked to pentest, assess or find vulnerabilities in a system the user owns or may test, and to coordinate web, API, mobile, AD and infrastructure work. Not for code review or threat modeling without a target."
 links: [duskcode-security/web-security-assessment, duskcode-security/api-security-assessment, duskcode-security/mobile-security-assessment, duskcode-security/ad-security-assessment, duskcode-security/infrastructure-security-assessment]
-source: "dusk_code"
+source: "Duskcode"
+author: "Duskcode"
 license: MIT
 tags: [security, assessment]
 ---

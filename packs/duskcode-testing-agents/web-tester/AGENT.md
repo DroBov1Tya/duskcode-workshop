@@ -4,7 +4,8 @@ description: "Browser journey and regression testing by real interaction: forms,
 entry: false
 links: []
 skills: [web-builder-skills/webapp-testing, dev-workflow-skills/playwright]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [web, qa, browser]
 ---
 

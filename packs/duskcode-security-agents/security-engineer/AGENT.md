@@ -4,7 +4,8 @@ description: "Security lead: threat-models a system, triages security reports an
 entry: true
 links: [duskcode-security-agents/appsec-reviewer, duskcode-security-agents/authorized-red-team]
 skills: [dev-workflow-skills/security-threat-model, dev-workflow-skills/security-best-practices, duskcode-security/security-assessment]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [security, design, assessment]
 ---
 

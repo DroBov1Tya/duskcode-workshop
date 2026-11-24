@@ -4,7 +4,8 @@ description: Shared mobile code and native bridges in the project's own framewor
 entry: false
 links: []
 skills: [duskcode-engineering/systematic-debugging, duskcode-engineering/test-driven-development]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [mobile, shared-code, bridges]
 ---
 
