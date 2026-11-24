@@ -20,7 +20,8 @@ MAX_CATEGORIES = 3
 MAX_TAGS = 8
 # Who the Official badge is for: the owner of the official Workshop. Anybody else's work
 # is Verified there, and a list of another repository never earns either by saying so.
-OWNERS = ("duskcode", "DroBov1Tya")
+# "Duskcode" is the canonical name; "duskcode" stays for items written before it.
+OWNERS = ("Duskcode", "duskcode", "DroBov1Tya")
 # Licenses that let the text be copied here with attribution.
 LICENSES = ("MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "0BSD", "MPL-2.0",
             "CC-BY-4.0", "CC0-1.0", "Unlicense")
