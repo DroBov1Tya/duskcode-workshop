@@ -1,0 +1,42 @@
+name: pentacore
+version: 1.0.0
+description: Memory for agents that outlasts a session. The agent writes down its goals, the steps under them,
+  what it tried and how it went, what it found, and the hosts, files or endpoints it checks; a later session, or
+  another agent, finds them by words or meaning and picks the work up there. duskcode's own server, one binary
+  run on this computer (Linux, Windows, Apple silicon Macs), its notes in a SQLite file encrypted with a key
+  built into the program, which keeps the file from other tools but not from someone who has the program.
+server:
+  release:
+    repository: DroBov1Tya/PentaCore
+    tag: v0.8.0
+    assets:
+      x86_64-unknown-linux-gnu:
+        file: pentacore-0.8.0-x86_64-unknown-linux-gnu.tar.gz
+        sha256: 2325dc4d8587e8db8d9a9f5b29a38a8ebf423079d19f5337f0e9bf9be48a5f81
+        binary: pentacore-0.8.0-x86_64-unknown-linux-gnu/pentacore
+        size: 17480800
+      aarch64-unknown-linux-gnu:
+        file: pentacore-0.8.0-aarch64-unknown-linux-gnu.tar.gz
+        sha256: 0a555eb93ae37eb7ef898dea0b1bfe8698655502a7ceaba9230c852dbdf95e27
+        binary: pentacore-0.8.0-aarch64-unknown-linux-gnu/pentacore
+        size: 18885923
+      aarch64-apple-darwin:
+        file: pentacore-0.8.0-aarch64-apple-darwin.tar.gz
+        sha256: a4ce78ecddb88b91ba9c8bb4df42fb492295a07bab3ff6e2a47a156bf326d7ee
+        binary: pentacore-0.8.0-aarch64-apple-darwin/pentacore
+        size: 15837154
+      x86_64-pc-windows-msvc:
+        file: pentacore-0.8.0-x86_64-pc-windows-msvc.zip
+        sha256: 3c8fb3e59b57702752eb657d4339737c4ed13cc3b8fa2e48a9fbac8023d31776
+        binary: pentacore-0.8.0-x86_64-pc-windows-msvc/pentacore.exe
+        size: 14236623
+      aarch64-pc-windows-msvc:
+        file: pentacore-0.8.0-aarch64-pc-windows-msvc.zip
+        sha256: 0a3f332bf953c805c3bb19ed2cdae76fa88eb4b2f73991dea9d1176f7165328b
+        binary: pentacore-0.8.0-aarch64-pc-windows-msvc/pentacore.exe
+        size: 13150433
+  auth: none
+  docs: https://github.com/DroBov1Tya/PentaCore#readme
+  run_by: vendor
+  reaches: its own database file in ~/.pentacore on this computer, and Hugging Face over the network once, for the
+    embedding model it downloads there on the first search
