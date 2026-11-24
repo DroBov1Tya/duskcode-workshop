@@ -5,7 +5,8 @@ entry: false
 links: []
 skills: [web-builder-skills/webapp-testing, dev-workflow-skills/playwright]
 tools: [read_file, search_files, run_command, jobs, load_skill, read_history, tasks]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [accessibility, review, ux]
 ---
 

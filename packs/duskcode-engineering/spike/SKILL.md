@@ -1,8 +1,8 @@
 ---
 name: spike
 description: Answer one open technical question with a small disposable experiment before real work starts. Use when feasibility, a library's behavior, performance or a choice between approaches cannot be settled by reading docs or code; not for building the feature itself.
-source: "dusk_code"
-author: "Neil Ermak"
+source: "Duskcode"
+author: "Duskcode"
 license: MIT
 ---
 

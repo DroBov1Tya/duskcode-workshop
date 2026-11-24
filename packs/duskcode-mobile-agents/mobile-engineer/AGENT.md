@@ -3,7 +3,8 @@ name: mobile-engineer
 description: Lead for mobile app features and bugs on Android, iOS or a shared codebase. Use when a task changes a mobile journey or spans platforms; delegates to the Android, iOS and cross-platform specialists. Not for test-only or security-assessment work.
 entry: true
 links: [duskcode-mobile-agents/android-engineer, duskcode-mobile-agents/ios-engineer, duskcode-mobile-agents/cross-platform-mobile-engineer]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [mobile, product, platform]
 ---
 

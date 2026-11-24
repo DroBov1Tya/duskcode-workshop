@@ -1,7 +1,8 @@
 ---
 name: web-security-assessment
 description: "Assess an authorized web application: bounded crawl, targeted fuzzing and browser/server evidence for XSS, CSRF, sessions, CORS, uploads, SSRF and caching. Use for an in-scope site, origin or web UI. Not for API contracts (api-security-assessment) or source-only review."
-source: "dusk_code"
+source: "Duskcode"
+author: "Duskcode"
 license: MIT
 tags: [security, assessment]
 ---

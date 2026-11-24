@@ -4,7 +4,8 @@ description: "Active Directory security for assigned domains, forests or tenants
 entry: false
 links: []
 skills: [duskcode-security/security-assessment, duskcode-security/ad-security-assessment]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [security, assessment]
 ---
 

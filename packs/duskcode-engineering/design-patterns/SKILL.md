@@ -1,8 +1,8 @@
 ---
 name: design-patterns
 description: Replace generic interface choices with patterns justified by the user's task, content and product constraints. Use for a visual redesign, a UI critique or a request to make a screen less templated; excludes backend architecture and software design patterns.
-source: "dusk_code"
-author: "Neil Ermak"
+source: "Duskcode"
+author: "Duskcode"
 license: MIT
 ---
 

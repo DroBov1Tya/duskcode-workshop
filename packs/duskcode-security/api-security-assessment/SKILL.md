@@ -1,7 +1,8 @@
 ---
 name: api-security-assessment
 description: "Assess an authorized REST, GraphQL or gRPC API: reconcile contracts, then test object, function and property authorization, input handling and business flows with paired evidence. Use for in-scope endpoints and API leads from web or mobile work. Not for browser/DOM behavior (web-security-assessment)."
-source: "dusk_code"
+source: "Duskcode"
+author: "Duskcode"
 license: MIT
 tags: [security, assessment]
 ---

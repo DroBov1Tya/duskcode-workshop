@@ -5,7 +5,8 @@ entry: true
 links: [duskcode-engineering-agents/backend-engineer, duskcode-engineering-agents/web-engineer, duskcode-mobile-agents/mobile-engineer, duskcode-engineering-agents/infrastructure-engineer, duskcode-engineering-agents/network-engineer]
 skills: [duskcode-engineering/spike]
 tools: [read_file, search_files, run_command, jobs, load_skill, read_history, tasks, ask_agent]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [architecture, design, integration]
 ---
 

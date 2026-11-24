@@ -1,8 +1,8 @@
 ---
 name: systematic-debugging
 description: Find the root cause of a bug, failing test, crash or wrong output before changing code. Use when something behaves unexpectedly, a fix did not hold, or the cause is not yet proven; skip it when the cause is already shown and only the fix remains.
-source: "dusk_code"
-author: "Neil Ermak"
+source: "Duskcode"
+author: "Duskcode"
 license: MIT
 ---
 

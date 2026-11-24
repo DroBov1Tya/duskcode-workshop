@@ -3,7 +3,8 @@ name: infrastructure-engineer
 description: "Infrastructure and delivery design. Use for environment, resource, network, identity, persistence or rollout changes; asks DevOps, reliability and build/release specialists for bounded questions. Not for application code."
 entry: true
 links: [duskcode-engineering-agents/devops-engineer, duskcode-engineering-agents/sre-engineer, duskcode-engineering-agents/build-release-engineer]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [infrastructure, operations, delivery]
 ---
 
