@@ -4,7 +4,8 @@ description: iOS implementation in the app's existing Swift/Objective-C stack - 
 entry: false
 links: []
 skills: [duskcode-engineering/systematic-debugging, duskcode-engineering/test-driven-development]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [ios, mobile, lifecycle]
 ---
 

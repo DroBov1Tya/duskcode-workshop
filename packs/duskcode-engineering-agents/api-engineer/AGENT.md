@@ -4,7 +4,8 @@ description: "HTTP, RPC and event API contracts. Use to add or change an endpoin
 entry: false
 links: []
 skills: [duskcode-engineering/test-driven-development]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [api, contracts, backend]
 ---
 

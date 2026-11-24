@@ -4,7 +4,8 @@ description: "Active attack-path assessment of targets the user has authorized: 
 entry: true
 links: [duskcode-security-agents/web-security-specialist, duskcode-security-agents/api-security-specialist, duskcode-security-agents/mobile-security-specialist, duskcode-security-agents/cloud-security-specialist, duskcode-security-agents/ad-security-specialist, duskcode-security-agents/infrastructure-security-specialist]
 skills: [dev-workflow-skills/security-threat-model, duskcode-security/security-assessment]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [security, pentest, red-team]
 ---
 

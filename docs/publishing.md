@@ -23,7 +23,7 @@ next list; nothing reaches users before that.
 
 ## Official and Verified, and other people's names
 
-- The **Official** badge is for work by the Workshop's owner (duskcode). Anything written
+- The **Official** badge is for work by the Workshop's owner (Duskcode). Anything written
   by somebody else, a company's published skills included, is **Verified**: checked and
   signed here, not ours. The badge follows from the author; no file sets it, and
   `scripts/check-index.py` refuses a list that says otherwise.

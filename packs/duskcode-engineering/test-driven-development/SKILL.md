@@ -1,8 +1,8 @@
 ---
 name: test-driven-development
 description: Build a feature or fix a bug test first, in short red, green, refactor cycles. Use when adding behavior, fixing a bug with a regression test, or changing code that already has tests; not for a throwaway experiment or a moves-only restructure.
-source: "dusk_code"
-author: "Neil Ermak"
+source: "Duskcode"
+author: "Duskcode"
 license: MIT
 ---
 

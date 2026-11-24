@@ -4,7 +4,8 @@ description: "Backend services, business logic and durable execution. Use to imp
 entry: true
 links: [duskcode-engineering-agents/api-engineer, duskcode-engineering-agents/database-engineer, duskcode-engineering-agents/concurrency-engineer]
 skills: [duskcode-engineering/systematic-debugging, duskcode-engineering/test-driven-development]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [backend, services, reliability]
 ---
 

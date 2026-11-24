@@ -4,7 +4,8 @@ description: "Frontend components, client state, responsive layout and browser i
 entry: false
 links: []
 skills: [web-builder-skills/frontend-design, web-builder-skills/webapp-testing]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [frontend, ui, state]
 ---
 

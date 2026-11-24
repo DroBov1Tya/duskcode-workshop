@@ -1,7 +1,8 @@
 ---
 name: mobile-security-assessment
 description: "Assess an authorized Android or iOS app: package, device behavior and backend boundaries, keeping package, emulator, device and backend evidence apart. Use for an in-scope APK/IPA, a build on a test device or a mobile client. Backend routes it finds go to api-security-assessment."
-source: "dusk_code"
+source: "Duskcode"
+author: "Duskcode"
 license: MIT
 tags: [security, assessment]
 ---

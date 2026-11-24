@@ -4,7 +4,8 @@ description: "Web product flows across browser and server. Use to deliver or fix
 entry: true
 links: [duskcode-engineering-agents/frontend-engineer, duskcode-testing-agents/accessibility-reviewer, duskcode-testing-agents/web-tester]
 skills: [web-builder-skills/frontend-design, web-builder-skills/webapp-testing]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [web, product, browser]
 ---
 

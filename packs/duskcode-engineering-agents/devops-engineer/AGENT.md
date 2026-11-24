@@ -4,7 +4,8 @@ description: "Infrastructure automation. Use to write or fix IaC, container imag
 entry: false
 links: []
 skills: [dev-workflow-skills/gh-fix-ci]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [devops, automation, containers]
 ---
 

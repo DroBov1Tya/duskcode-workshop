@@ -4,7 +4,8 @@ description: "Bounded connectivity diagnostics for authorized endpoints, layer b
 entry: true
 links: []
 skills: [duskcode-engineering/systematic-debugging]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [network, protocols, diagnostics]
 ---
 

@@ -4,7 +4,8 @@ description: "Infrastructure and network security for assigned hosts, ranges, se
 entry: false
 links: []
 skills: [duskcode-security/security-assessment, duskcode-security/infrastructure-security-assessment]
-source: Dusk Code
+source: "Duskcode"
+author: "Duskcode"
 tags: [security, assessment]
 ---
 
