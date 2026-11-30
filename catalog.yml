@@ -65,6 +65,12 @@ packs:
   optimization-solver-skills: {categories: [data, coding], tags: [optimization, routing, solver, gpu]}
   gpu-acceleration-skills: {categories: [coding, data], tags: [gpu, porting, machine-learning, dataframes]}
 connectors:
+  pentacore:
+    author: duskcode
+    license: MIT
+    source: "https://github.com/DroBov1Tya/PentaCore"
+    categories: [productivity, research]
+    tags: [memory, notes, tasks, handoff]
   notion:
     author: Notion
     license: LicenseRef-vendor-terms

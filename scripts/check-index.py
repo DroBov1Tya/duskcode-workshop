@@ -248,6 +248,15 @@ def check(path, root=ROOT, unsigned=False, fetch=None):
     fetched = 0
     for e in index["plugins"]:
         n = e.get("name", "?")
+        # store/index.rs read_entry: a release connector is listed under its own kind and
+        # read as a connector that must name a release; a plain connector must not.
+        release = e.get("kind") == "release-connector"
+        if release:
+            e = dict(e, kind="connector")
+        if e.get("kind") == "connector" and release != ("release" in (e.get("server") or {})):
+            fail(n, "a connector runs a release only as a release-connector, and a release-connector always does")
+        if release and (index["format"] != 3 or e.get("badge") != "official" or unsigned):
+            fail(n, "a release connector comes only from the signed official list, under its Official badge")
         known = ENTRY | CREDIT | BRINGS | {"upstream"} if index["format"] == 3 else ENTRY
         if set(e) - known:
             fail(n, f"unknown fields {sorted(set(e) - known)}")

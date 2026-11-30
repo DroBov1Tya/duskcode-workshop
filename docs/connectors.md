@@ -54,6 +54,28 @@ server:
   auth: none
 ```
 
+duskcode's own connector may instead be a program from a pinned GitHub release. duskcode
+downloads the archive for the computer from `github.com/<repository>/releases/download/<tag>/<file>`,
+checks its SHA-256 and unpacks it (`.tar.gz` only); only the official list, under the
+Official badge, may bring one, and `publish.py` lists it as `kind: release-connector`:
+
+```yaml
+server:
+  release:
+    repository: DroBov1Tya/PentaCore    # owner/name on github.com
+    tag: v0.8.0                         # one exact tag, never latest
+    assets:                             # one archive per target triple
+      aarch64-apple-darwin:
+        file: pentacore-0.8.0-aarch64-apple-darwin.tar.gz
+        sha256: a4ce78ec...             # 64 lower-case hex digits
+        binary: pentacore-0.8.0-aarch64-apple-darwin/pentacore   # the program in the archive
+        size: 15837154                  # optional; checked when given
+  auth: none
+```
+
+A connector is an MCP server and nothing else. Skills that go with a server, or several
+servers at once, make a plugin (`plugins/<name>/plugin.yml`), not a connector.
+
 With a key, name the headers (remote) or environment variables (local) the user fills in;
 never a value. duskcode adds such a server switched off, with those fields empty, until the
 user puts the key in its settings:
