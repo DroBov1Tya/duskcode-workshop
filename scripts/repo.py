@@ -305,7 +305,7 @@ def server_problems(name, server):
             found.append(f"{name}: a remote server has no args")
     elif release is not None:
         found += release_problems(name, release)
-        if not isinstance(args, list) or len(args) > MAX_ARGS or not all(line_ok(a) for a in args):
+        if not isinstance(args, list) or len(args) > MAX_ARGS or not all(isinstance(a, str) and line_ok(a) for a in args):
             found.append(f"{name}: args are up to {MAX_ARGS} plain lines")
     else:
         found += command_problems(name, command, args)
@@ -439,11 +439,10 @@ def connector_problems(folder, meta):
         found.append(f"{name}: the description is one line of up to {MAX_TEXT} characters")
     elif badge(meta.get("author")) == "verified" and UNAFFILIATED not in doc["description"].lower():
         found.append(f"{name}: the description of somebody else's server says \"{UNAFFILIATED} <author>\"")
-    server = doc["server"]
-    if isinstance(server, dict) and "release" in server and badge(meta.get("author")) != "official":
-        found.append(f"{name}: a release binary is listed only as the owner's own work, with the Official badge")
     if {p.name for p in folder.iterdir()} - {"connector.yml", ".DS_Store"}:
         found.append(f"{name}: a connector's folder holds only connector.yml")
+    if isinstance(doc["server"], dict) and "release" in doc["server"] and badge(meta.get("author")) != "official":
+        found.append(f"{name}: a program from a release runs with the user's rights; only the owner's own connector names one")
     return found + server_problems(name, doc["server"]) + credit_problems(
         name, meta.get("author"), meta.get("license"), meta.get("source"), connector=True) \
         + meta_problems(name, meta)

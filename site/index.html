@@ -209,7 +209,7 @@ footer .links { margin-left: auto; display: flex; gap: 22px; }
 
 <div class="intro">
   <div class="wrap">
-    <p class="lead">Plugins, agent packs, skill packs and connectors for duskcode. <b>Nothing here installs from this page:</b> the app reads the same signed list and checks every package itself.</p>
+    <p class="lead">Plugins, skills, agents and connectors for duskcode. <b>Nothing here installs from this page:</b> the app reads the same signed list and checks every package itself.</p>
     <dl class="manifest" id="manifest" hidden></dl>
   </div>
 </div>
@@ -384,8 +384,8 @@ function own(map, key) { return Object.prototype.hasOwnProperty.call(map, key) ?
 
 function arr(value) { return Array.isArray(value) ? value : []; }
 
-// A connector that runs a pinned release binary is listed under its own kind, so an older
-// duskcode leaves it out; here it is a connector like any other.
+// A release connector is listed under its own kind only so an older duskcode leaves it
+// out; it is a connector like any other.
 function kindOf(item) {
   if (item.kind === 'release-connector') return 'connector';
   return own(KINDS, item.kind) ? item.kind : 'plugin';
@@ -406,12 +406,17 @@ function tierMark(item) {
   return mark;
 }
 
-// A pack of agents is a pack whose tags say so; the list has no separate kind for it.
-function isAgents(item) {
-  return item.kind === 'agent' || (kindOf(item) === 'pack' && arr(item.tags).indexOf('agents') !== -1);
-}
+function kindLabel(item) { return KINDS[kindOf(item)]; }
 
-function kindLabel(item) { return isAgents(item) ? 'Agent pack' : KINDS[kindOf(item)]; }
+// What a connector's server runs or reaches, as one line.
+function serverLine(server) {
+  if (typeof server.url === 'string') return server.url;
+  var release = server.release;
+  if (release && typeof release.repository === 'string') {
+    return 'A program from the release ' + release.tag + ' of github.com/' + release.repository;
+  }
+  return [server.command].concat(arr(server.args)).filter(function (s) { return typeof s === 'string'; }).join(' ');
+}
 
 function placeholder(item) {
   var box = el('div', 'ph');
@@ -517,6 +522,10 @@ function details(item, from) {
     sheet.appendChild(block('Runs on', (systems.length ? systems.join(', ') : 'Every system') + '; ' + (clients.length ? clients.join(', ') : 'every client')));
     var lines = consent(item);
     sheet.appendChild(block('What it may access', lines.length ? list(lines) : 'Nothing beyond its own folder.'));
+  } else if (kind === 'connector') {
+    var server = item.server && typeof item.server === 'object' ? item.server : {};
+    sheet.appendChild(block('MCP server', serverLine(server)));
+    sheet.appendChild(block('What it may access', typeof server.reaches === 'string' ? server.reaches : ''));
   } else {
     sheet.appendChild(block('What it holds', items.length ? list(items) : 'Text only.'));
     sheet.appendChild(block('What it may access', 'Nothing: it is text the model reads and runs nothing.'));
@@ -548,7 +557,9 @@ function installStep(name) {
   return box;
 }
 
-var SHOW = [['all', 'Everything'], ['plugin', 'Plugins'], ['agents', 'Agent packs'], ['pack', 'Skill packs'], ['connector', 'Connectors']];
+// Each kind of what the app installs on its own shelf: plugins (which may bring skills and
+// MCP servers together), skills alone, agents alone, and connectors, MCP servers alone.
+var SHOW = [['all', 'Everything'], ['plugin', 'Plugins'], ['skills', 'Skills'], ['agent', 'Agents'], ['connector', 'Connectors']];
 var chosen = 'all';
 var chosenCat = 'all';
 var CATS = { coding: 'Coding', review: 'Review', testing: 'Testing', security: 'Security', research: 'Research',
@@ -569,8 +580,7 @@ function catsOf(p) {
 
 function isKind(p, kind) {
   if (kind === 'all') return true;
-  if (kind === 'agents') return isAgents(p);
-  if (kind === 'pack') return kindOf(p) === 'pack' && !isAgents(p);
+  if (kind === 'skills') return kindOf(p) === 'pack' || kindOf(p) === 'skill';
   return kindOf(p) === kind;
 }
 

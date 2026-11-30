@@ -71,7 +71,18 @@ by their authors, and their names are used only to say who wrote the work.
 | [telegram](plugins/telegram) | Talk to duskcode from Telegram: messages, answers, questions and approvals | macOS |
 | [vphone](plugins/vphone) | A vphone virtual iPhone in a panel, and a tool for the agent to use it | macOS |
 
-Connectors are the services' own MCP servers, added in one click under Customize,
+Each kind has one shelf, here and in the app: **Connectors** are MCP servers only,
+**Skills** are skills and packs of skills only, **Agents** are agents and packs of agents
+only, and **Plugins** are the one kind that may bring several things at once (skills, MCP
+servers, a panel). A pack of agents is listed as `kind: agent`, never as a pack.
+
+[pentacore](connectors/pentacore) is duskcode's own connector: a memory for agents
+(goals, steps, findings and lessons in one encrypted SQLite file), one program from its
+[pinned GitHub release](https://github.com/DroBov1Tya/PentaCore/releases/tag/v0.8.0),
+each archive named by its SHA-256 (macOS on Apple silicon, Linux x86_64 and arm64). It is
+listed as `kind: release-connector`, which only the official list may bring.
+
+The other connectors are the services' own MCP servers, added in one click under Customize,
 Connectors, Discover: Notion, Linear, Atlassian, GitHub, GitLab, Sentry, Stripe,
 Cloudflare, Intercom, Supabase, Neon, Context7, Hugging Face, DeepWiki and Microsoft Learn
 over the network, and Playwright, fetch and monday.com run on the computer with a pinned

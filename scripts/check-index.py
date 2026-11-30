@@ -247,16 +247,16 @@ def fetch_release(n, release):
 
 
 def release_problem(e, format, unsigned):
-    """Why a connector entry may not carry its release here, if it may not: a release
-    connector is `kind: release-connector` and only it, which a duskcode up to 0.77 leaves
-    out (under `kind: connector` it refuses the whole list), and it comes only from the
-    signed official list, format 3, as an Official item."""
-    release = isinstance(e.get("server"), dict) and "release" in e["server"]
-    if release != (e.get("kind") == "release-connector"):
-        return "a connector with a release is listed as kind release-connector, and only it: " \
-               "a duskcode up to 0.77 refuses the whole list over a connector whose server holds a release"
-    if release and (unsigned or format != 3 or e.get("badge") != "official"):
-        return "a release binary comes only from the signed official list, as an Official item"
+    """Why an entry may not be or carry a release connector here, if it may not:
+    store/index.rs read_entry reads `release-connector` as a connector that must name a
+    release, and a plain connector must not; it comes only from the signed official list,
+    format 3, under its Official badge."""
+    release = e.get("kind") == "release-connector"
+    server = e.get("server") if isinstance(e.get("server"), dict) else {}
+    if (release or e.get("kind") == "connector") and release != ("release" in server):
+        return "a connector runs a release only as a release-connector, and a release-connector always does"
+    if release and (format != 3 or e.get("badge") != "official" or unsigned):
+        return "a release connector comes only from the signed official list, under its Official badge"
     return None
 
 
@@ -359,6 +359,12 @@ def check(path, root=ROOT, unsigned=False, fetch=None):
     fetched = 0
     for e in index["plugins"]:
         n = e.get("name", "?")
+        # store/index.rs read_entry: a release connector is listed under its own kind and
+        # read as a connector that must name a release; a plain connector must not.
+        if why := release_problem(e, index["format"], unsigned):
+            fail(n, why)
+        if e.get("kind") == "release-connector":
+            e = dict(e, kind="connector")
         known = ENTRY | CREDIT | BRINGS | {"upstream"} if index["format"] == 3 else ENTRY
         if set(e) - known:
             fail(n, f"unknown fields {sorted(set(e) - known)}")
@@ -388,8 +394,6 @@ def check(path, root=ROOT, unsigned=False, fetch=None):
                 fail(n, "a connector's name is a word of a-z, 0-9 and -")
             if why := repo.server_problems(n, e.get("server")):
                 sys.exit(why[0])
-            if why := release_problem(e, index["format"], unsigned):
-                fail(n, why)
             if "release" in e["server"]:
                 if fetch is not None and (not fetch or n in fetch):
                     fetched += fetch_release(n, e["server"]["release"])

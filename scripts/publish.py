@@ -223,6 +223,15 @@ def pack_download(name, version, local):
     }
 
 
+def pack_kind(manifest):
+    """A pack of skills is listed as a `pack` naming its skills; a pack of agents as an
+    `agent`, so it is offered under Agents and never under Skills. duskcode reads the
+    agents' names from the package's pack.yml, and a list names skills only for a pack."""
+    if manifest["kind"] == "agents":
+        return {"kind": "agent"}
+    return {"kind": "pack", "skills": list(manifest["items"])}
+
+
 def pack_entry(file, local, confirm, signed, out):
     manifest = yaml.safe_load(file.read_text())
     name, folder = manifest["name"], file.parent
@@ -239,11 +248,10 @@ def pack_entry(file, local, confirm, signed, out):
     return {
         "name": name,
         "version": version,
-        "kind": "pack",
+        **pack_kind(manifest),
         "description": manifest["description"],
         "homepage": f"https://github.com/{REPO}/tree/main/packs/{name}",
         "downloads": downloads,
-        "skills": manifest["items"],
         **extras(name, folder, CATALOG["packs"][name], out, manifest["vendor"], manifest["license"],
                  manifest.get("upstream") or f"https://github.com/{REPO}/tree/main/packs/{name}",
                  manifest.get("upstream")),
@@ -305,10 +313,13 @@ def connector_entry(file, out):
     name = doc["name"]
     meta = CATALOG["connectors"][name]
     server = doc["server"]
+    if "release" in server and FORMAT != 3:
+        sys.exit(f"{name}: a release connector needs the Official badge of a format 3 list (--format=3)")
     return {
         "name": name,
         "version": str(doc["version"]),
-        # A duskcode up to 0.77 skips an unknown kind but refuses the list over `release`.
+        # A duskcode before release connectors refuses the whole list over a `connector`
+        # whose server names a `release`, but leaves an unknown kind out.
         "kind": "release-connector" if "release" in server else "connector",
         "description": doc["description"],
         **({"homepage": server["docs"]} if server.get("docs") else {}),
@@ -358,14 +369,7 @@ def main():
     elif held:
         print(f"{len(held)} pinned packs left out: only a format 3 list (--format=3) can name upstream files",
               file=sys.stderr)
-    connectors = [connector_entry(f, out) for f in sorted(ROOT.glob("connectors/*/connector.yml"))]
-    releases = [c["name"] for c in connectors if c["kind"] == "release-connector"]
-    if FORMAT != 3 and releases:
-        # Only format 3 says who made an item, and a release binary is Official only.
-        print(f"release connectors left out: only a format 3 list (--format=3) can carry them: "
-              f"{' '.join(releases)}", file=sys.stderr)
-        connectors = [c for c in connectors if c["kind"] != "release-connector"]
-    plugins += connectors
+    plugins += [connector_entry(f, out) for f in sorted(ROOT.glob("connectors/*/connector.yml"))]
     expires = (datetime.now(timezone.utc) + LIFETIME).replace(microsecond=0)
     index = {
         "format": FORMAT,
