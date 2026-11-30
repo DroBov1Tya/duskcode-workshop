@@ -58,22 +58,27 @@ server:
   auth: none
 ```
 
-A release binary (Official only, [below](#a-release-binary)):
+duskcode's own connector may instead be a program from a pinned GitHub release. duskcode
+downloads the archive for the computer from `github.com/<repository>/releases/download/<tag>/<file>`,
+checks its SHA-256 and unpacks it (`.tar.gz` only); only the official list, under the
+Official badge, may bring one, and `publish.py` lists it as `kind: release-connector`:
 
 ```yaml
 server:
   release:
-    repository: DroBov1Tya/PentaCore   # owner/name on github.com
-    tag: v0.8.0                        # one exact tag, never latest
-    assets:                            # one per platform, keyed by Rust target triple
+    repository: DroBov1Tya/PentaCore    # owner/name on github.com
+    tag: v0.8.0                         # one exact tag, never latest
+    assets:                             # one archive per target triple
       aarch64-apple-darwin:
-        file: pentacore-0.8.0-aarch64-apple-darwin.tar.gz   # the release's file name
-        sha256: a4ce78ecddb88b91ba9c8bb4df42fb492295a07bab3ff6e2a47a156bf326d7ee
-        binary: pentacore-0.8.0-aarch64-apple-darwin/pentacore   # its path in the archive
-        size: 15837154                                          # its bytes, optional
-  args: []                             # the binary's own arguments, if any
+        file: pentacore-0.8.0-aarch64-apple-darwin.tar.gz
+        sha256: a4ce78ec...             # 64 lower-case hex digits
+        binary: pentacore-0.8.0-aarch64-apple-darwin/pentacore   # the program in the archive
+        size: 15837154                  # optional; checked when given
   auth: none
 ```
+
+A connector is an MCP server and nothing else. Skills that go with a server, or several
+servers at once, make a plugin (`plugins/<name>/plugin.yml`), not a connector.
 
 With a key, name the headers (remote) or environment variables (local) the user fills in;
 never a value. duskcode adds such a server switched off, with those fields empty, until the

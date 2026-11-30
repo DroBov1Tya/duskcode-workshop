@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "serial": 8,
-  "expires": "2027-05-22T19:22:33Z",
+  "serial": 9,
+  "expires": "2027-05-29T14:15:59Z",
   "plugins": [
     {
       "name": "ios-simulator",
@@ -203,6 +203,14 @@
       "name": "dev-workflow-skills",
       "version": "1.20261119.0",
       "kind": "pack",
+      "skills": [
+        "gh-address-comments",
+        "gh-fix-ci",
+        "jupyter-notebook",
+        "playwright",
+        "security-best-practices",
+        "security-threat-model"
+      ],
       "description": "Skills for GitHub review and CI fixing, Jupyter notebooks, browser automation with Playwright, security best practices and threat modeling, written by OpenAI for Codex and published under Apache-2.0. Markdown-only; executable helpers removed. Not affiliated with or endorsed by OpenAI.",
       "homepage": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/packs/dev-workflow-skills",
       "downloads": [
@@ -213,14 +221,6 @@
           "sha256": "26cbf1efbc88b850dac9d50ac6892edf91a38daa0611aac5e4ee6fa3c0314db1",
           "size": 146881
         }
-      ],
-      "skills": [
-        "gh-address-comments",
-        "gh-fix-ci",
-        "jupyter-notebook",
-        "playwright",
-        "security-best-practices",
-        "security-threat-model"
       ],
       "category": "review",
       "tags": [
@@ -250,6 +250,14 @@
       "name": "duskcode-engineering",
       "version": "1.20261118.0",
       "kind": "pack",
+      "skills": [
+        "design-patterns",
+        "domain-structure",
+        "project-tree",
+        "spike",
+        "systematic-debugging",
+        "test-driven-development"
+      ],
       "description": "Habits for sound engineering work: design patterns, domain structure, a project tree, spikes, systematic debugging and test-driven development.",
       "homepage": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/packs/duskcode-engineering",
       "downloads": [
@@ -260,14 +268,6 @@
           "sha256": "52dd9254d12753b4e9d80787293bb14397bf388aa6e5fd2bfc1bc8594e3b5ba3",
           "size": 12904
         }
-      ],
-      "skills": [
-        "design-patterns",
-        "domain-structure",
-        "project-tree",
-        "spike",
-        "systematic-debugging",
-        "test-driven-development"
       ],
       "category": "coding",
       "tags": [
@@ -314,7 +314,7 @@
     {
       "name": "duskcode-engineering-agents",
       "version": "1.20261123.0",
-      "kind": "pack",
+      "kind": "agent",
       "description": "Engineers for system design, backend, web, databases, infrastructure, networks, concurrency, performance, builds and operations.",
       "homepage": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/packs/duskcode-engineering-agents",
       "downloads": [
@@ -325,21 +325,6 @@
           "sha256": "8e0f69b5e22ea6f0eb6a6e3b642c4bae9654cae06b32cd1c388b41270629db53",
           "size": 5047
         }
-      ],
-      "skills": [
-        "api-engineer",
-        "architect",
-        "backend-engineer",
-        "build-release-engineer",
-        "concurrency-engineer",
-        "database-engineer",
-        "devops-engineer",
-        "frontend-engineer",
-        "infrastructure-engineer",
-        "network-engineer",
-        "performance-engineer",
-        "sre-engineer",
-        "web-engineer"
       ],
       "category": "coding",
       "tags": [
@@ -367,7 +352,7 @@
     {
       "name": "duskcode-mobile-agents",
       "version": "1.20261123.0",
-      "kind": "pack",
+      "kind": "agent",
       "description": "Engineers for Android, iOS and cross-platform mobile apps.",
       "homepage": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/packs/duskcode-mobile-agents",
       "downloads": [
@@ -378,12 +363,6 @@
           "sha256": "accffa109bd93c2980c0f146494fbf2bf9d5dbd9f2a871a5e35c89a201506265",
           "size": 1705
         }
-      ],
-      "skills": [
-        "android-engineer",
-        "cross-platform-mobile-engineer",
-        "ios-engineer",
-        "mobile-engineer"
       ],
       "category": "coding",
       "tags": [
@@ -411,6 +390,14 @@
       "name": "duskcode-security",
       "version": "1.20261118.0",
       "kind": "pack",
+      "skills": [
+        "security-assessment",
+        "web-security-assessment",
+        "api-security-assessment",
+        "mobile-security-assessment",
+        "ad-security-assessment",
+        "infrastructure-security-assessment"
+      ],
       "description": "Authorized security assessment workflows: general, web, API, mobile, Active Directory and infrastructure.",
       "homepage": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/packs/duskcode-security",
       "downloads": [
@@ -421,14 +408,6 @@
           "sha256": "79f38130a2c6ea3569dab4823a343287e4dcc41898bd34485179da52855e6c0b",
           "size": 13061
         }
-      ],
-      "skills": [
-        "security-assessment",
-        "web-security-assessment",
-        "api-security-assessment",
-        "mobile-security-assessment",
-        "ad-security-assessment",
-        "infrastructure-security-assessment"
       ],
       "category": "security",
       "tags": [
@@ -468,7 +447,7 @@
     {
       "name": "duskcode-security-agents",
       "version": "1.20261123.0",
-      "kind": "pack",
+      "kind": "agent",
       "description": "Security specialists for authorized assessments: web, API, mobile, cloud, infrastructure, Active Directory, application security review and red team.",
       "homepage": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/packs/duskcode-security-agents",
       "downloads": [
@@ -479,17 +458,6 @@
           "sha256": "5e525df8ad05d17eb6df2f3b258a27e0660b3ad8a0a2b17488be9c2172a70733",
           "size": 5910
         }
-      ],
-      "skills": [
-        "ad-security-specialist",
-        "api-security-specialist",
-        "appsec-reviewer",
-        "authorized-red-team",
-        "cloud-security-specialist",
-        "infrastructure-security-specialist",
-        "mobile-security-specialist",
-        "security-engineer",
-        "web-security-specialist"
       ],
       "category": "security",
       "tags": [
@@ -516,7 +484,7 @@
     {
       "name": "duskcode-testing-agents",
       "version": "1.20261123.0",
-      "kind": "pack",
+      "kind": "agent",
       "description": "Testers and reviewers: QA, API, web, mobile, network protocol and resilience testing, code and accessibility review.",
       "homepage": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/packs/duskcode-testing-agents",
       "downloads": [
@@ -527,16 +495,6 @@
           "sha256": "fcf64386d46f3998a93cb4c261432b51ccd1779c6c7234c5092e1c8beca6e86b",
           "size": 3676
         }
-      ],
-      "skills": [
-        "accessibility-reviewer",
-        "api-tester",
-        "code-reviewer",
-        "mobile-tester",
-        "network-protocol-tester",
-        "qa-engineer",
-        "resilience-tester",
-        "web-tester"
       ],
       "category": "testing",
       "tags": [
@@ -565,6 +523,10 @@
       "name": "gpu-computing-skills",
       "version": "1.20261118.0",
       "kind": "pack",
+      "skills": [
+        "compute-sanitizer-diagnose-cuda-bugs",
+        "accelerated-computing-cudf"
+      ],
       "description": "Skills for GPU work: finding CUDA bugs with Compute Sanitizer and accelerating DataFrames with cuDF, written by NVIDIA and published under CC-BY-4.0 and Apache-2.0. Evals and the upstream signature file removed. Not affiliated with or endorsed by NVIDIA.",
       "homepage": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/packs/gpu-computing-skills",
       "downloads": [
@@ -575,10 +537,6 @@
           "sha256": "a4728c0d2ad24d48ad509095063e81a605c0ad0b95f72ab735c03dd35f17619a",
           "size": 55891
         }
-      ],
-      "skills": [
-        "compute-sanitizer-diagnose-cuda-bugs",
-        "accelerated-computing-cudf"
       ],
       "category": "coding",
       "tags": [
@@ -606,6 +564,11 @@
       "name": "web-builder-skills",
       "version": "1.20261119.0",
       "kind": "pack",
+      "skills": [
+        "frontend-design",
+        "mcp-builder",
+        "webapp-testing"
+      ],
       "description": "Skills for frontend design, building MCP servers and testing web apps, written by Anthropic for Claude and published under Apache-2.0. Markdown-only; executable helpers removed. Not affiliated with or endorsed by Anthropic.",
       "homepage": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/packs/web-builder-skills",
       "downloads": [
@@ -616,11 +579,6 @@
           "sha256": "b82a33ac450d4b86e770082e80a4a3bc9d41c35d3e19860d2276f4e343b44354",
           "size": 50477
         }
-      ],
-      "skills": [
-        "frontend-design",
-        "mcp-builder",
-        "webapp-testing"
       ],
       "category": "design",
       "tags": [
@@ -7979,6 +7937,65 @@
         "writing"
       ],
       "badge": "verified"
+    },
+    {
+      "name": "pentacore",
+      "version": "1.0.0",
+      "kind": "release-connector",
+      "description": "A memory for agents: goals, steps, attempts, findings and lessons in one encrypted SQLite file, so the next session picks up where the last one stopped. duskcode's own server, one program from its GitHub release run on this computer; no account needed.",
+      "homepage": "https://github.com/DroBov1Tya/PentaCore",
+      "server": {
+        "release": {
+          "repository": "DroBov1Tya/PentaCore",
+          "tag": "v0.8.0",
+          "assets": {
+            "aarch64-apple-darwin": {
+              "file": "pentacore-0.8.0-aarch64-apple-darwin.tar.gz",
+              "sha256": "a4ce78ecddb88b91ba9c8bb4df42fb492295a07bab3ff6e2a47a156bf326d7ee",
+              "binary": "pentacore-0.8.0-aarch64-apple-darwin/pentacore",
+              "size": 15837154
+            },
+            "aarch64-unknown-linux-gnu": {
+              "file": "pentacore-0.8.0-aarch64-unknown-linux-gnu.tar.gz",
+              "sha256": "0a555eb93ae37eb7ef898dea0b1bfe8698655502a7ceaba9230c852dbdf95e27",
+              "binary": "pentacore-0.8.0-aarch64-unknown-linux-gnu/pentacore",
+              "size": 18885923
+            },
+            "x86_64-unknown-linux-gnu": {
+              "file": "pentacore-0.8.0-x86_64-unknown-linux-gnu.tar.gz",
+              "sha256": "2325dc4d8587e8db8d9a9f5b29a38a8ebf423079d19f5337f0e9bf9be48a5f81",
+              "binary": "pentacore-0.8.0-x86_64-unknown-linux-gnu/pentacore",
+              "size": 17480800
+            }
+          }
+        },
+        "auth": "none",
+        "docs": "https://github.com/DroBov1Tya/PentaCore",
+        "run_by": "vendor",
+        "reaches": "its own encrypted database in ~/.pentacore; the first search downloads an embedding model"
+      },
+      "category": "productivity",
+      "tags": [
+        "memory",
+        "notes",
+        "tasks",
+        "handoff"
+      ],
+      "cover": {
+        "path": "covers/pentacore.webp",
+        "sha256": "3f7c061d6927803e69e60d4db8e8f902d719f5826c3a051928ac46ec197bf531",
+        "size": 17178
+      },
+      "created": "2026-11-30T14:15:59Z",
+      "updated": "2026-11-30T14:15:59Z",
+      "author": "duskcode",
+      "license": "MIT",
+      "source": "https://github.com/DroBov1Tya/PentaCore",
+      "categories": [
+        "productivity",
+        "research"
+      ],
+      "badge": "official"
     },
     {
       "name": "playwright",
