@@ -49,6 +49,7 @@ COVERS = {
     "optimization-solver-skills": ("Solvers", "SKILL PACK / PINNED", "#f87171", "stairs"),
     "gpu-acceleration-skills": ("GPU Porting", "SKILL PACK / PINNED", "#2dd4bf", "orbit"),
     # Connectors: what the service is for, an accent of our own and a shape.
+    "pentacore": ("Agent memory", "CONNECTOR / LOCAL", "#fb923c", "slabs"),
     "notion": ("Pages & databases", "CONNECTOR / DOCS", "#e2e8f0", "pages"),
     "linear": ("Issues & cycles", "CONNECTOR / ISSUES", "#f59e0b", "stack"),
     "atlassian": ("Tickets & wikis", "CONNECTOR / ISSUES", "#7dd3fc", "board"),
