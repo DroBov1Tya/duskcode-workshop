@@ -1,21 +1,21 @@
 # Third-Party Notices
 
-The Compact interface (`projects/clients/compact/web`) incorporates or derives from the following third-party
+The Compact interface (`web`) incorporates or derives from the following third-party
 open-source works, whose licenses and notices are reproduced below or shipped beside them.
 
 ---
 
 ## 1. Microsoft FreeHand frontend
 
-- **Used in:** `projects/clients/compact/web` (the interface is adapted from it)
+- **Used in:** `web` (the interface is adapted from it)
 - **Copyright:** Copyright (c) Microsoft Corporation
-- **License:** MIT License (full text in `projects/clients/compact/web/licenses/interface-MIT.txt`)
+- **License:** MIT License (full text in `licenses/interface-MIT.txt`)
 
 ---
 
 ## 2. `@lobehub/icons-static-svg` and `models.dev`
 
-- **Used in:** `projects/clients/compact/web/model-icons.json` and `model-icons.LICENSE`.
+- **Used in:** `web/model-icons.json` and `licenses/model-icons.LICENSE`.
 - **Sources:**
   - `@lobehub/icons-static-svg` (https://github.com/lobehub/lobe-icons) — Copyright (c) 2023 LobeHub
   - `models.dev` catalog (https://github.com/anomalyco/models.dev) — Copyright (c) 2025 models.dev
@@ -53,13 +53,13 @@ SOFTWARE.
 
 ## 3. `@pierre/trees` (1.0.0)
 
-- **Used in:** `projects/clients/compact/web/file-icons.js`, `projects/clients/compact/web/file-icons.css` (full
-  license text also shipped in `projects/clients/compact/web/file-icons.LICENSE`)
+- **Used in:** `web/file-icons.js`, `web/file-icons.css` (full
+  license text also shipped in `licenses/file-icons.LICENSE`)
 - **Source:** https://www.npmjs.com/package/@pierre/trees
 - **Copyright:** Copyright 2025 Pierre Computer Company
 - **Changes:** File-type SVG symbols and colours were extracted from the sprite sheet, given prefixed element IDs, and
   rendered inline.
-- **License:** Apache License, Version 2.0 (full text in `projects/clients/compact/web/file-icons.LICENSE`)
+- **License:** Apache License, Version 2.0 (full text in `licenses/file-icons.LICENSE`)
 
 ```text
 Copyright 2025 Pierre Computer Company
@@ -80,8 +80,8 @@ specific language governing permissions and limitations under the License.
 
 ## 4. Lucide Icons (and Feather Portions)
 
-- **Used in:** `projects/clients/compact/web/file-icons.js` (three document icons: `pdf`, `word`, `slides`; full license text also
-  shipped in `projects/clients/compact/web/file-icons.LICENSE`)
+- **Used in:** `web/file-icons.js` (three document icons: `pdf`, `word`, `slides`; full license text also
+  shipped in `licenses/file-icons.LICENSE`)
 - **Source:** https://lucide.dev
 - **License:** ISC License (with portions from Feather under the MIT License)
 
@@ -132,7 +132,7 @@ SOFTWARE.
 
 ## 5. Simple Icons
 
-- **Used in:** `projects/clients/compact/web/md.js` (`BRAND_PATHS`: monochrome SVG paths for code hosting services)
+- **Used in:** `web/md.js` (`BRAND_PATHS`: monochrome SVG paths for code hosting services)
 - **Source:** https://simpleicons.org
 - **License:** CC0 1.0 Universal (Public Domain Dedication — https://creativecommons.org/publicdomain/zero/1.0/)
 - **Trademark Notice:** All brand icons are trademarks of their respective owners and are used solely to identify links
