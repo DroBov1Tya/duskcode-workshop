@@ -35,6 +35,25 @@ The author is named as a fact in `vendor`, `upstream`, the notices and one claus
 description, each description ends with "Not affiliated with or endorsed by <author>", and
 no logo is used.
 
+## The Compact interface
+
+Checked on 2026-12-06. `plugins/compact` is the one plugin here that is not duskcode's
+own work, so it is listed under its author's name with the Verified badge.
+
+| Plugin | Author | Source | License | Kept here |
+| --- | --- | --- | --- | --- |
+| compact | fuad00 (the interface, `web/`); Duskcode adapted it to the interface-plugin platform (the program, `src/`) | Dusk Code pull request 61 (`feat/duskcode-workbench`), shipped in 0.79.0; its commits are in this repository's history | MIT, Copyright (c) 2026 fuad00 and Duskcode | `LICENSE`, `NOTICE.md` and `licenses/`, packed beside the program by `scripts/package.sh` and shown in the window under Settings, About |
+
+- The interface is adapted from the frontend of Microsoft FreeHand, MIT License,
+  Copyright (c) Microsoft Corporation: the text is `licenses/interface-MIT.txt`, and
+  `NOTICE.md` names what changed. MIT asks that the copyright and permission notice go
+  with every copy; both are in the package.
+- Third-party work inside the page (model icons, file icons, code hosting marks) is
+  listed with each license text in `licenses/Third-party-notices.txt`.
+- The plugin's name, title and cover carry no company's or product's name; Microsoft
+  FreeHand is named only in the description and the notices, as where the work came from.
+  duskcode is not affiliated with or endorsed by Microsoft.
+
 ## Packs pinned in their authors' repositories
 
 Checked on 2026-11-19. These packs copy nothing: `pinned/<pack>/pins.json` names the

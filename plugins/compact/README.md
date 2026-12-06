@@ -1,6 +1,6 @@
 # compact
 
-Compact by fuad00 and Duskcode: a whole other desktop interface for Dusk Code. Chats,
+Compact by fuad00: a whole other desktop interface for Dusk Code. Chats,
 files, Git, a terminal and usage in one compact window, in place of the app's own.
 
 1. Install compact from Plugins, Workshop, and switch it on. It asks to open its own
@@ -33,6 +33,8 @@ To try it without the desktop app, put `plugin.yml` and the program as `bin/comp
 
 ## Credit and licenses
 
-fuad00 wrote the Compact interface for Dusk Code; see `NOTICE.md` for where it comes from
-(Microsoft FreeHand's frontend, MIT) and the third-party work inside it (`licenses/`).
+fuad00 wrote the Compact interface for Dusk Code; Duskcode adapted it to the
+interface-plugin platform (the program in `src/`). It is listed as fuad00's work, so its
+badge is Verified. See `NOTICE.md` for where it comes from (Microsoft FreeHand's frontend,
+MIT) and the third-party work inside it (`licenses/`).
 MIT License.
