@@ -1,0 +1,28 @@
+[package]
+name = "compact"
+version = "1.0.0"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "compact"
+path = "src/main.rs"
+
+# The window is the system's web view; only macOS for now (see plugin.yml).
+[target.'cfg(target_os = "macos")'.dependencies]
+anyhow.workspace = true
+base64.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+getrandom = "0.3"
+include_dir = "0.7"
+# The Dock icon; the versions tao and wry already bring.
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["NSApplication", "NSImage", "NSResponder"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["NSData"] }
+# Pinned as Dusk Code 0.79.0 built Compact.
+muda = "=0.22.2"
+rfd = { version = "=0.18.0", default-features = false, features = ["gtk3"] }
+tao = "=0.38.0"
+wry = "=0.58.2"

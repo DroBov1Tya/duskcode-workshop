@@ -5,12 +5,22 @@
 #   tags         up to 8, a-z, 0-9 and -
 #   screenshots  optional, up to 8: [{file, caption}], files in screenshots/<item>/
 # A plugin also names its `author`, `license` (SPDX) and `source` (https) here; a pack
-# has them in its pack.yml as `vendor`, `license` and `upstream`.
+# has them in its pack.yml as `vendor`, `license` and `upstream`. Several authors of a
+# plugin may be a list, `authors: [first, second]`, in place of `author`: the list gets
+# them as one line, "first, second", and the first one earns the badge.
 # A connector names the same three here, beside its connectors/<name>/connector.yml
 # (docs/connectors.md).
 # No badge and no stars: the badge follows from the author (Official for duskcode's own
 # work, Verified for anybody else's), and stars are not the item's.
 plugins:
+  compact:
+    author: fuad00
+    license: MIT
+    source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/compact
+    categories: [productivity, coding]
+    tags: [interface, workbench, desktop, git, terminal]
+    screenshots:
+      - {file: 1-chat-and-file.png, caption: "A chat beside the file it is about, in the Compact window"}
   ios-simulator:
     author: duskcode
     license: MIT

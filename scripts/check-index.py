@@ -27,6 +27,11 @@ matter as the skill graph reads it. A connector from a pinned release (docs/conn
 is `kind: release-connector`, and refused outside a signed list's Official items; `--fetch`
 downloads each of its platform archives and checks its size, SHA-256, entries and that the
 binary it names is a file in it.
+
+A format 3 plugin that brings a desktop interface is `kind: interface` with an `interface`
+object, exactly the title and needs of its plugin.yml, and its command among `programs`;
+the two go together, and only a format 3 list has them. Several authors share the one
+`author` line, separated by commas; the first one earns the badge.
 """
 
 import hashlib
@@ -48,7 +53,7 @@ DOWNLOAD = {"os", "arch", "url", "sha256", "size"}
 WORD = re.compile(r"^[a-z0-9-]{1,32}$")
 NAME = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 SHA = re.compile(r"^[0-9a-f]{64}$")
-KINDS = {"plugin", "skill", "pack", "agent", "connector", "release-connector"}
+KINDS = {"plugin", "skill", "pack", "agent", "connector", "release-connector", "interface"}
 # A connector that runs a pinned release binary is listed as `release-connector`: a
 # duskcode up to 0.77 skips an entry of a kind it does not know, but refuses the whole list
 # over a `connector` whose server holds a field it does not know, such as `release`.
@@ -299,6 +304,18 @@ def fetch_upstream(n, e):
     return len(up["files"])
 
 
+def interface_problem(e, format, unsigned):
+    """Why an entry may not be or carry an interface here, if it may not (store/index.rs):
+    `kind: interface` and the `interface` object go together, in a signed format 3 list."""
+    if (e.get("kind") == "interface") != ("interface" in e):
+        return "kind: interface and the interface object go together"
+    if "interface" in e and (format != 3 or unsigned):
+        return "an interface plugin comes only from a signed format 3 list"
+    if "interface" in e and (why := repo.interface_object_problems(e.get("name", "?"), e["interface"])):
+        return why[0].split(": ", 1)[1]
+    return None
+
+
 def check_credit(n, e, unsigned=False):
     """Who made it and how it is filed, and the badge that follows from the author."""
     if not CREDIT <= set(e):
@@ -307,8 +324,8 @@ def check_credit(n, e, unsigned=False):
     why = repo.credit_problems(n, e["author"], e["license"], e["source"], connector) + repo.meta_problems(n, e)
     if why:
         sys.exit(why[0])
-    if e["badge"] not in ("official", "verified") or (e["badge"] == "official" and e["author"] not in repo.OWNERS):
-        fail(n, f"the badge is verified for an author who is not {' or '.join(repo.OWNERS)}")
+    if e["badge"] not in ("official", "verified") or (e["badge"] == "official" and repo.badge(e["author"]) != "official"):
+        fail(n, f"the badge is verified for a first author who is not {' or '.join(repo.OWNERS)}")
     if e["badge"] == "verified" and e.get("kind") == "pack" and repo.UNAFFILIATED not in e["description"].lower():
         fail(n, "the description of somebody else's work says it is not affiliated")
     if not connector and (company := repo.company_in(n)):
@@ -319,11 +336,16 @@ def check_credit(n, e, unsigned=False):
 
 
 def check_brings(n, e, root):
-    """A plugin's mcp, programs and skills against its plugin.yml in `root`."""
+    """A plugin's mcp, programs, skills and interface against its plugin.yml in `root`."""
     file = root / "plugins" / n / "plugin.yml"
     if not file.is_file():
         fail(n, f"no {file.relative_to(root)} to check what it brings against")
-    want = repo.brings(file.parent, yaml.safe_load(file.read_text()))
+    manifest = yaml.safe_load(file.read_text())
+    want = repo.brings(file.parent, manifest)
+    wanted, listed = repo.interface(manifest), e.get("interface")
+    if (wanted is None) != (listed is None) or wanted and (
+            wanted["title"] != listed["title"] or sorted(wanted["needs"]) != sorted(listed.get("needs", []))):
+        fail(n, f"the list's interface {listed} is not plugin.yml's: {wanted}")
     if why := repo.brings_problems(n, want):
         sys.exit(why[0])
     for key in ("mcp", "programs", "skills"):
@@ -365,7 +387,12 @@ def check(path, root=ROOT, unsigned=False, fetch=None):
             fail(n, why)
         if e.get("kind") == "release-connector":
             e = dict(e, kind="connector")
-        known = ENTRY | CREDIT | BRINGS | {"upstream"} if index["format"] == 3 else ENTRY
+        # An interface plugin is listed under its own kind and read as a plugin.
+        if why := interface_problem(e, index["format"], unsigned):
+            fail(n, why)
+        if e.get("kind") == "interface":
+            e = dict(e, kind="plugin")
+        known = ENTRY | CREDIT | BRINGS | {"upstream", "interface"} if index["format"] == 3 else ENTRY
         if set(e) - known:
             fail(n, f"unknown fields {sorted(set(e) - known)}")
         if index["format"] == 3:
