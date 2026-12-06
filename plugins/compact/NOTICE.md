@@ -4,8 +4,10 @@ Compact is a desktop interface for Dusk Code. **fuad00** is the author of the Co
 interface: he wrote it for Dusk Code (pull request 61, `feat/duskcode-workbench`), where it
 shipped in release 0.79.0 as an optional window of the desktop app. It moved here, to the
 Workshop, as a plugin; his commits came with it and keep his name in this repository's
-history. Duskcode maintains it and wrote the plugin's program (`src/`), which replaced the
-loopback server and the desktop app's window code that Compact used inside Dusk Code.
+history. Duskcode adapted it to the interface-plugin platform: it wrote the plugin's
+program (`src/`), which replaced the loopback server and the desktop app's window code that
+Compact used inside Dusk Code, and maintains the plugin here. The Workshop lists Compact as
+fuad00's work, under the Verified badge.
 
 Copyright (c) 2026 fuad00 and Duskcode. MIT License, see `LICENSE`.
 
