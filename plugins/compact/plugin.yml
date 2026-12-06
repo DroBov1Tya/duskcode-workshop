@@ -1,0 +1,15 @@
+# Compact by Duskcode and fuad00 (the author line "Duskcode, fuad00" is in catalog.yml).
+name: compact
+version: 1.0.0
+description: "A compact desktop workbench for Dusk Code by fuad00 and Duskcode: chats, files, Git, terminal and usage in one window."
+# Its window is the system's web view. Linux waits until WebKitGTK is proven under Landlock.
+platforms: [macos]
+# Only the desktop app can open an interface.
+clients: [gui]
+interface:
+  # The program opens and owns its own window; the page it shows is inside the program.
+  command: [./bin/compact]
+  title: Compact
+  # Beyond what a signed-in browser may do: the terminal panel, saving edited files, and
+  # replacing an MCP server's text. With the terminal it is fully trusted.
+  needs: [terminal, file_write, mcp_config]

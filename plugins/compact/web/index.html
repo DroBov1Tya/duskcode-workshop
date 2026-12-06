@@ -21,13 +21,6 @@
   <span class="dusk-wordmark splash-brand"><img src="dusk-mark.png" width="32" height="32" alt=""><dusk-signature write>duskcode</dusk-signature></span>
 </template>
 <script src="/splash.js" defer></script>
-<dialog id="dusk-login" aria-labelledby="login-title">
-  <form><h2 id="login-title">Connect to Duskcode</h2>
-    <label for="dusk-token">Sign-in token from the terminal</label>
-    <input id="dusk-token" type="password" autocomplete="off" required>
-    <p role="status"></p><button type="submit" class="btn">Connect</button>
-  </form>
-</dialog>
 <div id="app" inert>
   <aside id="side" aria-label="Sessions">
     <div class="drag"></div>
@@ -151,6 +144,6 @@
 <script src="/timeline.js"></script>
 
 
-<!-- Load the application after exchanging the sign-in token and receiving Dusk's initial status. -->
+<!-- The application loads after the core's first status: see dusk-transport.js. -->
 </body>
 </html>

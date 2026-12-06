@@ -11,6 +11,12 @@
 # No badge and no stars: the badge follows from the author (Official for duskcode's own
 # work, Verified for anybody else's), and stars are not the item's.
 plugins:
+  compact:
+    author: Duskcode, fuad00
+    license: MIT
+    source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/compact
+    categories: [productivity, coding]
+    tags: [interface, workbench, desktop, git, terminal]
   ios-simulator:
     author: duskcode
     license: MIT

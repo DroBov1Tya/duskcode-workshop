@@ -1,4 +1,5 @@
-// Mirror browser preferences to the authenticated local service. A new HTTP port is not a new person.
+// Mirror the page's preferences and drafts to the Compact program, which keeps them in the plugin's data folder:
+// the web view itself keeps nothing between runs.
 (() => {
   const nativeGet = Storage.prototype.getItem, nativeSet = Storage.prototype.setItem;
   const nativeRemove = Storage.prototype.removeItem;
@@ -22,9 +23,6 @@
         pending[key] = delta;
       } catch { pending[key] = value; }
     } else pending[key] = value;
-    window.compactDesktop?.saveUIState?.({ [key]: pending[key] }).catch(() => {
-      lastError = "Desktop recovery backup could not be saved. Check disk space."; report();
-    });
     clearTimeout(timer);
     timer = setTimeout(() => flush(), 150);
   };
@@ -47,26 +45,18 @@
     pending = {};
     const sent = ++seq;
     const request = (async () => {
-      const abort = new AbortController();
-      const timeout = setTimeout(() => abort.abort(), 15000);
       try {
-        const body = JSON.stringify({ changes, client, seq: sent });
-        const response = await fetch("/api/workbench/state", { method: "POST",
-          headers: { "Content-Type": "application/json" }, body, signal: abort.signal,
-          // keepalive has a shared byte quota, not a JavaScript character limit (notably for Chinese drafts).
-          keepalive: leaving === true && new Blob([body]).size < 50000 });
-        if (!response.ok) throw new Error((await response.json()).error || "Draft storage unavailable");
-        await window.compactDesktop?.ackUIState?.(changes);
+        // The message is posted at once, so a save while the window closes still reaches the program.
+        await window.duskHost.saveState({ changes, client, seq: sent });
         if (sent === seq) lastError = "";
       } catch (error) {
         // A pagehide save supersedes the older one; its late failure must not resurrect stale drafts or warnings.
         if (sent === seq) {
           pending = merge(changes, pending);
-          const why = error.name === "AbortError" ? "the local service did not respond" : error.message;
-          lastError = "Changes have not synced to the local service: " + why
+          lastError = "Changes have not been saved: " + error.message
             + ". Retrying automatically; keep this window open or export your draft.";
         }
-      } finally { clearTimeout(timeout); }
+      }
       if (sent === seq) report();
       return !lastError;
     })();
@@ -84,9 +74,9 @@
       }
     }
     for (const [key, value] of Object.entries(saved)) {
-      try { nativeSet.call(localStorage, key, value); } catch { /* large attachments live on the server */ }
+      try { nativeSet.call(localStorage, key, value); } catch { /* large attachments live with the program */ }
     }
-  } catch { /* memory + the server also work when browser storage is disabled */ }
+  } catch { /* memory and the program also work when browser storage is disabled */ }
   Storage.prototype.getItem = function(key) {
     if (this === localStorage && known(String(key)) && key in values) return values[key];
     return nativeGet.call(this, key);
@@ -97,7 +87,7 @@
       const old = values[key] ?? nativeGet.call(this, key);
       values[key] = value;
       enqueue(key, value, old);
-      try { nativeSet.call(this, key, value); } catch { /* server remains the durable copy */ }
+      try { nativeSet.call(this, key, value); } catch { /* the program keeps the durable copy */ }
     } else nativeSet.call(this, key, value);
   };
   Storage.prototype.removeItem = function(key) {

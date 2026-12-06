@@ -1,4 +1,4 @@
-// Compact's browser and desktop workbench, connected to Dusk by dusk-transport.js.
+// Compact's desktop workbench, connected to Dusk by dusk-transport.js.
 "use strict";
 
 const $ = (id) => document.getElementById(id);
@@ -2143,9 +2143,12 @@ function drawFilePreview() {
     } else if (tab.data.kind === "pdf") {
       const frame = el("iframe", "preview-pdf");
       frame.title = tab.data.name;
-      // Keep Chromium's native, selectable PDF renderer; its navigation chrome is opt-in, not another nested app.
-      frame.src = `/api/document?path=${encodeURIComponent(tab.data.path)}`
-        + `#toolbar=${tab.pdfControls ? 1 : 0}&navpanes=0&pagemode=none&view=FitH`;
+      // The web view's own, selectable PDF renderer; its navigation chrome is opt-in, not another nested app.
+      // The app reads the file once for this tab and the frame shows it from memory.
+      const controls = `#toolbar=${tab.pdfControls ? 1 : 0}&navpanes=0&pagemode=none&view=FitH`;
+      (tab.data.url ||= window.duskHost.pdf(tab.data.path))
+        .then((url) => { frame.src = url + controls; })
+        .catch((error) => frame.replaceWith(el("p", "preview-error", error.message)));
       panel.classList.add("pdf-document");
       panel.append(frame);
     } else if (tab.data.kind === "csv") {
@@ -5116,23 +5119,24 @@ async function openSettings(tab = null, adding = null) {
           row.querySelector(".what span")?.classList.add("mono");
           pane.append(row);
         }
-        const classic = el("a", "btn", "Dusk workspace tools");
-        classic.href = "/dusk/";
-        const signOut = el("button", "btn", "Sign out");
-        signOut.addEventListener("click", guard(async () => {
-          keepDraft(); saveDrafts();
-          if (!(await window.compactStorage.flush())) throw new Error("Save your draft before signing out.");
-          const response = await fetch("/api/logout", {method:"POST"});
-          if (!response.ok) throw new Error("Sign-out failed.");
-          location.replace("/");
-        }));
-        const actions = el("div", "settings-actions leading");
-        actions.append(classic, signOut);
-        pane.append(actions);
-        const credits = el("p", "lede"), license = el("a", "", "Interface license"), thirdParty = el("a", "", "Third-party notices");
-        license.href = "/licenses/interface-MIT.txt"; thirdParty.href = "/licenses/Third-party-notices.txt";
-        for (const link of [license, thirdParty]) link.setAttribute("download", "");
-        credits.append(license, " · ", thirdParty); pane.append(credits);
+        // The notices are inside the program; they are read here, since the window saves no files.
+        const notice = (label, path) => {
+          const link = el("a", "", label);
+          link.href = path;
+          link.addEventListener("click", (event) => {
+            event.preventDefault();
+            fetch(path).then((response) => response.text()).then((text) => stackedDialog((box) => {
+              const words = el("pre", "mono", text);
+              words.style.cssText = "white-space:pre-wrap;max-height:70vh;overflow:auto;margin:0;padding:1.2rem";
+              box.append(words);
+            })).catch((error) => toast(error.message));
+          });
+          return link;
+        };
+        const credits = el("p", "lede");
+        credits.append("Compact by fuad00 and Duskcode · ", notice("Interface license", "/licenses/interface-MIT.txt"), " · ",
+          notice("Third-party notices", "/licenses/Third-party-notices.txt"));
+        pane.append(credits);
       },
     };
 
