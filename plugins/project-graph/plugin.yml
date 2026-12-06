@@ -1,0 +1,17 @@
+name: project-graph
+version: 0.1.0
+duskcode_version: "0.80.0"
+description: "The project's graph in a window of its own: files and their links, the functions of a file with who calls them and what they call, stale files marked, and Describe project / Update stale running in the background."
+# Its window is the system's web view. Linux waits until WebKitGTK is proven under Landlock.
+platforms: [macos]
+# Only the desktop app can open a plugin's window.
+clients: [gui]
+buttons:
+  - id: graph
+    title: Project Graph
+    tooltip: Open the graph of this project in a window
+    icon: icons/graph.svg
+    place: rail
+    # The program opens and owns its window and reads the graph from the core as a
+    # client; `{project}` is the folder of the project the button was pressed in.
+    action: {window: [./bin/project-graph, "{project}"]}

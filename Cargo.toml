@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/phone-kit", "plugins/telegram", "plugins/ios-simulator", "plugins/vphone", "plugins/compact"]
+members = ["crates/phone-kit", "plugins/telegram", "plugins/ios-simulator", "plugins/vphone", "plugins/compact", "plugins/project-graph", "plugins/project-graph/ui"]
 
 [workspace.package]
 edition = "2024"
@@ -23,3 +23,11 @@ teloxide = { version = "0.17", default-features = false, features = ["macros", "
 
 [profile.release]
 strip = true
+
+# The page of an interface plugin, built for the web view (plugins/slate/build.rs).
+[profile.page]
+inherits = "release"
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"

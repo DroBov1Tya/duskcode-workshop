@@ -27,6 +27,12 @@ plugins:
     source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/ios-simulator
     categories: [devices, testing]
     tags: [ios, simulator, xcode, panel]
+  project-graph:
+    author: duskcode
+    license: MIT
+    source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/project-graph
+    categories: [coding, productivity]
+    tags: [graph, files, functions, window]
   telegram:
     author: duskcode
     license: MIT
