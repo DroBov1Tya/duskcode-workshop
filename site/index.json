@@ -1,8 +1,76 @@
 {
   "format": 3,
-  "serial": 9,
-  "expires": "2027-05-29T14:15:59Z",
+  "serial": 10,
+  "expires": "2027-06-04T15:54:53Z",
   "plugins": [
+    {
+      "name": "compact",
+      "version": "1.0.0",
+      "kind": "interface",
+      "description": "A compact desktop workbench for Dusk Code: chats, files, Git, terminal and usage in one window. fuad00 is the author of the Compact interface, adapted from the MIT-licensed Microsoft FreeHand frontend; adapted to the interface-plugin platform by Duskcode.",
+      "platforms": [
+        "macos"
+      ],
+      "clients": [
+        "gui"
+      ],
+      "permissions": {},
+      "homepage": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/compact",
+      "providers": [],
+      "downloads": [
+        {
+          "os": "macos",
+          "arch": "aarch64",
+          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/compact-v1.0.0/compact-1.0.0-macos-aarch64.tar.gz",
+          "sha256": "1351cc6a586d202ca1f822a1a6b4dbcc6a0b218fe9881683c21bce56b22b1e9e",
+          "size": 1295025
+        }
+      ],
+      "category": "productivity",
+      "tags": [
+        "interface",
+        "workbench",
+        "desktop",
+        "git",
+        "terminal"
+      ],
+      "cover": {
+        "path": "covers/compact.png",
+        "sha256": "0b681193b79b57553af779582dc5839017e42643d1ba161f6c701eef157f9d62",
+        "size": 46382
+      },
+      "screenshots": [
+        {
+          "path": "screenshots/compact/1-chat-and-file.png",
+          "sha256": "11cbebe1a48994fede572586d65eb4fc39f30ab6f0da7263c60e7e6500b3bfd5",
+          "size": 85014,
+          "caption": "A chat beside the file it is about, in the Compact window"
+        }
+      ],
+      "created": "2026-12-05T18:16:57Z",
+      "updated": "2026-12-06T10:17:24Z",
+      "author": "fuad00",
+      "license": "MIT",
+      "source": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/compact",
+      "categories": [
+        "productivity",
+        "coding"
+      ],
+      "badge": "verified",
+      "mcp": [],
+      "programs": [
+        "./bin/compact"
+      ],
+      "skills": [],
+      "interface": {
+        "title": "Compact",
+        "needs": [
+          "terminal",
+          "file_write",
+          "mcp_config"
+        ]
+      }
+    },
     {
       "name": "ios-simulator",
       "version": "1.0.0",
@@ -248,7 +316,7 @@
     },
     {
       "name": "duskcode-engineering",
-      "version": "1.20261118.0",
+      "version": "1.20261124.0",
       "kind": "pack",
       "skills": [
         "design-patterns",
@@ -264,9 +332,9 @@
         {
           "os": "any",
           "arch": "any",
-          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/duskcode-engineering-v1.20261118.0/duskcode-engineering-1.20261118.0.tar.gz",
-          "sha256": "52dd9254d12753b4e9d80787293bb14397bf388aa6e5fd2bfc1bc8594e3b5ba3",
-          "size": 12904
+          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/duskcode-engineering-v1.20261124.0/duskcode-engineering-1.20261124.0.tar.gz",
+          "sha256": "66a7f457f7a370dc1c0e617b9da14c9361706032acf0b9e06c1543fe6c59e93e",
+          "size": 13206
         }
       ],
       "category": "coding",
@@ -301,8 +369,8 @@
         }
       ],
       "created": "2026-11-18T16:26:11Z",
-      "updated": "2026-11-18T16:26:11Z",
-      "author": "duskcode",
+      "updated": "2026-11-24T07:17:32Z",
+      "author": "Duskcode",
       "license": "MIT",
       "source": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/packs/duskcode-engineering",
       "categories": [
@@ -313,7 +381,7 @@
     },
     {
       "name": "duskcode-engineering-agents",
-      "version": "1.20261123.0",
+      "version": "1.20261124.0",
       "kind": "agent",
       "description": "Engineers for system design, backend, web, databases, infrastructure, networks, concurrency, performance, builds and operations.",
       "homepage": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/packs/duskcode-engineering-agents",
@@ -321,9 +389,9 @@
         {
           "os": "any",
           "arch": "any",
-          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/duskcode-engineering-agents-v1.20261123.0/duskcode-engineering-agents-1.20261123.0.tar.gz",
-          "sha256": "8e0f69b5e22ea6f0eb6a6e3b642c4bae9654cae06b32cd1c388b41270629db53",
-          "size": 5047
+          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/duskcode-engineering-agents-v1.20261124.0/duskcode-engineering-agents-1.20261124.0.tar.gz",
+          "sha256": "7557071df4401f1e9043fe724c78e42f221f9be20fa229a52d50a2f24d405ba1",
+          "size": 5937
         }
       ],
       "category": "coding",
@@ -339,8 +407,8 @@
         "size": 28296
       },
       "created": "2026-11-23T19:13:29Z",
-      "updated": "2026-11-23T19:13:29Z",
-      "author": "duskcode",
+      "updated": "2026-11-24T07:17:32Z",
+      "author": "Duskcode",
       "license": "MIT",
       "source": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/packs/duskcode-engineering-agents",
       "categories": [
@@ -351,7 +419,7 @@
     },
     {
       "name": "duskcode-mobile-agents",
-      "version": "1.20261123.0",
+      "version": "1.20261124.0",
       "kind": "agent",
       "description": "Engineers for Android, iOS and cross-platform mobile apps.",
       "homepage": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/packs/duskcode-mobile-agents",
@@ -359,9 +427,9 @@
         {
           "os": "any",
           "arch": "any",
-          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/duskcode-mobile-agents-v1.20261123.0/duskcode-mobile-agents-1.20261123.0.tar.gz",
-          "sha256": "accffa109bd93c2980c0f146494fbf2bf9d5dbd9f2a871a5e35c89a201506265",
-          "size": 1705
+          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/duskcode-mobile-agents-v1.20261124.0/duskcode-mobile-agents-1.20261124.0.tar.gz",
+          "sha256": "ca11dc0f25adaef72ee80479c7c4d89ee7b9083d7bb8ac333a96cf1af9295ff5",
+          "size": 3615
         }
       ],
       "category": "coding",
@@ -377,8 +445,8 @@
         "size": 18256
       },
       "created": "2026-11-23T19:13:29Z",
-      "updated": "2026-11-23T19:13:29Z",
-      "author": "duskcode",
+      "updated": "2026-11-24T07:17:32Z",
+      "author": "Duskcode",
       "license": "MIT",
       "source": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/packs/duskcode-mobile-agents",
       "categories": [
@@ -388,7 +456,7 @@
     },
     {
       "name": "duskcode-security",
-      "version": "1.20261118.0",
+      "version": "1.20261124.0",
       "kind": "pack",
       "skills": [
         "security-assessment",
@@ -404,9 +472,9 @@
         {
           "os": "any",
           "arch": "any",
-          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/duskcode-security-v1.20261118.0/duskcode-security-1.20261118.0.tar.gz",
-          "sha256": "79f38130a2c6ea3569dab4823a343287e4dcc41898bd34485179da52855e6c0b",
-          "size": 13061
+          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/duskcode-security-v1.20261124.0/duskcode-security-1.20261124.0.tar.gz",
+          "sha256": "04eb35973416ef72bb6be3f5fbaccf455174ed5b56bd826e29a079d8a1e7c53d",
+          "size": 14132
         }
       ],
       "category": "security",
@@ -435,8 +503,8 @@
         }
       ],
       "created": "2026-11-18T16:26:11Z",
-      "updated": "2026-11-18T16:26:11Z",
-      "author": "duskcode",
+      "updated": "2026-11-24T07:17:32Z",
+      "author": "Duskcode",
       "license": "MIT",
       "source": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/packs/duskcode-security",
       "categories": [
@@ -446,7 +514,7 @@
     },
     {
       "name": "duskcode-security-agents",
-      "version": "1.20261123.0",
+      "version": "1.20261124.0",
       "kind": "agent",
       "description": "Security specialists for authorized assessments: web, API, mobile, cloud, infrastructure, Active Directory, application security review and red team.",
       "homepage": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/packs/duskcode-security-agents",
@@ -454,9 +522,9 @@
         {
           "os": "any",
           "arch": "any",
-          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/duskcode-security-agents-v1.20261123.0/duskcode-security-agents-1.20261123.0.tar.gz",
-          "sha256": "5e525df8ad05d17eb6df2f3b258a27e0660b3ad8a0a2b17488be9c2172a70733",
-          "size": 5910
+          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/duskcode-security-agents-v1.20261124.0/duskcode-security-agents-1.20261124.0.tar.gz",
+          "sha256": "4628f4f4cd70cfd7a9df70c1b14bddfc1dbd44d315fa48196b0851d24d7a7b6b",
+          "size": 7555
         }
       ],
       "category": "security",
@@ -472,8 +540,8 @@
         "size": 22762
       },
       "created": "2026-11-23T19:13:29Z",
-      "updated": "2026-11-23T19:13:29Z",
-      "author": "duskcode",
+      "updated": "2026-11-24T07:17:32Z",
+      "author": "Duskcode",
       "license": "MIT",
       "source": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/packs/duskcode-security-agents",
       "categories": [
@@ -483,7 +551,7 @@
     },
     {
       "name": "duskcode-testing-agents",
-      "version": "1.20261123.0",
+      "version": "1.20261124.0",
       "kind": "agent",
       "description": "Testers and reviewers: QA, API, web, mobile, network protocol and resilience testing, code and accessibility review.",
       "homepage": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/packs/duskcode-testing-agents",
@@ -491,9 +559,9 @@
         {
           "os": "any",
           "arch": "any",
-          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/duskcode-testing-agents-v1.20261123.0/duskcode-testing-agents-1.20261123.0.tar.gz",
-          "sha256": "fcf64386d46f3998a93cb4c261432b51ccd1779c6c7234c5092e1c8beca6e86b",
-          "size": 3676
+          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/duskcode-testing-agents-v1.20261124.0/duskcode-testing-agents-1.20261124.0.tar.gz",
+          "sha256": "e42d7c833259adeaca67adda826c768822163983feee3230c4db12214d4c5d96",
+          "size": 5819
         }
       ],
       "category": "testing",
@@ -509,8 +577,8 @@
         "size": 24408
       },
       "created": "2026-11-23T19:13:29Z",
-      "updated": "2026-11-23T19:13:29Z",
-      "author": "duskcode",
+      "updated": "2026-11-24T07:17:32Z",
+      "author": "Duskcode",
       "license": "MIT",
       "source": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/packs/duskcode-testing-agents",
       "categories": [
@@ -7940,7 +8008,7 @@
     },
     {
       "name": "pentacore",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "kind": "release-connector",
       "description": "A memory for agents: goals, steps, attempts, findings and lessons in one encrypted SQLite file, so the next session picks up where the last one stopped. duskcode's own server, one program from its GitHub release run on this computer; no account needed.",
       "homepage": "https://github.com/DroBov1Tya/PentaCore",
@@ -7966,6 +8034,18 @@
               "sha256": "2325dc4d8587e8db8d9a9f5b29a38a8ebf423079d19f5337f0e9bf9be48a5f81",
               "binary": "pentacore-0.8.0-x86_64-unknown-linux-gnu/pentacore",
               "size": 17480800
+            },
+            "aarch64-pc-windows-msvc": {
+              "file": "pentacore-0.8.0-aarch64-pc-windows-msvc.zip",
+              "sha256": "0a3f332bf953c805c3bb19ed2cdae76fa88eb4b2f73991dea9d1176f7165328b",
+              "binary": "pentacore-0.8.0-aarch64-pc-windows-msvc/pentacore.exe",
+              "size": 13150433
+            },
+            "x86_64-pc-windows-msvc": {
+              "file": "pentacore-0.8.0-x86_64-pc-windows-msvc.zip",
+              "sha256": "3c8fb3e59b57702752eb657d4339737c4ed13cc3b8fa2e48a9fbac8023d31776",
+              "binary": "pentacore-0.8.0-x86_64-pc-windows-msvc/pentacore.exe",
+              "size": 14236623
             }
           }
         },
@@ -7986,8 +8066,8 @@
         "sha256": "3f7c061d6927803e69e60d4db8e8f902d719f5826c3a051928ac46ec197bf531",
         "size": 17178
       },
-      "created": "2026-11-30T14:15:59Z",
-      "updated": "2026-11-30T14:15:59Z",
+      "created": "2026-11-23T21:54:38Z",
+      "updated": "2026-11-30T18:52:21Z",
       "author": "duskcode",
       "license": "MIT",
       "source": "https://github.com/DroBov1Tya/PentaCore",
