@@ -111,6 +111,12 @@ item's page: never as a rating, never on a card, and nothing is sorted or ranked
 
 ## A plugin
 
+Several authors may be named in `catalog.yml` as a list, `authors: [first, second]`, in
+place of `author`; the list carries them as one line of at most 64 characters, "first,
+second", and the first one earns the badge. A plugin whose `plugin.yml` has `interface:`
+(a whole desktop interface) is listed as `kind: interface` with its title and needs, in a
+format 3 list only; a duskcode that does not know the kind leaves the entry out.
+
 `plugins/<name>/plugin.yml` and the program. Permissions are asked for exactly and
 shown to the user before install. A plugin may be written in any language: ship packages
 per `os` and `arch` for a compiled program (`scripts/package.sh`), or one package for a

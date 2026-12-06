@@ -67,6 +67,7 @@ by their authors, and their names are used only to say who wrote the work.
 
 | Plugin | What it does | Systems |
 | --- | --- | --- |
+| [compact](plugins/compact) | Compact, a whole other desktop interface by fuad00 (Verified): chats, files, Git, a terminal and usage in one window | macOS |
 | [ios-simulator](plugins/ios-simulator) | Xcode's iOS Simulator in a panel, and a tool for the agent to use it | macOS |
 | [telegram](plugins/telegram) | Talk to duskcode from Telegram: messages, answers, questions and approvals | macOS |
 | [vphone](plugins/vphone) | A vphone virtual iPhone in a panel, and a tool for the agent to use it | macOS |
@@ -89,6 +90,14 @@ over the network, and Playwright, fetch and monday.com run on the computer with 
 package. Each is named for the service it reaches and runs there; duskcode is not
 affiliated with or endorsed by any of them. [docs/connectors.md](docs/connectors.md) says
 how to submit one.
+
+[compact](plugins/compact) is an interface plugin: it is listed as `kind: interface`, opens
+its own window in place of the desktop app's and is chosen in Settings, Appearance,
+Interface. fuad00 is the author of the Compact interface (adapted from Microsoft
+FreeHand's MIT-licensed frontend); Duskcode adapted it to the interface-plugin platform.
+It is somebody else's work signed here, so its badge is Verified
+([docs/third-party.md](docs/third-party.md)). A duskcode up to 0.79.0 does not know the
+kind and leaves the entry out of the list.
 
 `crates/phone-kit` is shared by ios-simulator and vphone: the phone panel and the MCP
 tool over one `Phone` trait.

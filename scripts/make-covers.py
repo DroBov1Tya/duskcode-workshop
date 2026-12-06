@@ -30,6 +30,7 @@ COVERS = {
     "ios-simulator": ("Device Simulator", "PLUGIN / DEVICES", "#38bdf8", "phone"),
     "vphone": ("Virtual Phone", "PLUGIN / DEVICES", "#e879f9", "phone2"),
     "telegram": ("Chat Bridge", "PLUGIN / CHAT", "#60a5fa", "bubbles"),
+    "compact": ("Compact", "INTERFACE / DESKTOP", "#a78bfa", "panes"),
     # Packs copied here from their authors (packs/): named for what they do.
     "web-builder-skills": ("Web Builder", "SKILL PACK / VERIFIED", "#f472b6", "arches"),
     "dev-workflow-skills": ("Dev Workflow", "SKILL PACK / VERIFIED", "#a3e635", "stairs"),
@@ -183,6 +184,15 @@ def shapes(kind, c):
             f'<path d="M720 200 H1120" stroke="{c}" stroke-width="10"/>'
             + "".join(f'<circle cx="{760 + i * 34}" cy="166" r="10" fill="{c}"/>' for i in range(3))
             + f'<polygon points="880,300 880,440 920,400 960,470 985,458 948,388 1000,382" fill="{c}"/>'
+        )
+    if kind == "panes":
+        return (
+            f'<rect x="700" y="120" width="430" height="390" rx="26" fill="none" stroke="{c}" stroke-width="12"/>'
+            f'<rect x="730" y="150" width="90" height="330" rx="12" fill="{c}" opacity="0.35"/>'
+            f'<rect x="840" y="150" width="130" height="330" rx="12" fill="{c}"/>'
+            f'<rect x="990" y="150" width="110" height="330" rx="12" fill="{c}" opacity="0.6"/>'
+            + "".join(f'<rect x="860" y="{190 + i * 40}" width="{90 - (i % 2) * 30}" height="12" rx="6" fill="{BG}"/>' for i in range(3))
+            + f'<rect x="860" y="430" width="90" height="26" rx="13" fill="{BG}"/>'
         )
     if kind == "arrows":
         return (

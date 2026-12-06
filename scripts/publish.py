@@ -9,7 +9,9 @@ keychain and never reaches GitHub.
                                   packs, asks nothing, never touches the key
     scripts/publish.py --format=3 also writes each item's author, license, source,
                                   categories and badge, and for a plugin the mcp,
-                                  programs and skills its plugin.yml brings; only once
+                                  programs and skills its plugin.yml brings (and, for
+                                  one that brings a desktop interface, `kind: interface`
+                                  with the interface's title and needs); only once
                                   the duskcode in use reads format 3, since an older one
                                   refuses the list. Only format 3 carries the packs of
                                   pinned/, pinned to a commit of their author's
@@ -40,6 +42,12 @@ of the secrets the user fills in. A duskcode before connectors leaves such an en
 the list and reads the rest. One that runs a release binary is `kind: release-connector`,
 since a duskcode up to 0.77 refuses the whole list over a `connector` whose server holds
 `release`, while it leaves out an entry of a kind it does not know.
+
+A plugin whose plugin.yml has `interface:` is listed as `kind: interface` with an
+`interface` object of its title and needs, and its command among `programs`; it is
+otherwise a plugin's entry. A duskcode up to 0.79.0 does not know the kind and leaves the
+entry out, reading the rest. catalog.yml may name several authors as a list (`authors`);
+the list gets them as the one `author` line, joined with ", ".
 
 A plugin's release is tagged <name>-v<version>; its packages are named
 <name>-<version>-<os>-<arch>.tar.gz by scripts/package.sh.
@@ -292,10 +300,14 @@ def entry(manifest_file, local, signed, confirm, out):
             sys.exit("nothing signed")
     providers = sorted(p["base_url"] for p in (manifest.get("providers") or {}).values())
     meta = CATALOG["plugins"][name]
+    interface = repo.interface(manifest)
+    if interface and FORMAT != 3:
+        sys.exit(f"{name}: an interface plugin needs a format 3 list (--format=3)")
     return {
         "name": name,
         "version": version,
-        "kind": "plugin",
+        # A duskcode before interfaces leaves an entry of this kind out and reads the rest.
+        "kind": "interface" if interface else "plugin",
         "description": manifest.get("description", ""),
         "platforms": manifest.get("platforms", []),
         "clients": manifest.get("clients", []),
@@ -303,8 +315,9 @@ def entry(manifest_file, local, signed, confirm, out):
         "homepage": f"https://github.com/{REPO}/tree/main/plugins/{name}",
         "providers": providers,
         "downloads": downloads,
-        **extras(name, manifest_file.parent, meta, out, meta["author"], meta["license"], meta["source"]),
+        **extras(name, manifest_file.parent, meta, out, repo.author_line(meta), meta["license"], meta["source"]),
         **(repo.brings(manifest_file.parent, manifest) if FORMAT == 3 else {}),
+        **({"interface": interface} if interface else {}),
     }
 
 

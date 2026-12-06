@@ -1,6 +1,7 @@
 #!/bin/sh
 # Packs a built plugin for the store: its plugin.yml, LICENSE and the program under
-# bin/, as dist/<name>-<version>-<os>-<arch>.tar.gz. Plain files only, owned by nobody
+# bin/, as dist/<name>-<version>-<os>-<arch>.tar.gz. A plugin with a LICENSE, a NOTICE.md
+# or licenses/ of its own (other people's work inside it) has those packed too. Plain files only, owned by nobody
 # in particular, so the archive is the same wherever it is made.
 #   scripts/package.sh telegram aarch64-apple-darwin
 set -eu
@@ -20,7 +21,10 @@ arch=${target%%-*}
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/bin"
-cp "$folder/plugin.yml" "$here/LICENSE" "$stage/"
+cp "$folder/plugin.yml" "$stage/"
+if [ -f "$folder/LICENSE" ]; then cp "$folder/LICENSE" "$stage/"; else cp "$here/LICENSE" "$stage/"; fi
+if [ -f "$folder/NOTICE.md" ]; then cp "$folder/NOTICE.md" "$stage/" && chmod 644 "$stage/NOTICE.md"; fi
+if [ -d "$folder/licenses" ]; then cp -R "$folder/licenses" "$stage/" && chmod 644 "$stage"/licenses/*; fi
 [ -d "$folder/icons" ] && cp -R "$folder/icons" "$stage/"
 # The skills a format 3 list names for it; duskcode refuses a package that differs.
 [ -d "$folder/skills" ] && cp -R "$folder/skills" "$stage/"
