@@ -1225,7 +1225,7 @@
       language.setAttribute("aria-label", "Language");
       body.append(el("h3", "", tr("Appearance", "外观")));
       if (desktop?.setInterface) {
-        const options = [["default", tr("Default", "默认")], ["compact", tr("Compact", "紧凑")]];
+        const options = [["default", tr("Native", "原生")], ["compact", tr("Compact", "紧凑")]];
         const picker = seg(options, "compact", async (choice) => {
           try {
             if (choice !== "compact") {
@@ -1236,8 +1236,8 @@
           } catch (error) { toast(error.message); }
         });
         options.forEach(([value], i) => picker.children[i].setAttribute("aria-pressed", String(value === "compact")));
-        body.append(card(tr("Interface", "界面"), tr("Switching interfaces restarts Duskcode and stops running turns.",
-          "切换界面会重启 Duskcode 并停止运行中的任务。"), picker));
+        body.append(card(tr("Interface", "界面"), tr("Native closes this window and opens Duskcode's own; come back in Settings → Appearance there.",
+          "选择原生会关闭此窗口并打开 Duskcode 自带的窗口；可在那里的“设置 → 外观”中切换回来。"), picker));
       }
       body.append(
         card(tr("Theme", "主题"), tr("System follows your computer's light or dark setting",

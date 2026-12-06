@@ -39,10 +39,14 @@
   const image = (path) => /\.(png|jpe?g|gif|webp)$/i.test(path);
   async function fileURL(sid, path) {
     path = await filename(sid, path);
-    if (image(path)) return "/api/output?path=" + encodeURIComponent(path);
-    if (/\.pdf$/i.test(path)) return "/api/document?path=" + encodeURIComponent(path);
-    const { File } = await project({ ReadFile: { path } });
-    const url = URL.createObjectURL(new Blob([File.text], { type: "text/plain;charset=utf-8" }));
+    // The program cannot read the user's files: the app reads a picture or a PDF and it is shown from memory.
+    let url;
+    if (image(path)) url = await window.duskHost.picture(path);
+    else if (/\.pdf$/i.test(path)) return window.duskHost.pdf(path);       // freed by whoever shows it
+    else {
+      const { File } = await project({ ReadFile: { path } });
+      url = URL.createObjectURL(new Blob([File.text], { type: "text/plain;charset=utf-8" }));
+    }
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     return url;
   }
