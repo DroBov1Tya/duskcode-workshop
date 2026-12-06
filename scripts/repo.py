@@ -80,11 +80,30 @@ MAX_PATH = 300
 MAX_SERVERS = 16
 MAX_PROGRAMS = 8
 MAX_LINE = 200
+# A plugin that brings a whole desktop interface (duskcode's docs/plugins.md, "Interfaces"):
+# what its plugin.yml `interface` holds, and what it may ask for beyond a signed-in client.
+INTERFACE_FIELDS = {"command", "title", "needs"}
+NEEDS = ("terminal", "file_write", "mcp_config")
+MAX_TITLE = 40
+MAX_AUTHOR = 64
+
+
+def author_line(meta):
+    """The one `author` line of a catalog.yml entry: its `author`, or its `authors` list
+    joined with ", " (the owner first for an Official item). The list stays one string in
+    the index, so a duskcode that reads a single name still reads it."""
+    names = meta.get("authors")
+    if isinstance(names, list) and names and all(isinstance(n, str) for n in names):
+        return ", ".join(names)
+    return meta.get("author")
 
 
 def badge(author, upstream=None):
-    """Official for the owner's own work, Verified for work that came from anybody else."""
-    return "official" if author in OWNERS and not upstream else "verified"
+    """Official for the owner's own work, Verified for work that came from anybody else.
+    Of several authors ("Duskcode, fuad00", or a list) the first one earns the badge."""
+    first = author[0] if isinstance(author, list) and author else author
+    first = first.split(",")[0].strip() if isinstance(first, str) else None
+    return "official" if first in OWNERS and not upstream else "verified"
 
 
 def license_ok(text):
@@ -122,8 +141,10 @@ def meta_problems(name, meta):
 
 def credit_problems(name, author, license, source, connector=False):
     found = []
-    if not plain(author, 64):
-        found.append(f"{name}: no author")
+    if not plain(author, MAX_AUTHOR) or not line_ok(author, MAX_AUTHOR):
+        found.append(f"{name}: no author, or not one plain line of up to {MAX_AUTHOR} characters")
+    elif not all(part.strip() for part in author.split(",")):
+        found.append(f"{name}: an author between the commas is empty")
     if not (license_ok(license) or connector and license == VENDOR_TERMS):
         found.append(f"{name}: the license is not an SPDX expression of {', '.join(LICENSES)}")
     if not https(source):
@@ -214,8 +235,8 @@ def line_ok(text, limit=MAX_LINE):
 def brings(folder, manifest):
     """A plugin's `mcp`, `programs` and `skills` as format 3 lists them and as duskcode
     derives them from the package's plugin.yml (store/mod.rs `servers`, manifest.rs
-    `programs`, the folders under skills/): servers sorted by name, programs sorted and
-    each once, skills by folder name."""
+    `programs`, the folders under skills/): servers sorted by name, programs (its
+    platform, panel, interface and hooks) sorted and each once, skills by folder name."""
     servers = []
     for name, server in sorted((manifest.get("mcp") or {}).items()):
         if "url" in server:
@@ -225,6 +246,7 @@ def brings(folder, manifest):
                             **({"args": server["args"]} if server.get("args") else {})})
     commands = [manifest["platform"]["command"]] if manifest.get("platform") else []
     commands += [manifest["ui"]["command"]] if manifest.get("ui") else []
+    commands += [manifest["interface"]["command"]] if manifest.get("interface") else []
     commands += [hook["command"] for hook in manifest.get("hooks") or []]
     programs = sorted({" ".join(command) for command in commands})
     skills = sorted(p.name for p in (folder / "skills").iterdir() if p.is_dir()) \
@@ -251,6 +273,47 @@ def brings_problems(name, found):
     return problems
 
 
+def interface(manifest):
+    """The `interface` object of a format 3 entry, copied from plugin.yml: its title and
+    what it needs. None for a plugin that brings no interface."""
+    part = manifest.get("interface")
+    if not part:
+        return None
+    return {"title": part.get("title"), "needs": list(part.get("needs") or [])}
+
+
+def interface_object_problems(name, part):
+    """The list's `interface` object as duskcode's reader takes it: exactly a title of one
+    line and the needs, each known and once."""
+    if not isinstance(part, dict) or not {"title"} <= set(part) <= {"title", "needs"}:
+        return [f"{name}: interface is exactly title and needs"]
+    found = []
+    if not line_ok(part["title"], MAX_TITLE):
+        found.append(f"{name}: the interface's title is one plain line of 1 to {MAX_TITLE} characters")
+    needs = part.get("needs", [])
+    if not isinstance(needs, list) or len(set(map(str, needs))) != len(needs) or not all(n in NEEDS for n in needs):
+        found.append(f"{name}: the interface's needs are any of {' '.join(NEEDS)}, each once")
+    return found
+
+
+def interface_problems(name, manifest):
+    """plugin.yml's `interface` by the rules duskcode reads it with."""
+    part = manifest.get("interface")
+    if part is None:
+        return []
+    if not isinstance(part, dict) or not {"command", "title"} <= set(part) <= INTERFACE_FIELDS:
+        return [f"{name}: plugin.yml's interface holds command, title and optionally needs"]
+    found = interface_object_problems(name, interface(manifest))
+    command = part["command"]
+    if not isinstance(command, list) or not command or not all(isinstance(w, str) and w for w in command):
+        found.append(f"{name}: the interface's command is a list of words, none empty")
+    if any(manifest.get(key) for key in ("provides", "platform", "ui")):
+        found.append(f"{name}: an interface plugin cannot also have provides, a platform or ui")
+    if manifest.get("clients") not in (None, [], ["gui"]):
+        found.append(f"{name}: only the desktop app opens an interface: clients is empty or [gui]")
+    return found
+
+
 def plugin_problems(folder, meta):
     name = folder.name
     try:
@@ -265,10 +328,16 @@ def plugin_problems(folder, meta):
         found.append(f"{name}: the name carries the company name {company}")
     if isinstance(manifest, dict):
         try:
+            found += interface_problems(name, manifest)
             found += brings_problems(name, brings(folder, manifest))
         except (KeyError, TypeError, AttributeError) as error:
-            found.append(f"{name}: plugin.yml's mcp, platform, ui or hooks cannot be read: {error}")
-    return found + credit_problems(name, meta.get("author"), meta.get("license"), meta.get("source")) \
+            found.append(f"{name}: plugin.yml's mcp, platform, ui, interface or hooks cannot be read: {error}")
+    if "authors" in meta:
+        names = meta["authors"]
+        if "author" in meta or not isinstance(names, list) or not names \
+                or not all(isinstance(n, str) and n.strip() == n and n and "," not in n for n in names):
+            found.append(f"{name}: authors is a list of names without commas, in place of author")
+    return found + credit_problems(name, author_line(meta), meta.get("license"), meta.get("source")) \
         + meta_problems(name, meta)
 
 
@@ -483,7 +552,7 @@ def problems(root):
     found, items = [], []
     kinds = (("packs", "pack.yml", pack_problems, {"categories", "tags", "screenshots"}),
              ("plugins", "plugin.yml", plugin_problems,
-              {"categories", "tags", "screenshots", "author", "license", "source"}),
+              {"categories", "tags", "screenshots", "author", "authors", "license", "source"}),
              ("connectors", "connector.yml", connector_problems,
               {"categories", "tags", "screenshots", "author", "license", "source"}))
     for kind, manifest, check, fields in kinds:
@@ -510,7 +579,7 @@ def problems(root):
                 pack = yaml.safe_load((folders[name] / manifest).read_text())
                 mark = badge(pack.get("vendor"), pack.get("upstream") or pack.get("repo")) if isinstance(pack, dict) else "?"
             else:
-                mark = badge(meta.get("author"))
+                mark = badge(author_line(meta))
             items.append((kind[:-1], name, mark))
     if len({name for _, name, _ in items}) != len(items):
         found.append("two items share a name")
