@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "serial": 10,
-  "expires": "2027-06-04T15:54:53Z",
+  "serial": 11,
+  "expires": "2027-06-05T06:43:11Z",
   "plugins": [
     {
       "name": "compact",
@@ -26,6 +26,7 @@
           "size": 1295025
         }
       ],
+      "installs": 7,
       "category": "productivity",
       "tags": [
         "interface",
@@ -102,6 +103,7 @@
           "size": 1461225
         }
       ],
+      "installs": 10,
       "category": "devices",
       "tags": [
         "ios",
@@ -139,6 +141,202 @@
       "skills": []
     },
     {
+      "name": "openai",
+      "version": "0.1.0",
+      "kind": "plugin",
+      "description": "OpenAI for duskcode: sign in with a ChatGPT plan, or use an OpenAI API key.",
+      "platforms": [
+        "macos"
+      ],
+      "clients": [],
+      "permissions": {
+        "network": [
+          "https://auth.openai.com",
+          "https://api.openai.com"
+        ]
+      },
+      "homepage": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/openai",
+      "providers": [],
+      "downloads": [
+        {
+          "os": "macos",
+          "arch": "aarch64",
+          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/openai-v0.1.0/openai-0.1.0-macos-aarch64.tar.gz",
+          "sha256": "2d694d8b6af090e4712b7407498a85acd0538d12e35153ca009663bfc5cb21db",
+          "size": 1642543
+        }
+      ],
+      "installs": 0,
+      "category": "coding",
+      "tags": [
+        "openai",
+        "chatgpt",
+        "models",
+        "provider"
+      ],
+      "created": "2026-12-07T04:51:03Z",
+      "updated": "2026-12-07T04:51:03Z",
+      "author": "duskcode",
+      "license": "MIT",
+      "source": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/openai",
+      "categories": [
+        "coding"
+      ],
+      "badge": "official",
+      "mcp": [],
+      "programs": [
+        "./bin/openai"
+      ],
+      "skills": []
+    },
+    {
+      "name": "project-graph",
+      "version": "0.1.0",
+      "kind": "plugin",
+      "description": "The project's graph in a window of its own: files and their links, the functions of a file with who calls them and what they call, stale files marked, and Describe project / Update stale running in the background.",
+      "platforms": [
+        "macos"
+      ],
+      "clients": [
+        "gui"
+      ],
+      "permissions": {},
+      "homepage": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/project-graph",
+      "providers": [],
+      "downloads": [
+        {
+          "os": "macos",
+          "arch": "aarch64",
+          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/project-graph-v0.1.0/project-graph-0.1.0-macos-aarch64.tar.gz",
+          "sha256": "190b71b3af74ab4985dab18deaf964e3ee9abc71210b74fa4685d003e2e117b2",
+          "size": 1026641
+        }
+      ],
+      "installs": 0,
+      "category": "coding",
+      "tags": [
+        "graph",
+        "files",
+        "functions",
+        "window"
+      ],
+      "created": "2026-12-06T20:48:45Z",
+      "updated": "2026-12-06T20:48:45Z",
+      "author": "duskcode",
+      "license": "MIT",
+      "source": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/project-graph",
+      "categories": [
+        "coding",
+        "productivity"
+      ],
+      "badge": "official",
+      "mcp": [],
+      "programs": [
+        "./bin/project-graph {project}"
+      ],
+      "skills": []
+    },
+    {
+      "name": "sandbox",
+      "version": "1.0.0",
+      "kind": "command-wrapper",
+      "description": "Locks the agent's commands to the project: the Sandbox approval mode, with Seatbelt on macOS and Landlock on Linux.",
+      "platforms": [
+        "macos",
+        "linux"
+      ],
+      "clients": [],
+      "permissions": {
+        "wrap_commands": true
+      },
+      "homepage": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/sandbox",
+      "providers": [],
+      "downloads": [
+        {
+          "os": "macos",
+          "arch": "aarch64",
+          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/sandbox-v1.0.0/sandbox-1.0.0-macos-aarch64.tar.gz",
+          "sha256": "b634f3c62406a1060e6327df10dd7c71a2414ff841aa00676cc92969212f0967",
+          "size": 229426
+        }
+      ],
+      "installs": 0,
+      "category": "security",
+      "tags": [
+        "sandbox",
+        "seatbelt",
+        "landlock",
+        "commands",
+        "approvals"
+      ],
+      "created": "2026-12-07T05:42:26Z",
+      "updated": "2026-12-07T05:42:26Z",
+      "author": "duskcode",
+      "license": "MIT",
+      "source": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/sandbox",
+      "categories": [
+        "security",
+        "coding"
+      ],
+      "badge": "official",
+      "mcp": [],
+      "programs": [
+        "./bin/sandbox"
+      ],
+      "skills": []
+    },
+    {
+      "name": "slate",
+      "version": "0.1.0",
+      "kind": "interface",
+      "description": "Slate, a desktop interface for Dusk Code: your projects and threads in a list, one centred conversation, and a rounded message box with the model, effort and permissions under your hand.",
+      "platforms": [
+        "macos"
+      ],
+      "clients": [
+        "gui"
+      ],
+      "permissions": {},
+      "homepage": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/slate",
+      "providers": [],
+      "downloads": [
+        {
+          "os": "macos",
+          "arch": "aarch64",
+          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/slate-v0.1.0/slate-0.1.0-macos-aarch64.tar.gz",
+          "sha256": "19fecc409cf82774b0ed6a0416bb9836e15cad0034e50c61449be2e79d4ad733",
+          "size": 1137905
+        }
+      ],
+      "installs": 0,
+      "category": "productivity",
+      "tags": [
+        "interface",
+        "desktop",
+        "threads",
+        "projects"
+      ],
+      "created": "2026-12-06T15:32:42Z",
+      "updated": "2026-12-06T15:32:42Z",
+      "author": "duskcode",
+      "license": "MIT",
+      "source": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/slate",
+      "categories": [
+        "productivity",
+        "coding"
+      ],
+      "badge": "official",
+      "mcp": [],
+      "programs": [
+        "./bin/slate"
+      ],
+      "skills": [],
+      "interface": {
+        "title": "Slate",
+        "needs": []
+      }
+    },
+    {
       "name": "telegram",
       "version": "1.0.0",
       "kind": "plugin",
@@ -172,6 +370,7 @@
           "size": 2773848
         }
       ],
+      "installs": 7,
       "category": "communication",
       "tags": [
         "telegram",
@@ -232,6 +431,7 @@
           "size": 1478676
         }
       ],
+      "installs": 7,
       "category": "devices",
       "tags": [
         "ios",
@@ -290,6 +490,7 @@
           "size": 146881
         }
       ],
+      "installs": 6,
       "category": "review",
       "tags": [
         "github",
@@ -337,6 +538,7 @@
           "size": 13206
         }
       ],
+      "installs": 16,
       "category": "coding",
       "tags": [
         "design",
@@ -394,6 +596,7 @@
           "size": 5937
         }
       ],
+      "installs": 10,
       "category": "coding",
       "tags": [
         "agents",
@@ -432,6 +635,7 @@
           "size": 3615
         }
       ],
+      "installs": 10,
       "category": "coding",
       "tags": [
         "agents",
@@ -477,6 +681,7 @@
           "size": 14132
         }
       ],
+      "installs": 11,
       "category": "security",
       "tags": [
         "pentest",
@@ -527,6 +732,7 @@
           "size": 7555
         }
       ],
+      "installs": 10,
       "category": "security",
       "tags": [
         "agents",
@@ -564,6 +770,7 @@
           "size": 5819
         }
       ],
+      "installs": 10,
       "category": "testing",
       "tags": [
         "agents",
@@ -606,6 +813,7 @@
           "size": 55891
         }
       ],
+      "installs": 5,
       "category": "coding",
       "tags": [
         "cuda",
@@ -648,6 +856,7 @@
           "size": 50477
         }
       ],
+      "installs": 5,
       "category": "design",
       "tags": [
         "frontend",
