@@ -38,6 +38,8 @@ next list; nothing reaches users before that.
 - A connector is the exception for names: it is named for the service it connects to,
   and its description says it is that service's own server. Its cover still names what
   the service is for, never the service ([connectors.md](connectors.md)).
+- A plugin that brings a service's models (the `provider` contract) is named for that
+  service the same way, such as `openai`; its cover too names what it is for.
 - A connector that runs a release binary (`server.release`) is listed only as the owner's
   own work, with the Official badge, and only in a format 3 list (`--format=3`), as
   `kind: release-connector` ([connectors.md](connectors.md#a-release-binary)).

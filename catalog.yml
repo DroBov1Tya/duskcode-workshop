@@ -27,6 +27,12 @@ plugins:
     source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/ios-simulator
     categories: [devices, testing]
     tags: [ios, simulator, xcode, panel]
+  openai:
+    author: duskcode
+    license: MIT
+    source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/openai
+    categories: [coding]
+    tags: [openai, chatgpt, models, provider]
   project-graph:
     author: duskcode
     license: MIT

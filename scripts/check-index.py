@@ -330,11 +330,17 @@ def check_credit(n, e, unsigned=False):
         fail(n, f"the badge is verified for a first author who is not {' or '.join(repo.OWNERS)}")
     if e["badge"] == "verified" and e.get("kind") == "pack" and repo.UNAFFILIATED not in e["description"].lower():
         fail(n, "the description of somebody else's work says it is not affiliated")
-    if not connector and (company := repo.company_in(n)):
+    if not connector and not provider(n) and (company := repo.company_in(n)):
         if unsigned:
             print(f"warning: {n}: the name carries the company name {company}", file=sys.stderr)
         else:
             fail(n, f"the name carries the company name {company}")
+
+
+def provider(n, root=ROOT):
+    """A plugin of this repository that brings a service's models, named for the service."""
+    file = root / "plugins" / n / "plugin.yml"
+    return file.is_file() and repo.serves_provider(yaml.safe_load(file.read_text()))
 
 
 def check_brings(n, e, root):
