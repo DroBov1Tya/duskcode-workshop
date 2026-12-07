@@ -71,6 +71,7 @@ by their authors, and their names are used only to say who wrote the work.
 | [ios-simulator](plugins/ios-simulator) | Xcode's iOS Simulator in a panel, and a tool for the agent to use it | macOS |
 | [project-graph](plugins/project-graph) | The project's graph in a window of its own: files and their links, a file's functions with who uses them, describe runs in the background | macOS |
 | [sandbox](plugins/sandbox) | Locks the agent's commands to the project: the Sandbox approval mode, with Seatbelt or Landlock | macOS, Linux |
+| [slate](plugins/slate) | Slate, a desktop interface: projects and threads in a list, one centred conversation, a rounded message box | macOS |
 | [telegram](plugins/telegram) | Talk to duskcode from Telegram: messages, answers, questions and approvals | macOS |
 | [vphone](plugins/vphone) | A vphone virtual iPhone in a panel, and a tool for the agent to use it | macOS |
 
@@ -102,9 +103,10 @@ It is somebody else's work signed here, so its badge is Verified
 kind and leaves the entry out of the list.
 
 [project-graph](plugins/project-graph) opens a window of its own from a button (`action:
-{window: [...]}`), which needs a duskcode with protocol 48. Its page is Rust compiled to
-WebAssembly while the program is built, so its release build needs the
-`wasm32-unknown-unknown` target, which the release workflow installs.
+{window: [...]}`), which needs a duskcode with protocol 48.
+[slate](plugins/slate) is duskcode's own interface plugin, listed the same way as Compact.
+Both pages are Rust compiled to WebAssembly while the program is built, so their release
+builds need the `wasm32-unknown-unknown` target, which the release workflow installs.
 
 `crates/phone-kit` is shared by ios-simulator and vphone: the phone panel and the MCP
 tool over one `Phone` trait.

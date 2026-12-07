@@ -45,6 +45,12 @@ plugins:
     source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/sandbox
     categories: [security, coding]
     tags: [sandbox, seatbelt, landlock, commands, approvals]
+  slate:
+    author: duskcode
+    license: MIT
+    source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/slate
+    categories: [productivity, coding]
+    tags: [interface, desktop, threads, projects]
   telegram:
     author: duskcode
     license: MIT

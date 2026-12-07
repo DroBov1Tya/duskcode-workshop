@@ -1,0 +1,29 @@
+[package]
+name = "slate"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "slate"
+path = "src/main.rs"
+
+# The window is the system's web view; only macOS for now (see plugin.yml).
+[target.'cfg(target_os = "macos")'.dependencies]
+anyhow.workspace = true
+base64.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+getrandom = "0.3"
+# The versions Compact opens its window with.
+muda = "=0.22.2"
+rfd = { version = "=0.18.0", default-features = false, features = ["gtk3"] }
+tao = "=0.38.0"
+wry = "=0.58.2"
+
+# The page (ui/) is compiled to WebAssembly while this program is built; the bindings are
+# made by the library the wasm-bindgen command is made of, so no tool has to be installed.
+[build-dependencies]
+anyhow.workspace = true
+wasm-bindgen-cli-support = "=0.2.130"
