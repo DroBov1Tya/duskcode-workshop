@@ -35,12 +35,16 @@ plugins:
     source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/ios-simulator
     categories: [devices, testing]
     tags: [ios, simulator, xcode, panel]
+    screenshots:
+      - {file: 1-simulator-panel.png, caption: "The iOS Simulator panel beside a chat, on a Mac without Xcode yet: its setup steps"}
   openai:
     author: duskcode
     license: MIT
     source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/openai
     categories: [coding]
     tags: [openai, chatgpt, models, provider]
+    screenshots:
+      - {file: 1-chatgpt-provider.png, caption: "The ChatGPT and OpenAI API kinds it adds to Connect a provider"}
   opentelemetry:
     author: duskcode
     license: MIT
@@ -55,12 +59,16 @@ plugins:
     source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/project-graph
     categories: [coding, productivity]
     tags: [graph, files, functions, window]
+    screenshots:
+      - {file: 1-file-graph.png, caption: "The file graph with dependency links and a stale file"}
   sandbox:
     author: duskcode
     license: MIT
     source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/sandbox
     categories: [security, coding]
     tags: [sandbox, seatbelt, landlock, commands, approvals]
+    screenshots:
+      - {file: 1-approval-mode.png, caption: "The Sandbox approval mode in the composer permissions menu"}
   slate:
     author: duskcode
     license: MIT
@@ -73,12 +81,16 @@ plugins:
     source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/telegram
     categories: [communication]
     tags: [telegram, bot, remote]
+    screenshots:
+      - {file: 1-token-setup.png, caption: "Its setup: the bot token, typed for this run and never saved"}
   vphone:
     author: duskcode
     license: MIT
     source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/vphone
     categories: [devices, testing]
     tags: [ios, virtual-device, panel]
+    screenshots:
+      - {file: 1-launchpad-setup.png, caption: "The vphone panel beside a chat, before vphone Launchpad is installed"}
 packs:
   duskcode-engineering:
     categories: [coding, testing]
