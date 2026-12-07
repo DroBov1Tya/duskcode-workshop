@@ -28,6 +28,9 @@ is `kind: release-connector`, and refused outside a signed list's Official items
 downloads each of its platform archives and checks its size, SHA-256, entries and that the
 binary it names is a file in it.
 
+A plugin or pack with packages may carry `installs`, the downloads GitHub counted of its
+released packages (scripts/publish.py); a pinned pack or a connector has none.
+
 A format 3 plugin that brings a desktop interface is `kind: interface` with an `interface`
 object, exactly the title and needs of its plugin.yml, and its command among `programs`;
 the two go together, and only a format 3 list has them. A plugin that wraps the agent's
@@ -50,7 +53,7 @@ import repo
 
 ENTRY = {"name", "version", "kind", "description", "platforms", "clients", "permissions", "homepage",
          "providers", "downloads", "category", "tags", "cover", "screenshots", "stars", "created", "updated", "skills",
-         "server"}
+         "server", "installs"}
 DOWNLOAD = {"os", "arch", "url", "sha256", "size"}
 WORD = re.compile(r"^[a-z0-9-]{1,32}$")
 NAME = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
@@ -421,6 +424,8 @@ def check(path, root=ROOT, unsigned=False, fetch=None):
                 fetched += fetch_upstream(n, e)
         if "stars" in e:
             fail(n, "the official list carries no stars")
+        if "installs" in e and (type(e["installs"]) is not int or e["installs"] < 0 or not e.get("downloads")):
+            fail(n, "installs is a count of downloads of an item's packages; pinned packs and connectors have none")
         if not NAME.match(n) or n in seen:
             fail(n, "bad or repeated name")
         seen.add(n)

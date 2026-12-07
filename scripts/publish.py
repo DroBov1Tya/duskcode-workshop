@@ -53,6 +53,11 @@ the list gets them as the one `author` line, joined with ", ".
 
 A plugin's release is tagged <name>-v<version>; its packages are named
 <name>-<version>-<os>-<arch>.tar.gz by scripts/package.sh.
+
+Each plugin and pack with packages carries `installs`: the downloads GitHub counted of all
+its released packages, every version, from the releases API, read again whenever the list
+is signed (a dry run reads it too; a --local list has none). Pinned packs and connectors
+have no packages and no count.
 """
 
 import base64
@@ -85,6 +90,26 @@ VERIFIED = yaml.safe_load((ROOT / "verified.yml").read_text()) or []
 # 3 adds who made each item; an older duskcode refuses a format 3 list whole.
 FORMAT = 3 if "--format=3" in sys.argv[1:] else 2
 PACKAGE = re.compile(r"^(?P<name>[a-z0-9_-]+)-(?P<version>[^-]+)-(?P<os>macos|linux|windows)-(?P<arch>[a-z0-9_]+)\.tar\.gz$")
+PACK_PACKAGE = re.compile(r"^(?P<name>[a-z0-9_-]+)-(?P<version>[^-]+)\.tar\.gz$")
+
+
+def install_counts():
+    """Downloads of every released package by plugin or pack name, as GitHub counts them:
+    an asset counts when it is named as scripts/package.sh or package-packs.sh names it
+    and sits in the release its name tags."""
+    releases = subprocess.run(
+        ["gh", "api", f"repos/{REPO}/releases?per_page=100", "--paginate",
+         "--jq", ".[] | {tag: .tag_name, assets: [.assets[] | {name, download_count}]}"],
+        check=True, capture_output=True, text=True,
+    ).stdout
+    counts = {}
+    for line in releases.splitlines():
+        release = json.loads(line)
+        for asset in release["assets"]:
+            match = PACKAGE.match(asset["name"]) or PACK_PACKAGE.match(asset["name"])
+            if match and release["tag"] == f"{match['name']}-v{match['version']}":
+                counts[match["name"]] = counts.get(match["name"], 0) + asset["download_count"]
+    return counts
 
 
 def packages(name, version, local):
@@ -249,7 +274,7 @@ def pack_kind(manifest):
     return {"kind": "pack", "skills": list(manifest["items"])}
 
 
-def pack_entry(file, local, confirm, signed, out):
+def pack_entry(file, local, confirm, signed, out, installs):
     manifest = yaml.safe_load(file.read_text())
     name, folder = manifest["name"], file.parent
     version = pack_version(folder)
@@ -269,6 +294,7 @@ def pack_entry(file, local, confirm, signed, out):
         "description": manifest["description"],
         "homepage": f"https://github.com/{REPO}/tree/main/packs/{name}",
         "downloads": downloads,
+        **({"installs": installs.get(name, 0)} if installs is not None else {}),
         **extras(name, folder, CATALOG["packs"][name], out, manifest["vendor"], manifest["license"],
                  manifest.get("upstream") or f"https://github.com/{REPO}/tree/main/packs/{name}",
                  manifest.get("upstream")),
@@ -295,7 +321,7 @@ def pinned_entry(file, out):
     }
 
 
-def entry(manifest_file, local, signed, confirm, out):
+def entry(manifest_file, local, signed, confirm, out, installs):
     manifest = yaml.safe_load(manifest_file.read_text())
     name, version = manifest["name"], str(manifest["version"])
     before = signed.get(name)
@@ -325,6 +351,7 @@ def entry(manifest_file, local, signed, confirm, out):
         "homepage": f"https://github.com/{REPO}/tree/main/plugins/{name}",
         "providers": providers,
         "downloads": downloads,
+        **({"installs": installs.get(name, 0)} if installs is not None else {}),
         **extras(name, manifest_file.parent, meta, out, repo.author_line(meta), meta["license"], meta["source"]),
         **(repo.brings(manifest_file.parent, manifest) if FORMAT == 3 else {}),
         **({"interface": interface} if interface else {}),
@@ -384,8 +411,11 @@ def main():
     confirm = not (dry or local)
     old = json.loads((ROOT / "site" / "index.json").read_text()) if (ROOT / "site" / "index.json").exists() else {}
     signed = {item["name"]: item for item in old.get("plugins", [])}
-    plugins = [entry(f, local, signed, confirm, out) for f in sorted(ROOT.glob("plugins/*/plugin.yml"))]
-    plugins += [pack_entry(f, local or dry, confirm, signed, out) for f in sorted(ROOT.glob("packs/*/pack.yml"))]
+    # A local list names packages in dist/, which GitHub never counted.
+    installs = None if local else install_counts()
+    plugins = [entry(f, local, signed, confirm, out, installs) for f in sorted(ROOT.glob("plugins/*/plugin.yml"))]
+    plugins += [pack_entry(f, local or dry, confirm, signed, out, installs)
+                for f in sorted(ROOT.glob("packs/*/pack.yml"))]
     held = sorted(ROOT.glob("pinned/*/pack.yml"))
     if FORMAT == 3:
         plugins += [pinned_entry(f, out) for f in held]
