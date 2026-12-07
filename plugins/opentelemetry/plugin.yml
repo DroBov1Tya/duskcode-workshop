@@ -4,6 +4,7 @@ description: Records usage counts and events and sends them in batches to a URL 
 # It sends through the core's broker, which Linux cannot hold a plugin to yet.
 platforms: [macos]
 # Its tab under Settings, Plugins; the values are kept in config.yml.
+title: OpenTelemetry
 settings:
   - key: collector_url
     title: Collector URL
@@ -38,8 +39,9 @@ settings:
     run: [./bin/opentelemetry, send]
     timeout: 90
 hooks:
-  # Usage events in batches, about every ten seconds while there are some; also sends
-  # when the interval has passed. Two requests of up to 30 s each.
+  # Usage events in batches, about every ten seconds while there are some, and an empty
+  # batch once a minute while idle; sends when the interval has passed. Two requests of up
+  # to 30 s each.
   - event: telemetry
     command: [./bin/opentelemetry, hook]
     timeout: 90

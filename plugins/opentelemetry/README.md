@@ -71,7 +71,8 @@ After a permission changes, switch the plugin on again in `/plugins`.
 ## What is recorded
 
 The core collects usage events while a plugin observes them and hands them over about
-every ten seconds. Each event is counted; most are also kept one by one, at most
+every ten seconds while there are some, and calls the hook once a minute when there are
+none. Each event is counted; most are also kept one by one, at most
 10 000, the oldest dropped first.
 
 | Event | Kept as an event | Counters (split by) | Fields |
@@ -87,8 +88,8 @@ every ten seconds. Each event is counted; most are also kept one by one, at most
 | `approval.ask` | yes | `approval.ask` (`kind`) | `kind`: what was asked for |
 | `approval.answer` | yes | `approval.answer` (`kind`, `answer`) | `kind`, `answer`: `once`, `session`, `deny`, `closed` |
 | `error` | yes | `error` (`kind`) | `kind`: `turn`, or `provider.` and the kind of provider |
-| `plugin.install` | yes | `plugin.install` (`kind`, `version`) | `kind`, `version` |
-| `plugin.remove` | yes | `plugin.remove` (`kind`) | `kind` |
+| `plugin.install` | yes | `plugin.install` (`plugin`) | `plugin`: the plugin's id, `version` |
+| `plugin.remove` | yes | `plugin.remove` (`plugin`) | `plugin`: the plugin's id |
 | `setting.change` | yes | `setting.change` (`key`) | `key`: which setting, never its value |
 
 `depth` is 0 for the main agent and 1 or more for subagents.
@@ -103,15 +104,16 @@ the number of events thrown away since the last batch was taken.
 The core never hands over message text, prompts, answers, tool arguments or results,
 file contents, paths, command lines or thread ids, and the plugin keeps only:
 numbers, true/false, and the fields `answer`, `client`, `control`, `key`, `kind`,
-`model`, `os`, `provider`, `status`, `tool` and `version` when their value is a name
+`model`, `os`, `plugin`, `provider`, `status`, `tool` and `version` when their value is a name
 (letters, digits and `._-:/@+`, up to 100 characters), never a sentence.
 
 ## Delivery
 
-- Automatic sends happen when the core hands over usage events and the interval has
-  passed since the last attempt; the first batch goes at once. While Dusk Code is idle
-  nothing is handed over, so what is waiting goes with the next activity, or at the
-  next start.
+- Automatic sends are checked on every call of the hook: when usage events come in,
+  once a minute while Dusk Code is idle (with an empty batch, which adds nothing), and
+  once more at quit. A send goes out when the interval has passed since the last attempt,
+  so within about a minute of it; the first batch goes at once. A failed send is
+  retried on the same checks.
 - A send copies what is waiting; the core keeps handing over events meanwhile. After a
   2xx answer exactly what was sent is taken out: the events sent and, with
   `reset_after_send` on, the amounts of the counters sent. What came in meanwhile stays
