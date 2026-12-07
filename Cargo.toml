@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/phone-kit", "plugins/telegram", "plugins/ios-simulator", "plugins/vphone", "plugins/compact", "plugins/project-graph", "plugins/project-graph/ui", "plugins/openai"]
+members = ["crates/phone-kit", "plugins/telegram", "plugins/ios-simulator", "plugins/vphone", "plugins/compact", "plugins/project-graph", "plugins/project-graph/ui", "plugins/sandbox", "plugins/openai"]
 
 [workspace.package]
 edition = "2024"

@@ -70,6 +70,7 @@ by their authors, and their names are used only to say who wrote the work.
 | [compact](plugins/compact) | Compact, a whole other desktop interface by fuad00 (Verified): chats, files, Git, a terminal and usage in one window | macOS |
 | [ios-simulator](plugins/ios-simulator) | Xcode's iOS Simulator in a panel, and a tool for the agent to use it | macOS |
 | [project-graph](plugins/project-graph) | The project's graph in a window of its own: files and their links, a file's functions with who uses them, describe runs in the background | macOS |
+| [sandbox](plugins/sandbox) | Locks the agent's commands to the project: the Sandbox approval mode, with Seatbelt or Landlock | macOS, Linux |
 | [telegram](plugins/telegram) | Talk to duskcode from Telegram: messages, answers, questions and approvals | macOS |
 | [vphone](plugins/vphone) | A vphone virtual iPhone in a panel, and a tool for the agent to use it | macOS |
 

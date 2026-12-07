@@ -237,7 +237,8 @@ def brings(folder, manifest):
     """A plugin's `mcp`, `programs` and `skills` as format 3 lists them and as duskcode
     derives them from the package's plugin.yml (store/mod.rs `servers`, manifest.rs
     `programs`, the folders under skills/): servers sorted by name, programs (its
-    platform, panel, contract program, interface and hooks) sorted and each once, skills by folder name."""
+    platform, panel, contract program, interface, hooks and command wrapper) sorted and each
+    once, skills by folder name."""
     servers = []
     for name, server in sorted((manifest.get("mcp") or {}).items()):
         if "url" in server:
@@ -250,6 +251,7 @@ def brings(folder, manifest):
     commands += [manifest["provides"]["command"]] if manifest.get("provides") else []
     commands += [manifest["interface"]["command"]] if manifest.get("interface") else []
     commands += [hook["command"] for hook in manifest.get("hooks") or []]
+    commands += [manifest["command_wrapper"]] if manifest.get("command_wrapper") else []
     programs = sorted({" ".join(command) for command in commands})
     skills = sorted(p.name for p in (folder / "skills").iterdir() if p.is_dir()) \
         if (folder / "skills").is_dir() else []
