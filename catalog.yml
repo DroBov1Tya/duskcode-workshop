@@ -21,6 +21,14 @@ plugins:
     tags: [interface, workbench, desktop, git, terminal]
     screenshots:
       - {file: 1-chat-and-file.png, caption: "A chat beside the file it is about, in the Compact window"}
+  crabby:
+    author: duskcode
+    license: MIT
+    source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/crabby
+    categories: [productivity, coding]
+    tags: [interface, desktop, threads, projects]
+    screenshots:
+      - {file: 1-thread-and-environment.png, caption: "A finished thread in Crabby with its folded steps and the panel of its environment and changes (demo data)"}
   ios-simulator:
     author: duskcode
     license: MIT

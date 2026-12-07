@@ -571,6 +571,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "crabby"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "interface-kit",
+]
+
+[[package]]
+name = "crabby-ui"
+version = "0.1.0"
+dependencies = [
+ "interface-ui",
+ "leptos",
+ "serde_json",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
 name = "crc32fast"
 version = "1.5.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -1,0 +1,577 @@
+/* Crabby's look: warm greys, an orange accent, a list of projects and threads on the
+   left, one centred column of conversation with the user's messages in grey bubbles,
+   a one-line message box, and the thread's environment in a panel at the right. Light
+   and dark follow the system unless the user chose. */
+
+:root {
+  color-scheme: light dark;
+  --page: #faf9f6;
+  --side: #f2f0ea;
+  --text: #1f1e1b;
+  --soft: #5e5c56;
+  --faint: #8f8c85;
+  --line: rgba(31, 30, 27, 0.1);
+  --hover: rgba(31, 30, 27, 0.05);
+  --press: rgba(31, 30, 27, 0.08);
+  --bubble: #ebe9e2;
+  --box: #ffffff;
+  --box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 20px rgba(0, 0, 0, 0.05);
+  --code: #eeece6;
+  --ink: #1f1e1b;
+  --on-ink: #ffffff;
+  --accent: #c8642f;
+  --meter: #3f7fe8;
+  --link: #2f6fd0;
+  --good: #2c8a4b;
+  --bad: #c4402f;
+  --add: rgba(46, 160, 67, 0.14);
+  --del: rgba(229, 83, 75, 0.13);
+  --warn: #c98613;
+  --column: 760px;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --serif: ui-serif, "New York", Georgia, serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-look="light"]) {
+    --page: #232321;
+    --side: #1c1c1a;
+    --text: #e9e7e1;
+    --soft: #b0aea7;
+    --faint: #85837d;
+    --line: rgba(255, 255, 255, 0.085);
+    --hover: rgba(255, 255, 255, 0.05);
+    --press: rgba(255, 255, 255, 0.085);
+    --bubble: #31312e;
+    --box: #2b2b29;
+    --box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.25);
+    --code: #30302d;
+    --ink: #ecebe6;
+    --on-ink: #1c1c1a;
+    --accent: #e08048;
+    --meter: #4b8df8;
+    --link: #6ea2f2;
+    --good: #5cc27e;
+    --bad: #ef7563;
+    --add: rgba(63, 185, 80, 0.17);
+    --del: rgba(248, 81, 73, 0.17);
+    --warn: #e0a83c;
+  }
+}
+
+:root[data-look="dark"] {
+  color-scheme: dark;
+  --page: #232321;
+  --side: #1c1c1a;
+  --text: #e9e7e1;
+  --soft: #b0aea7;
+  --faint: #85837d;
+  --line: rgba(255, 255, 255, 0.085);
+  --hover: rgba(255, 255, 255, 0.05);
+  --press: rgba(255, 255, 255, 0.085);
+  --bubble: #31312e;
+  --box: #2b2b29;
+  --box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --code: #30302d;
+  --ink: #ecebe6;
+  --on-ink: #1c1c1a;
+  --accent: #e08048;
+  --meter: #4b8df8;
+  --link: #6ea2f2;
+  --good: #5cc27e;
+  --bad: #ef7563;
+  --add: rgba(63, 185, 80, 0.17);
+  --del: rgba(248, 81, 73, 0.17);
+  --warn: #e0a83c;
+}
+
+:root[data-look="light"] {
+  color-scheme: light;
+}
+
+/* The frame: the list, then the thread and its panel. */
+
+.app {
+  display: flex;
+  height: 100%;
+}
+
+.side {
+  width: clamp(230px, 19vw, 280px);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  background: var(--side);
+  border-right: 1px solid var(--line);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.app.no-side .side,
+.app:not(.no-side) .side-off {
+  display: none;
+}
+
+/* Room for the window's own three buttons, which sit on the page. */
+.side-top {
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 78px;
+}
+
+.side-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 4px 8px 6px;
+}
+
+.nav,
+.chat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  text-align: left;
+  color: var(--text);
+}
+
+.nav .icon {
+  width: 17px;
+  height: 17px;
+  color: var(--soft);
+}
+
+.nav:hover,
+.nav.on,
+.chat:hover {
+  background: var(--hover);
+}
+
+.side-search {
+  height: 32px;
+  margin: 2px 0 4px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--box);
+  outline: none;
+}
+
+.side-nav .menu.down {
+  top: 34px;
+  left: 0;
+}
+
+.side-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 8px 12px;
+}
+
+.project {
+  margin-top: 10px;
+}
+
+.project-row {
+  display: flex;
+  align-items: center;
+  padding-right: 4px;
+}
+
+.project-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 10px;
+  color: var(--faint);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.project-name span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.project-name .icon {
+  width: 11px;
+  height: 11px;
+}
+
+.project-name:hover {
+  color: var(--soft);
+}
+
+.project-row .ghost {
+  margin-left: auto;
+  visibility: hidden;
+}
+
+.project-row:hover .ghost {
+  visibility: visible;
+}
+
+.chat.current {
+  background: var(--press);
+}
+
+.chat.more {
+  color: var(--faint);
+  font-size: 12.5px;
+}
+
+.chat-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mark-branch {
+  display: flex;
+  color: #a07ee8;
+}
+
+.mark-branch .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 8px 8px;
+  padding: 10px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 8px 8px;
+  text-align: left;
+}
+
+.account:hover {
+  background: var(--hover);
+}
+
+.avatar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.account-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.account-name small {
+  color: var(--faint);
+  font-size: 12.5px;
+}
+
+.account .icon {
+  color: var(--faint);
+}
+
+/* The thread. */
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--page);
+}
+
+.bar {
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 12px 0 16px;
+  border-bottom: 1px solid var(--line);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.side-off {
+  display: flex;
+  gap: 2px;
+  margin: 0 10px 0 62px;
+}
+
+.bar-title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+}
+
+.bar .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.thread {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dock {
+  flex: none;
+  padding-bottom: 12px;
+}
+
+/* An empty page: the greeting and the message box sit in the middle. */
+.main.blank .scroll {
+  flex: 0.8;
+}
+
+.main.blank .dock {
+  flex: 1;
+}
+
+.welcome {
+  text-align: center;
+  padding-bottom: 26px;
+}
+
+.welcome h1 {
+  margin: 0;
+  font: 400 32px/1.2 var(--serif);
+  letter-spacing: -0.01em;
+}
+
+.segment {
+  padding-top: 26px;
+}
+
+.bubble {
+  max-width: 72%;
+  padding: 9px 16px;
+  border-radius: 14px;
+  font-size: 15px;
+}
+
+.worked {
+  width: auto;
+  margin: 2px 0 14px;
+  padding: 0;
+  border: 0;
+  font-size: 14.5px;
+}
+
+.markdown {
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.markdown code {
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+
+/* The message box, and what it answers with under it. */
+
+.composer {
+  position: relative;
+  z-index: 3;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--box);
+  box-shadow: var(--box-shadow);
+}
+
+.composer-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.composer #input {
+  flex: 1;
+  min-height: 30px;
+  max-height: 220px;
+  padding: 4px 2px;
+  font-size: 15px;
+}
+
+.go {
+  border-radius: 9px;
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.under {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 6px 2px 0;
+}
+
+.under .chip {
+  height: 24px;
+  color: var(--faint);
+  font-size: 12.5px;
+}
+
+/* The panel of the thread's environment. */
+
+.panel {
+  flex: none;
+  width: clamp(250px, 21vw, 310px);
+  padding: 8px 16px;
+  overflow-y: auto;
+  border-left: 1px solid var(--line);
+  font-size: 13.5px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.panel section {
+  padding: 6px 0 12px;
+}
+
+.panel section + section {
+  border-top: 1px solid var(--line);
+}
+
+.panel-head {
+  padding: 8px 0 6px;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.panel-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+}
+
+.panel-row .icon {
+  color: var(--soft);
+}
+
+.panel-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.panel-aside {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--faint);
+  font-size: 12.5px;
+  text-align: right;
+}
+
+.panel-aside.bad {
+  color: var(--bad);
+}
+
+.panel-row.context .panel-name {
+  flex: none;
+}
+
+.meter {
+  flex: none;
+  width: 34px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  background: var(--meter);
+}
+
+.letter {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--press);
+  color: var(--soft);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.panel-more {
+  padding: 6px 0 0;
+  color: var(--faint);
+  font-size: 13px;
+}
+
+.panel-more:hover,
+.link:hover {
+  color: var(--text);
+}
+
+.panel .output-row {
+  padding: 0;
+}
+
+.panel .count {
+  flex: none;
+}
+
+.link {
+  margin-left: auto;
+  color: var(--soft);
+  font-size: 12.5px;
+}
+
+@media (max-width: 1100px) {
+  .panel {
+    display: none;
+  }
+}
