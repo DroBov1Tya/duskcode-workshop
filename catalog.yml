@@ -41,6 +41,14 @@ plugins:
     source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/openai
     categories: [coding]
     tags: [openai, chatgpt, models, provider]
+  opentelemetry:
+    author: duskcode
+    license: MIT
+    source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/opentelemetry
+    categories: [devops, data]
+    tags: [telemetry, metrics, otlp]
+    screenshots:
+      - {file: 1-settings-tab.png, caption: "Its tab under Settings → Plugins: collector URL, format, send interval, counter reset, a header and Send now"}
   project-graph:
     author: duskcode
     license: MIT

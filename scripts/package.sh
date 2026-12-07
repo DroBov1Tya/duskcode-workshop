@@ -27,6 +27,7 @@ if [ -f "$folder/README.md" ]; then cp "$folder/README.md" "$stage/" && chmod 64
 if [ -f "$folder/NOTICE.md" ]; then cp "$folder/NOTICE.md" "$stage/" && chmod 644 "$stage/NOTICE.md"; fi
 if [ -d "$folder/licenses" ]; then cp -R "$folder/licenses" "$stage/" && chmod 644 "$stage"/licenses/*; fi
 [ -d "$folder/icons" ] && cp -R "$folder/icons" "$stage/"
+[ -d "$folder/schema" ] && cp -R "$folder/schema" "$stage/"
 # The skills a format 3 list names for it; duskcode refuses a package that differs.
 [ -d "$folder/skills" ] && cp -R "$folder/skills" "$stage/"
 cp "$here/target/$target/release/$plugin" "$stage/bin/$plugin"

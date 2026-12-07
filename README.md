@@ -70,6 +70,7 @@ by their authors, and their names are used only to say who wrote the work.
 | [compact](plugins/compact) | Compact, a whole other desktop interface by fuad00 (Verified): chats, files, Git, a terminal and usage in one window | macOS |
 | [crabby](plugins/crabby) | Crabby, a desktop interface after the Claude desktop app: project groups, steps folded into a line, a panel of the thread's environment, connectors, outputs and changes | macOS |
 | [ios-simulator](plugins/ios-simulator) | Xcode's iOS Simulator in a panel, and a tool for the agent to use it | macOS |
+| [opentelemetry](plugins/opentelemetry) | Records which controls were pressed, turns, tool calls, errors and approvals, never what was written, and sends them in batches as plain JSON or OTLP/HTTP JSON to a URL you set | macOS |
 | [project-graph](plugins/project-graph) | The project's graph in a window of its own: files and their links, a file's functions with who uses them, describe runs in the background | macOS |
 | [sandbox](plugins/sandbox) | Locks the agent's commands to the project: the Sandbox approval mode, with Seatbelt or Landlock | macOS, Linux |
 | [slate](plugins/slate) | Slate, a desktop interface: projects and threads in a list, one centred conversation, a rounded message box | macOS |

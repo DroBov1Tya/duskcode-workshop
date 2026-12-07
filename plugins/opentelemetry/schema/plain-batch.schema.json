@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "duskcode.telemetry/1",
+  "title": "Dusk Code telemetry batch",
+  "description": "One batch, POSTed as the body of one request with Content-Type application/json. Answer 2xx once it is stored; any other answer keeps the batch for a retry.",
+  "type": "object",
+  "required": ["schema", "batch_id", "sent_at", "app_version", "plugin_version", "install_id", "window", "cumulative", "dropped", "events", "counters"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "duskcode.telemetry/1"},
+    "batch_id": {"type": "string", "format": "uuid", "description": "New for every attempt, retries included."},
+    "sent_at": {"type": "string", "format": "date-time"},
+    "app_version": {"type": ["string", "null"], "description": "Dusk Code's version, null when the core does not tell its plugins."},
+    "plugin_version": {"type": "string"},
+    "install_id": {"type": "string", "format": "uuid", "description": "Random, made once per install and kept in the plugin's data folder."},
+    "window": {
+      "type": "object",
+      "description": "The time the counters cover.",
+      "required": ["start", "end"],
+      "additionalProperties": false,
+      "properties": {
+        "start": {"type": "string", "format": "date-time"},
+        "end": {"type": "string", "format": "date-time"}
+      }
+    },
+    "cumulative": {"type": "boolean", "description": "false: each counter is what came in since the last batch that was taken, over window; true (reset_after_send off): running totals since window.start, which stays fixed until the plugin's Clear. Also applies to dropped."},
+    "dropped": {"type": "integer", "minimum": 0, "description": "Events thrown away, oldest first, because more than 10000 were waiting."},
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["seq", "name", "at", "attributes"],
+        "additionalProperties": false,
+        "properties": {
+          "seq": {"type": "integer", "minimum": 1, "description": "Rises by one per event on an install; (install_id, seq) is unique, so a retried batch can be told apart."},
+          "name": {"type": "string", "examples": ["turn.end", "tool.call", "app.start"]},
+          "at": {"type": "string", "format": "date-time"},
+          "attributes": {
+            "type": "object",
+            "additionalProperties": {"type": ["string", "number", "boolean"]}
+          }
+        }
+      }
+    },
+    "counters": {
+      "type": "array",
+      "description": "Amounts added up since window.start; one entry per name and attribute set.",
+      "items": {
+        "type": "object",
+        "required": ["name", "attributes", "value"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string", "examples": ["ui.press", "tool.call", "model.tokens"]},
+          "attributes": {"type": "object", "additionalProperties": {"type": "string"}},
+          "value": {"type": "integer", "minimum": 1}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "schema": "duskcode.telemetry/1",
+  "batch_id": "2d8b1b19-0e6a-47d9-8377-6b9e8b5caca2",
+  "sent_at": "2026-12-07T19:36:08.437Z",
+  "app_version": "0.80.0",
+  "plugin_version": "0.1.0",
+  "install_id": "125a131c-a943-4fe6-85b9-65ebd5d38d46",
+  "window": {
+    "end": "2026-12-07T19:36:08.430Z",
+    "start": "2026-12-07T18:41:00.000Z"
+  },
+  "cumulative": false,
+  "dropped": 0,
+  "events": [
+    {
+      "at": "2026-12-07T18:41:00.000Z",
+      "attributes": {
+        "os": "macos",
+        "version": "0.80.0"
+      },
+      "name": "app.start",
+      "seq": 1
+    },
+    {
+      "at": "2026-12-07T18:41:00.020Z",
+      "attributes": {
+        "client": "gui"
+      },
+      "name": "session.start",
+      "seq": 2
+    },
+    {
+      "at": "2026-12-07T18:41:29.200Z",
+      "attributes": {
+        "duration_ms": 25053,
+        "ok": true,
+        "tool": "run_command"
+      },
+      "name": "tool.call",
+      "seq": 3
+    },
+    {
+      "at": "2026-12-07T18:41:33.935Z",
+      "attributes": {
+        "cost_micro_usd": 26988,
+        "depth": 0,
+        "duration_ms": 29805,
+        "model": "qwen3.8-flash-next-uncensored",
+        "provider": "test",
+        "status": "completed",
+        "steps": 2,
+        "tokens": 26898
+      },
+      "name": "turn.end",
+      "seq": 4
+    }
+  ],
+  "counters": [
+    {
+      "attributes": {
+        "os": "macos",
+        "version": "0.80.0"
+      },
+      "name": "app.start",
+      "value": 1
+    },
+    {
+      "attributes": {
+        "client": "gui"
+      },
+      "name": "session.start",
+      "value": 1
+    },
+    {
+      "attributes": {
+        "client": "gui",
+        "control": "composer.send"
+      },
+      "name": "ui.press",
+      "value": 2
+    },
+    {
+      "attributes": {
+        "model": "qwen3.8-flash-next-uncensored",
+        "provider": "test"
+      },
+      "name": "turn.start",
+      "value": 1
+    },
+    {
+      "attributes": {
+        "ok": "true",
+        "tool": "run_command"
+      },
+      "name": "tool.call",
+      "value": 1
+    },
+    {
+      "attributes": {
+        "ok": "true",
+        "tool": "run_command"
+      },
+      "name": "tool.duration_ms",
+      "value": 25053
+    },
+    {
+      "attributes": {
+        "model": "qwen3.8-flash-next-uncensored",
+        "provider": "test",
+        "status": "completed"
+      },
+      "name": "turn.end",
+      "value": 1
+    },
+    {
+      "attributes": {
+        "model": "qwen3.8-flash-next-uncensored",
+        "provider": "test",
+        "status": "completed"
+      },
+      "name": "turn.duration_ms",
+      "value": 29805
+    },
+    {
+      "attributes": {
+        "model": "qwen3.8-flash-next-uncensored",
+        "provider": "test",
+        "status": "completed"
+      },
+      "name": "model.steps",
+      "value": 2
+    },
+    {
+      "attributes": {
+        "model": "qwen3.8-flash-next-uncensored",
+        "provider": "test",
+        "status": "completed"
+      },
+      "name": "model.tokens",
+      "value": 26898
+    },
+    {
+      "attributes": {
+        "model": "qwen3.8-flash-next-uncensored",
+        "provider": "test",
+        "status": "completed"
+      },
+      "name": "cost.micro_usd",
+      "value": 26988
+    }
+  ]
+}
