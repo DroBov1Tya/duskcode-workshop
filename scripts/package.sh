@@ -23,6 +23,7 @@ trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/bin"
 cp "$folder/plugin.yml" "$stage/"
 if [ -f "$folder/LICENSE" ]; then cp "$folder/LICENSE" "$stage/"; else cp "$here/LICENSE" "$stage/"; fi
+if [ -f "$folder/README.md" ]; then cp "$folder/README.md" "$stage/" && chmod 644 "$stage/README.md"; fi
 if [ -f "$folder/NOTICE.md" ]; then cp "$folder/NOTICE.md" "$stage/" && chmod 644 "$stage/NOTICE.md"; fi
 if [ -d "$folder/licenses" ]; then cp -R "$folder/licenses" "$stage/" && chmod 644 "$stage"/licenses/*; fi
 [ -d "$folder/icons" ] && cp -R "$folder/icons" "$stage/"
