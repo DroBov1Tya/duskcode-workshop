@@ -28,7 +28,8 @@ LICENSES = ("MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "0BSD", 
 # Company and product names an item's name and title never carry: the item is not theirs to
 # brand, whoever wrote it. The author field is where a company is named, and a product's
 # name may sit in a description. Checked only in a pack's name and title and a plugin's name:
-# a connector is named for the service it connects to, which is a fact, not a brand.
+# a connector, and a plugin that brings a service's models (the `provider` contract), is
+# named for the service it connects to, which is a fact, not a brand.
 COMPANIES = ("anthropic", "claude", "openai", "chatgpt", "gpt", "codex", "nvidia", "microsoft",
              "copilot", "google", "gemini", "amazon", "aws", "apple", "meta", "hermes", "nous")
 UNAFFILIATED = "not affiliated with or endorsed by"
@@ -236,7 +237,7 @@ def brings(folder, manifest):
     """A plugin's `mcp`, `programs` and `skills` as format 3 lists them and as duskcode
     derives them from the package's plugin.yml (store/mod.rs `servers`, manifest.rs
     `programs`, the folders under skills/): servers sorted by name, programs (its
-    platform, panel, interface and hooks) sorted and each once, skills by folder name."""
+    platform, panel, contract program, interface and hooks) sorted and each once, skills by folder name."""
     servers = []
     for name, server in sorted((manifest.get("mcp") or {}).items()):
         if "url" in server:
@@ -246,6 +247,7 @@ def brings(folder, manifest):
                             **({"args": server["args"]} if server.get("args") else {})})
     commands = [manifest["platform"]["command"]] if manifest.get("platform") else []
     commands += [manifest["ui"]["command"]] if manifest.get("ui") else []
+    commands += [manifest["provides"]["command"]] if manifest.get("provides") else []
     commands += [manifest["interface"]["command"]] if manifest.get("interface") else []
     commands += [hook["command"] for hook in manifest.get("hooks") or []]
     programs = sorted({" ".join(command) for command in commands})
@@ -314,6 +316,12 @@ def interface_problems(name, manifest):
     return found
 
 
+def serves_provider(manifest):
+    """The plugin brings a service's models (`provides.provider`), and is named for it."""
+    provides = manifest.get("provides") if isinstance(manifest, dict) else None
+    return isinstance(provides, dict) and "provider" in provides
+
+
 def plugin_problems(folder, meta):
     name = folder.name
     try:
@@ -324,7 +332,7 @@ def plugin_problems(folder, meta):
     if not isinstance(manifest, dict) or manifest.get("name") != name or not PLUGIN_NAME.match(name) \
             or not plain(str(manifest.get("version", "")), 40):
         found.append(f"{name}: plugin.yml has the folder's name and a version")
-    if company := company_in(name):
+    if not serves_provider(manifest) and (company := company_in(name)):
         found.append(f"{name}: the name carries the company name {company}")
     if isinstance(manifest, dict):
         try:
