@@ -94,9 +94,8 @@ PACK_PACKAGE = re.compile(r"^(?P<name>[a-z0-9_-]+)-(?P<version>[^-]+)\.tar\.gz$"
 
 
 def install_counts():
-    """Downloads of every released package by plugin or pack name, as GitHub counts them:
-    an asset counts when it is named as scripts/package.sh or package-packs.sh names it
-    and sits in the release its name tags."""
+    """Downloads of released packages by package type and name, as GitHub counts them.
+    An asset must follow its packaging script's name and sit in the matching release."""
     releases = subprocess.run(
         ["gh", "api", f"repos/{REPO}/releases?per_page=100", "--paginate",
          "--jq", ".[] | {tag: .tag_name, assets: [.assets[] | {name, download_count}]}"],
@@ -106,9 +105,12 @@ def install_counts():
     for line in releases.splitlines():
         release = json.loads(line)
         for asset in release["assets"]:
-            match = PACKAGE.match(asset["name"]) or PACK_PACKAGE.match(asset["name"])
+            package_type, match = "plugin", PACKAGE.fullmatch(asset["name"])
+            if not match:
+                package_type, match = "pack", PACK_PACKAGE.fullmatch(asset["name"])
             if match and release["tag"] == f"{match['name']}-v{match['version']}":
-                counts[match["name"]] = counts.get(match["name"], 0) + asset["download_count"]
+                key = (package_type, match["name"])
+                counts[key] = counts.get(key, 0) + asset["download_count"]
     return counts
 
 
@@ -294,7 +296,7 @@ def pack_entry(file, local, confirm, signed, out, installs):
         "description": manifest["description"],
         "homepage": f"https://github.com/{REPO}/tree/main/packs/{name}",
         "downloads": downloads,
-        **({"installs": installs.get(name, 0)} if installs is not None else {}),
+        **({"installs": installs.get(("pack", name), 0)} if installs is not None else {}),
         **extras(name, folder, CATALOG["packs"][name], out, manifest["vendor"], manifest["license"],
                  manifest.get("upstream") or f"https://github.com/{REPO}/tree/main/packs/{name}",
                  manifest.get("upstream")),
@@ -351,7 +353,7 @@ def entry(manifest_file, local, signed, confirm, out, installs):
         "homepage": f"https://github.com/{REPO}/tree/main/plugins/{name}",
         "providers": providers,
         "downloads": downloads,
-        **({"installs": installs.get(name, 0)} if installs is not None else {}),
+        **({"installs": installs.get(("plugin", name), 0)} if installs is not None else {}),
         **extras(name, manifest_file.parent, meta, out, repo.author_line(meta), meta["license"], meta["source"]),
         **(repo.brings(manifest_file.parent, manifest) if FORMAT == 3 else {}),
         **({"interface": interface} if interface else {}),

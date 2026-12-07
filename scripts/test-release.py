@@ -3,19 +3,25 @@
 binary"): what repo.py accepts must be what duskcode's reader accepts
 (store/connector/release.rs), since an entry that reader refuses fails the whole signed
 list; and a release connector reaches a list only under a kind an older duskcode skips.
+Also checks how the publisher lists plugin programs and counts package downloads.
 
     python scripts/test-release.py
 """
 
 import copy
 import importlib.util
+import json
 import pathlib
+import subprocess
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import publish  # noqa: E402
 import repo  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("check_index", HERE / "check-index.py")
@@ -121,6 +127,83 @@ class Kind(unittest.TestCase):
         self.assertIsNotNone(check_index.release_problem(e, 2, False))
         self.assertIsNotNone(check_index.release_problem(e, 3, True))
         self.assertIsNotNone(check_index.release_problem({**e, "badge": "verified"}, 3, False))
+
+
+
+class CatalogPackages(unittest.TestCase):
+    def entry(self, name, version, out, installs):
+        manifest = HERE.parent / "plugins" / name / "plugin.yml"
+        download = {"os": "macos", "arch": "aarch64", "size": 1, "sha256": SHA,
+                    "url": "https://github.com/o/r/releases/download/test/plugin.tar.gz"}
+        signed = {name: {"version": version, "downloads": [download]}}
+        return publish.entry(manifest, False, signed, False, out, installs)
+
+    def test_installs_by_package_type_over_all_versions(self):
+        releases = [
+            {"tag": "openai-v1.20261117.0", "assets": [
+                {"name": "openai-1.20261117.0.tar.gz", "download_count": 6},
+            ]},
+            {"tag": "openai-v0.1.0", "assets": [
+                {"name": "openai-0.1.0-macos-aarch64.tar.gz", "download_count": 0},
+                {"name": "openai-0.1.0-linux-aarch64.tar.gz", "download_count": 2},
+                {"name": "openai-0.2.0-linux-aarch64.tar.gz", "download_count": 100},
+                {"name": "source.txt", "download_count": 100},
+            ]},
+            {"tag": "openai-v0.2.0", "assets": [
+                {"name": "openai-0.2.0-linux-aarch64.tar.gz", "download_count": 3},
+            ]},
+        ]
+        output = "\n".join(map(json.dumps, releases))
+        with patch.object(publish.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, stdout=output)):
+            counts = publish.install_counts()
+        self.assertEqual(counts, {("pack", "openai"): 6, ("plugin", "openai"): 5})
+        with tempfile.TemporaryDirectory() as folder:
+            out = pathlib.Path(folder)
+            self.assertEqual(self.entry("openai", "0.1.0", out, counts)["installs"], 5)
+            self.assertEqual(self.entry("openai", "0.1.0", out, {("pack", "openai"): 6})["installs"], 0)
+
+            pack = out / "pack.yml"
+            pack.write_text(
+                "name: openai\ndescription: A retired pack fixture\nvendor: Duskcode\n"
+                "license: MIT\nkind: skills\nitems: [example]\n"
+            )
+            version = "1.20261117.0"
+            signed = {"openai": {"version": version, "downloads": [{}]}}
+            with patch.object(publish, "pack_version", return_value=version), \
+                    patch.object(publish, "extras", return_value={}), \
+                    patch.dict(publish.CATALOG["packs"], {"openai": {}}):
+                self.assertEqual(publish.pack_entry(pack, False, False, signed, out, counts)["installs"], 6)
+
+    def test_catalog_lists_provider_and_command_wrapper(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(publish, "FORMAT", 3):
+            out = pathlib.Path(folder)
+            openai = self.entry("openai", "0.1.0", out, {})
+            sandbox = self.entry("sandbox", "1.0.0", out, {})
+            self.assertEqual(sandbox["kind"], "command-wrapper")
+            self.assertIs(sandbox["permissions"]["wrap_commands"], True)
+            self.assertEqual(sandbox["programs"], ["./bin/sandbox"])
+            index = out / "index.json"
+            index.write_text(json.dumps({
+                "format": 3, "serial": 1, "expires": "2099-01-01T00:00:00Z", "plugins": [openai, sandbox],
+            }))
+            check_index.check(index)
+
+    def test_button_programs_match_client_order_and_deduplication(self):
+        manifest = {
+            "platform": {"command": ["./existing"]},
+            "buttons": [
+                {"action": {"window": ["./graph", "{project}"]}},
+                {"action": {"run": ["./existing"]}},
+                {"action": {"run": ["./helper", "{file}"]}},
+                {"action": {"send": "/graph"}},
+                {"action": {"open": "graph"}},
+            ],
+        }
+        self.assertEqual(repo.brings(HERE, manifest)["programs"],
+                         ["./existing", "./graph {project}", "./helper {file}"])
+        with tempfile.TemporaryDirectory() as folder, patch.object(publish, "FORMAT", 3):
+            graph = self.entry("project-graph", "0.1.0", pathlib.Path(folder), {})
+            self.assertEqual(graph["programs"], ["./bin/project-graph {project}"])
 
 
 if __name__ == "__main__":
