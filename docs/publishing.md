@@ -109,6 +109,21 @@ names. duskcode shows it only for a mirror the user added, only when `homepage` 
 `https://github.com/owner/name` page, and only as "N GitHub stars of owner/name" on the
 item's page: never as a rating, never on a card, and nothing is sorted or ranked by it.
 
+## Installs
+
+Each plugin and pack with packages carries `installs`: the sum of GitHub's
+`download_count` over all its released packages, every version, read from the releases
+API (`gh api repos/<owner>/<name>/releases`). An asset counts when its name is one
+`scripts/package.sh` or `scripts/package-packs.sh` gives and it sits in the release its
+name tags. `scripts/publish.py` reads the counts again each time it writes the list, so
+they are as fresh as the last signing; a `--local` list has none. Pinned packs and
+connectors have no packages and carry no `installs`; `scripts/check-index.py` refuses one
+on them. duskcode shows the count on the store's cards and an item's page ("1.2k
+installs") and sorts by it as "Most installed".
+
+A duskcode up to 0.79 refuses a whole list with a field it does not know, `installs`
+included: sign a list with counts only once the duskcode in use reads them.
+
 ## A plugin
 
 Several authors may be named in `catalog.yml` as a list, `authors: [first, second]`, in
