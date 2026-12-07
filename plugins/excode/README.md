@@ -1,0 +1,72 @@
+# excode
+
+ExCode: a whole other desktop interface for Dusk Code. A rail of icons and your projects
+with their threads on the left, one centred conversation, a card of what the thread
+changed and made, and a rounded message box with the model, the reasoning effort and the
+permissions under your hand. Light and dark, after the system. The look follows OpenAI's
+Codex desktop app.
+
+1. Install excode from Plugins, Workshop, and switch it on. It asks to open its own
+   window, where it acts as you. It asks for nothing more: no terminal, no saving of
+   files, no MCP settings.
+2. Choose it in Settings → Appearance → Interface. The app starts again in ExCode.
+3. To go back, choose "Use the native interface" in ExCode's Settings, or start the app
+   with `--native`.
+
+macOS only for now.
+
+## What it does
+
+- The rail: a new thread, the outputs, the plugins, a menu of the rest, the settings.
+- The list: a new chat, search by title, only the threads at work, waiting or unread;
+  projects with their threads (at work, unread, waiting for a yes, on a branch of their
+  own), add a project from a folder, then the recent threads in no project. Back and
+  forward through the threads you opened.
+- The thread: your messages and the answers as Markdown with code blocks, written as
+  they come; one line that says what the turn does now; steps that open to show the
+  command and its output, or what an edit changed as a diff; the finished work folded
+  under "Worked for …", and a copy button under the answer. Rename or archive it from
+  the "…" menu.
+- The card beside it: the thread's folder and branch with the lines it changed (a click
+  shows every diff), the files it made since it started, and the agents it asked.
+- What waits for you, over the message box: a request for a yes (deny, once, for the
+  session), a question with its options, messages sent while a turn runs.
+- The message box: text, PNG and JPEG pictures (chosen or pasted), send and stop, and
+  the thread's approval mode, model and reasoning effort.
+- The plugins as Dusk Code lists them, and the outputs, each opened to be read.
+
+Not here, on purpose or not yet: terminals, Git and file panels, plans, agents' own
+threads, voice, the store, switching plugins on, hiding of keys in a chat's text, and
+colouring of code.
+
+## How it is made
+
+`bin/excode` is one program: it opens the window with the system's web view, serves the
+page from inside itself under `dusk://app/`, and carries the page's requests to the core
+over its stdin and stdout, as "Interfaces" in Dusk Code's `docs/plugins.md` says. It
+opens no port and reaches no address; links and the way back to the native window go
+through the app (host lines). The look, the thread last shown, the folded projects and
+whether the sidebar and the card show are kept in `excode.json` in the plugin's data
+folder.
+
+The program is `crates/interface-kit` of this repository, which the Workshop's other
+interfaces share; `src/main.rs` names it. The page is Rust too (`ui/`, Leptos), compiled
+to WebAssembly: ExCode's own frame, list and card are in `ui/src`, its look in
+`web/excode.css`; the conversation, the message box's parts, the sheets and the state
+behind them are `crates/interface-ui`. `build.rs` builds the page with the program and
+writes its bindings with the library of `wasm-bindgen`, so there is nothing to install
+but the target:
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo build -p excode
+```
+
+To try it without the desktop app, put `plugin.yml` and the program as `bin/excode` in
+`rules/plugins/excode` of a Dusk Code config folder, switch it on, and run Dusk Code's
+`cargo run -p dusk_server --example interface -- excode`.
+
+## Licenses
+
+MIT License, see `LICENSE`. The Rust crates the program and its page are built from are
+listed with their licenses in `licenses/Third-party-notices.txt`.

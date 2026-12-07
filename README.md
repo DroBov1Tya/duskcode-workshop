@@ -68,10 +68,12 @@ by their authors, and their names are used only to say who wrote the work.
 | Plugin | What it does | Systems |
 | --- | --- | --- |
 | [compact](plugins/compact) | Compact, a whole other desktop interface by fuad00 (Verified): chats, files, Git, a terminal and usage in one window | macOS |
+| [crabby](plugins/crabby) | Crabby, a desktop interface after the Claude desktop app: project groups, steps folded into a line, a panel of the thread's environment, connectors, outputs and changes | macOS |
+| [excode](plugins/excode) | ExCode, a desktop interface after OpenAI's Codex desktop app: a rail, projects and recents, one centred conversation, a card of the thread's changes, outputs and subagents | macOS |
 | [ios-simulator](plugins/ios-simulator) | Xcode's iOS Simulator in a panel, and a tool for the agent to use it | macOS |
+| [opentelemetry](plugins/opentelemetry) | Records which controls were pressed, turns, tool calls, errors and approvals, never what was written, and sends them in batches as plain JSON or OTLP/HTTP JSON to a URL you set | macOS |
 | [project-graph](plugins/project-graph) | The project's graph in a window of its own: files and their links, a file's functions with who uses them, describe runs in the background | macOS |
 | [sandbox](plugins/sandbox) | Locks the agent's commands to the project: the Sandbox approval mode, with Seatbelt or Landlock | macOS, Linux |
-| [slate](plugins/slate) | Slate, a desktop interface: projects and threads in a list, one centred conversation, a rounded message box | macOS |
 | [telegram](plugins/telegram) | Talk to duskcode from Telegram: messages, answers, questions and approvals | macOS |
 | [vphone](plugins/vphone) | A vphone virtual iPhone in a panel, and a tool for the agent to use it | macOS |
 
@@ -104,8 +106,9 @@ kind and leaves the entry out of the list.
 
 [project-graph](plugins/project-graph) opens a window of its own from a button (`action:
 {window: [...]}`), which needs a duskcode with protocol 48.
-[slate](plugins/slate) is duskcode's own interface plugin, listed the same way as Compact.
-Both pages are Rust compiled to WebAssembly while the program is built, so their release
+[excode](plugins/excode) and [crabby](plugins/crabby) are duskcode's own interface plugins,
+listed the same way as Compact and built on `crates/interface-kit` and `crates/interface-ui`.
+Their pages are Rust compiled to WebAssembly while the program is built, so their release
 builds need the `wasm32-unknown-unknown` target, which the release workflow installs.
 
 `crates/phone-kit` is shared by ios-simulator and vphone: the phone panel and the MCP

@@ -1,0 +1,33 @@
+[package]
+name = "interface-kit"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+# The program side of the Workshop's interface plugins (ExCode, Crabby): the window, the
+# page served from inside the program, the wire to the core and what the window keeps.
+# `window` is the program; `build` is for a plugin's build script, which compiles its
+# page to WebAssembly.
+[features]
+window = [
+    "dep:base64", "dep:getrandom", "dep:muda", "dep:rfd", "dep:serde", "dep:serde_json",
+    "dep:tao", "dep:wry",
+]
+build = ["dep:wasm-bindgen-cli-support"]
+
+[dependencies]
+anyhow.workspace = true
+wasm-bindgen-cli-support = { version = "=0.2.130", optional = true }
+
+# The window is the system's web view; only macOS for now.
+[target.'cfg(target_os = "macos")'.dependencies]
+base64 = { workspace = true, optional = true }
+serde = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+getrandom = { version = "0.3", optional = true }
+# The versions Compact opens its window with.
+muda = { version = "=0.22.2", optional = true }
+rfd = { version = "=0.18.0", default-features = false, features = ["gtk3"], optional = true }
+tao = { version = "=0.38.0", optional = true }
+wry = { version = "=0.58.2", optional = true }

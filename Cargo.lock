@@ -571,6 +571,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "crabby"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "interface-kit",
+]
+
+[[package]]
+name = "crabby-ui"
+version = "0.1.0"
+dependencies = [
+ "interface-ui",
+ "leptos",
+ "serde_json",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
 name = "crc32fast"
 version = "1.5.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1000,6 +1019,25 @@ checksum = "8be9f3dfaaffdae2972880079a491a1a8bb7cbed0b8dd7a347f668b4150a3b93"
 dependencies = [
  "event-listener",
  "pin-project-lite",
+]
+
+[[package]]
+name = "excode"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "interface-kit",
+]
+
+[[package]]
+name = "excode-ui"
+version = "0.1.0"
+dependencies = [
+ "interface-ui",
+ "leptos",
+ "serde_json",
+ "wasm-bindgen",
+ "web-sys",
 ]
 
 [[package]]
@@ -1886,6 +1924,37 @@ dependencies = [
 ]
 
 [[package]]
+name = "interface-kit"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "base64 0.22.1",
+ "getrandom 0.3.4",
+ "muda",
+ "rfd",
+ "serde",
+ "serde_json",
+ "tao",
+ "wasm-bindgen-cli-support",
+ "wry",
+]
+
+[[package]]
+name = "interface-ui"
+version = "0.1.0"
+dependencies = [
+ "futures-channel",
+ "js-sys",
+ "leptos",
+ "pulldown-cmark",
+ "serde",
+ "serde_json",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+]
+
+[[package]]
 name = "interpolator"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2741,6 +2810,17 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
+ "uuid",
+]
+
+[[package]]
+name = "opentelemetry"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "reqwest",
+ "serde",
+ "serde_json",
  "uuid",
 ]
 
@@ -3929,37 +4009,6 @@ name = "slab"
 version = "0.4.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
-
-[[package]]
-name = "slate"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "base64 0.22.1",
- "getrandom 0.3.4",
- "muda",
- "rfd",
- "serde",
- "serde_json",
- "tao",
- "wasm-bindgen-cli-support",
- "wry",
-]
-
-[[package]]
-name = "slate-ui"
-version = "0.1.0"
-dependencies = [
- "futures-channel",
- "js-sys",
- "leptos",
- "pulldown-cmark",
- "serde",
- "serde_json",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
-]
 
 [[package]]
 name = "slotmap"

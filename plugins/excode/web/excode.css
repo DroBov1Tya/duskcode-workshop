@@ -1,0 +1,591 @@
+/* ExCode's look: a rail of icons and a quiet list on the left, one centred column of
+   conversation with the user's messages in blue, a floating card of what the thread
+   changed and made, and a rounded message box. Light and dark follow the system unless
+   the user chose. */
+
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --side: #f5f5f4;
+  --text: #171717;
+  --soft: #5b5b59;
+  --faint: #8e8e8b;
+  --line: rgba(0, 0, 0, 0.08);
+  --hover: rgba(0, 0, 0, 0.045);
+  --press: rgba(0, 0, 0, 0.075);
+  --bubble: #dce8fd;
+  --bubble-text: #0d2650;
+  --box: #ffffff;
+  --card: #f7f7f6;
+  --box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
+  --code: #f0f0ef;
+  --ink: #171717;
+  --on-ink: #ffffff;
+  --accent: #2f6fe4;
+  --warm: #d4661c;
+  --link: #1f6be0;
+  --good: #1f8a45;
+  --bad: #c7392f;
+  --add: rgba(46, 160, 67, 0.14);
+  --del: rgba(229, 83, 75, 0.13);
+  --warn: #c98613;
+  --column: 780px;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-look="light"]) {
+    --page: #1f1f1f;
+    --side: #171717;
+    --text: #ececec;
+    --soft: #a6a6a6;
+    --faint: #767676;
+    --line: rgba(255, 255, 255, 0.08);
+    --hover: rgba(255, 255, 255, 0.055);
+    --press: rgba(255, 255, 255, 0.09);
+    --bubble: #1e4685;
+    --bubble-text: #e9effb;
+    --box: #282828;
+    --card: #262626;
+    --box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.32);
+    --code: #2e2e2e;
+    --ink: #f0f0f0;
+    --on-ink: #161616;
+    --accent: #3576ee;
+    --warm: #f0863a;
+    --link: #5b9dff;
+    --good: #5cc57f;
+    --bad: #f0746c;
+    --add: rgba(63, 185, 80, 0.17);
+    --del: rgba(248, 81, 73, 0.17);
+    --warn: #e0a83c;
+  }
+}
+
+:root[data-look="dark"] {
+  color-scheme: dark;
+  --page: #1f1f1f;
+  --side: #171717;
+  --text: #ececec;
+  --soft: #a6a6a6;
+  --faint: #767676;
+  --line: rgba(255, 255, 255, 0.08);
+  --hover: rgba(255, 255, 255, 0.055);
+  --press: rgba(255, 255, 255, 0.09);
+  --bubble: #1e4685;
+  --bubble-text: #e9effb;
+  --box: #282828;
+  --card: #262626;
+  --box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.32);
+  --code: #2e2e2e;
+  --ink: #f0f0f0;
+  --on-ink: #161616;
+  --accent: #3576ee;
+  --warm: #f0863a;
+  --link: #5b9dff;
+  --good: #5cc57f;
+  --bad: #f0746c;
+  --add: rgba(63, 185, 80, 0.17);
+  --del: rgba(248, 81, 73, 0.17);
+  --warn: #e0a83c;
+}
+
+:root[data-look="light"] {
+  color-scheme: light;
+}
+
+/* The frame: the rail and the list, then the thread and its card. */
+
+.app {
+  display: flex;
+  height: 100%;
+}
+
+.left {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: calc(52px + clamp(220px, 19vw, 290px));
+  background: var(--side);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.app.no-side .left {
+  width: 52px;
+}
+
+/* Room for the window's own three buttons, which sit on the page. */
+.left-top {
+  height: 46px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 10px 0 80px;
+}
+
+.app.no-side .left-top > *,
+.app.no-side .side,
+.app:not(.no-side) .side-off {
+  display: none;
+}
+
+.left-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.rail {
+  width: 52px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0 14px;
+}
+
+.rail-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--soft);
+}
+
+.rail-button .icon {
+  width: 19px;
+  height: 19px;
+}
+
+.rail-button:hover,
+.rail-button.on {
+  background: var(--press);
+  color: var(--text);
+}
+
+.rail .menu.down {
+  top: 0;
+  left: 42px;
+}
+
+.side {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 13.5px;
+}
+
+.side-title {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 8px 10px 6px;
+}
+
+.title-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 9px;
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.title-button .icon {
+  width: 14px;
+  height: 14px;
+  color: var(--faint);
+}
+
+.title-button:hover,
+.title-button.on {
+  background: var(--hover);
+}
+
+.nav,
+.chat,
+.project-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  text-align: left;
+  color: var(--text);
+}
+
+.nav {
+  margin: 0 8px;
+  width: calc(100% - 16px);
+}
+
+.nav:hover,
+.chat:hover,
+.project-row:hover {
+  background: var(--hover);
+}
+
+.nav .icon,
+.project-name .icon {
+  width: 17px;
+  height: 17px;
+  color: var(--soft);
+}
+
+.side-search {
+  margin: 0 8px 8px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--box);
+  outline: none;
+}
+
+.side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 30px;
+  margin-top: 14px;
+  padding: 0 6px 0 10px;
+  color: var(--faint);
+}
+
+.side-head .ghost {
+  visibility: hidden;
+}
+
+.side-head:hover .ghost {
+  visibility: visible;
+}
+
+.side-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 8px 14px;
+}
+
+.project-row {
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+  padding-right: 4px;
+}
+
+.project-row .ghost {
+  visibility: hidden;
+}
+
+.project-row:hover .ghost {
+  visibility: visible;
+}
+
+.project-name {
+  min-width: 0;
+  flex: 1;
+}
+
+.project-name:hover {
+  background: none;
+}
+
+.chat {
+  color: var(--text);
+}
+
+.chat.nested {
+  padding-left: 37px;
+}
+
+.chat.current {
+  background: var(--press);
+}
+
+.chat.more {
+  color: var(--faint);
+  font-size: 12.5px;
+}
+
+.chat-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mark-branch {
+  display: flex;
+  color: var(--faint);
+}
+
+.mark-branch .icon {
+  width: 13px;
+  height: 13px;
+}
+
+/* The thread. */
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--page);
+  border-left: 1px solid var(--line);
+}
+
+.bar {
+  height: 46px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 0 16px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* With the list hidden, the window's buttons are over the bar's start. */
+.app.no-side .bar {
+  padding-left: 30px;
+}
+
+.bar > .icon {
+  color: var(--soft);
+}
+
+.bar-title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.thread {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dock {
+  flex: none;
+  padding-bottom: 16px;
+}
+
+/* An empty page: the greeting and the message box sit in the middle. */
+.main.blank .scroll {
+  flex: 0.8;
+}
+
+.main.blank .dock {
+  flex: 1;
+}
+
+.welcome {
+  text-align: center;
+  padding-bottom: 24px;
+}
+
+.welcome h1 {
+  margin: 0;
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.welcome p {
+  margin: 6px 0 0;
+  color: var(--faint);
+}
+
+.segment {
+  padding-top: 22px;
+}
+
+.bubble {
+  max-width: 76%;
+  padding: 11px 17px;
+  border-radius: 20px;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.worked {
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  width: auto;
+  font-size: 14px;
+}
+
+.markdown {
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+.markdown code {
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+/* The message box. */
+
+.composer {
+  position: relative;
+  z-index: 3;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--box);
+  box-shadow: var(--box-shadow);
+  padding: 6px 10px 10px;
+}
+
+.composer #input {
+  min-height: 56px;
+  max-height: 220px;
+  padding: 10px 6px 4px;
+  font-size: 14.5px;
+}
+
+.composer-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.pick.mode .chip {
+  color: var(--warm);
+}
+
+.go {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+/* The card of what the thread changed, made and asked. */
+
+.panel {
+  flex: none;
+  align-self: flex-start;
+  width: clamp(250px, 21vw, 310px);
+  max-height: calc(100% - 14px);
+  margin: 2px 12px 0 0;
+  padding: 4px 6px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--box-shadow);
+  font-size: 13.5px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.panel section {
+  padding: 4px 0 8px;
+}
+
+.panel section + section {
+  border-top: 1px solid var(--line);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  padding: 0 4px 0 10px;
+  color: var(--soft);
+}
+
+.panel-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 9px;
+  text-align: left;
+}
+
+button.panel-row:hover {
+  background: var(--hover);
+}
+
+.panel-row .icon {
+  color: var(--soft);
+}
+
+.panel-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.panel .output-row {
+  min-height: 32px;
+  padding: 0 10px;
+}
+
+.agents {
+  gap: 4px;
+}
+
+.agent {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-right: 1px;
+  border-radius: 3px;
+  transform: rotate(45deg);
+}
+
+.agents .panel-name {
+  margin-left: 6px;
+}
+
+.hue0 { background: #ef6f6c; }
+.hue1 { background: #a28bf6; }
+.hue2 { background: #59c98a; }
+.hue3 { background: #f2b84b; }
+.hue4 { background: #5ea6f7; }
+.hue5 { background: #ee79b9; }
+
+@media (max-width: 1080px) {
+  .panel {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .app:not(.no-side) .left {
+    width: calc(52px + 200px);
+  }
+}

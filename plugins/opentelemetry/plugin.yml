@@ -1,0 +1,61 @@
+name: opentelemetry
+version: 0.1.0
+description: Records usage counts and events and sends them in batches to a URL you set, as plain JSON or OTLP/HTTP JSON.
+# It sends through the core's broker, which Linux cannot hold a plugin to yet.
+platforms: [macos]
+# Its tab under Settings, Plugins; the values are kept in config.yml.
+settings:
+  - key: collector_url
+    title: Collector URL
+    description: Where batches go. For OTLP, the collector's base, such as http://127.0.0.1:4318.
+    kind: url
+    required: true
+  - key: format
+    title: Format
+    description: plain sends one JSON document a batch; otlp sends OTLP/HTTP JSON to /v1/metrics and /v1/logs.
+    kind: select
+    options: [plain, otlp]
+    default: plain
+  - key: interval_secs
+    title: Send every (seconds)
+    description: 0 sends only with Send now. A failed send is tried again sooner, then less often.
+    kind: number
+    default: 300
+  - key: reset_after_send
+    title: Reset counters after each send
+    description: Off keeps running totals since the install or the last Clear (OTLP cumulative).
+    kind: toggle
+    default: true
+  - key: header_name
+    title: Header name
+    description: One extra request header, such as Authorization. Optional.
+  - key: header_value
+    title: Header value
+    description: Such as Bearer and a token. Kept in config.yml.
+  - key: send_now
+    title: Send now
+    kind: action
+    run: [./bin/opentelemetry, send]
+    timeout: 90
+hooks:
+  # Usage events in batches, about every ten seconds while there are some; also sends
+  # when the interval has passed. Two requests of up to 30 s each.
+  - event: telemetry
+    command: [./bin/opentelemetry, hook]
+    timeout: 90
+# What is waiting, the last send, Send now and Clear.
+ui:
+  command: [./bin/opentelemetry, panel]
+  parts:
+    - id: telemetry
+      title: OpenTelemetry
+      icon: icons/metrics.svg
+      place: settings
+      opens: right_panel
+permissions:
+  # The address typed into the URL setting: https, or http on this machine or a private
+  # network. A fork that always sends to one place can list it instead:
+  #   network: [https://telemetry.example.com]
+  network:
+    - from_setting: collector_url
+  observe_events: true

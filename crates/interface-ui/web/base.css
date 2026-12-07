@@ -1,0 +1,1174 @@
+/* What every interface's page shares: buttons, marks, the conversation's steps and
+   answers, the message box's parts, menus, cards and sheets. Each interface's own style
+   sheet comes after this one: it sets the colours (the variables used here) and lays out
+   the frame. */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--page);
+  color: var(--text);
+  font: 14px/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  cursor: default;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: default;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.grow {
+  flex: 1;
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon.solid {
+  fill: currentColor;
+  stroke: none;
+}
+
+.icon.dots {
+  stroke-width: 2.6;
+}
+
+.offscreen {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+}
+
+.chat-time {
+  flex: none;
+  color: var(--faint);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mark {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-right: 3px;
+  border-radius: 50%;
+  background: var(--link);
+}
+
+.mark.asks {
+  background: var(--warn);
+}
+
+.spinner {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin-right: 1px;
+  border: 1.5px solid var(--line);
+  border-top-color: var(--soft);
+  border-radius: 50%;
+  animation: turn 0.8s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.none {
+  color: var(--faint);
+  font-size: 12px;
+  padding: 5px 9px;
+}
+
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  color: var(--soft);
+}
+
+.ghost.small {
+  width: 24px;
+  height: 24px;
+}
+
+.ghost.round {
+  border-radius: 50%;
+}
+
+.ghost:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.ghost.on {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.ghost:disabled {
+  opacity: 0.35;
+  background: none;
+}
+
+/* The conversation. */
+
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.column {
+  width: 100%;
+  max-width: var(--column);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.scroll .column {
+  padding-top: 8px;
+  padding-bottom: 28px;
+}
+
+.user {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.bubble {
+  max-width: 78%;
+  background: var(--bubble);
+  color: var(--bubble-text, var(--text));
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--soft);
+  font-size: 12.5px;
+}
+
+.worked {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  margin: 2px 0 10px;
+  padding: 0 0 9px;
+  border-bottom: 1px solid var(--line);
+  color: var(--faint);
+  font-size: 13px;
+  text-align: left;
+}
+
+.worked:hover {
+  color: var(--soft);
+}
+
+.worked .icon,
+.step-head .icon:last-child {
+  width: 12px;
+  height: 12px;
+  transition: transform 0.12s;
+}
+
+.worked.open .icon,
+.step-head.open .icon:last-child {
+  transform: rotate(90deg);
+}
+
+.segment.folded .row:not(.stays) {
+  display: none;
+}
+
+.row {
+  margin-bottom: 10px;
+}
+
+.step {
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.step-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  color: var(--faint);
+  text-align: left;
+}
+
+.step-head:hover {
+  color: var(--text);
+}
+
+.step-head .icon:last-child {
+  opacity: 0;
+}
+
+.step-head:hover .icon:last-child,
+.step-head.open .icon:last-child {
+  opacity: 1;
+}
+
+.verb {
+  flex: none;
+  color: var(--soft);
+}
+
+.verb.bad {
+  color: var(--bad);
+}
+
+.detail {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 12px/1.5 var(--mono);
+}
+
+.count {
+  flex: none;
+  font: 12px/1.5 var(--mono);
+}
+
+.count.add {
+  color: var(--good);
+}
+
+.count.del {
+  color: var(--bad);
+}
+
+.step-body {
+  margin-top: 7px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+
+.step-body pre {
+  margin: 0;
+  padding: 9px 12px;
+  max-height: 320px;
+  overflow: auto;
+  font: 12px/1.55 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.call {
+  background: var(--code);
+  color: var(--text);
+}
+
+.output {
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+}
+
+.thought {
+  padding: 9px 12px;
+  white-space: pre-wrap;
+  color: var(--soft);
+}
+
+.note {
+  color: var(--faint);
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note.bad {
+  color: var(--bad);
+}
+
+.edit + .edit {
+  border-top: 1px solid var(--line);
+}
+
+.edit-path {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  background: var(--code);
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  font: 12px/1.5 var(--mono);
+}
+
+.diff {
+  max-height: 380px;
+  overflow: auto;
+  font: 12px/1.6 var(--mono);
+}
+
+.dl {
+  display: flex;
+  min-width: max-content;
+}
+
+.dl.add {
+  background: var(--add);
+}
+
+.dl.del {
+  background: var(--del);
+}
+
+.dl.hunk {
+  color: var(--faint);
+  background: var(--code);
+}
+
+.dn {
+  flex: none;
+  width: 40px;
+  padding-right: 8px;
+  text-align: right;
+  color: var(--faint);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dt {
+  padding: 0 12px 0 4px;
+  white-space: pre;
+}
+
+/* The one line that says what the turn does now. */
+.activity {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 0 10px;
+  color: var(--faint);
+  font-size: 13px;
+}
+
+.shimmer {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: linear-gradient(90deg, var(--faint) 35%, var(--text) 50%, var(--faint) 65%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sweep 1.8s linear infinite;
+}
+
+@keyframes sweep {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -130% 0;
+  }
+}
+
+.elapsed {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* An answer, as Markdown. */
+
+.markdown {
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+  overflow-wrap: anywhere;
+}
+
+.markdown > :first-child {
+  margin-top: 0;
+}
+
+.markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown p,
+.markdown ul,
+.markdown ol,
+.markdown blockquote,
+.markdown table {
+  margin: 0 0 12px;
+}
+
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4 {
+  margin: 20px 0 8px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.markdown h1 {
+  font-size: 20px;
+}
+
+.markdown h2 {
+  font-size: 17px;
+}
+
+.markdown h3,
+.markdown h4 {
+  font-size: 15px;
+}
+
+.markdown ul,
+.markdown ol {
+  padding-left: 22px;
+}
+
+.markdown li {
+  margin: 3px 0;
+}
+
+.markdown a {
+  color: var(--link);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.markdown a:hover {
+  text-decoration: underline;
+}
+
+.markdown blockquote {
+  padding-left: 12px;
+  border-left: 3px solid var(--line);
+  color: var(--soft);
+}
+
+.markdown hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 16px 0;
+}
+
+.markdown code {
+  padding: 1.5px 5px;
+  border-radius: 5px;
+  background: var(--code);
+  font: 12.5px/1.5 var(--mono);
+}
+
+.markdown table {
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+  font-size: 13px;
+}
+
+.markdown th,
+.markdown td {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.code {
+  margin: 0 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--code);
+  overflow: hidden;
+}
+
+.code-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 30px;
+  padding: 0 6px 0 12px;
+  color: var(--faint);
+  font-size: 12px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.code-head button {
+  padding: 2px 8px;
+  border-radius: 6px;
+  color: var(--soft);
+  font-size: 12px;
+}
+
+.code-head button:hover {
+  background: var(--hover);
+}
+
+.code pre {
+  margin: 0;
+  padding: 2px 12px 11px;
+  overflow-x: auto;
+}
+
+.code pre code {
+  padding: 0;
+  background: none;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.picture-link {
+  color: var(--soft);
+}
+
+.answer-actions {
+  display: flex;
+  gap: 2px;
+  margin: -4px 0 6px -5px;
+}
+
+.answer-actions .icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* The message box's parts. */
+
+textarea#input {
+  display: block;
+  width: 100%;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: none;
+  line-height: 1.5;
+}
+
+textarea::placeholder,
+input::placeholder {
+  color: var(--faint);
+}
+
+.attached {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 6px 2px;
+}
+
+.thumb {
+  position: relative;
+  width: 58px;
+  height: 58px;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+
+.thumb button {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.thumb button .icon {
+  width: 10px;
+  height: 10px;
+  stroke-width: 2.2;
+}
+
+.pick {
+  position: relative;
+  min-width: 0;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 220px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 14px;
+  color: var(--soft);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chip:hover,
+.chip.on {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.chip .icon:last-child {
+  width: 11px;
+  height: 11px;
+  color: var(--faint);
+}
+
+.go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.go .icon {
+  stroke-width: 2;
+}
+
+.go:disabled {
+  opacity: 0.28;
+}
+
+.shade {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+}
+
+.menu {
+  position: absolute;
+  bottom: 36px;
+  left: 0;
+  z-index: 5;
+  width: 200px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--box);
+  box-shadow: var(--box-shadow);
+  font-size: 13px;
+}
+
+.menu.wide {
+  width: 300px;
+}
+
+.menu.right {
+  left: auto;
+  right: 0;
+}
+
+.menu-scroll {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.menu-title {
+  padding: 6px 9px 3px;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.menu-filter {
+  width: 100%;
+  height: 30px;
+  margin-bottom: 3px;
+  padding: 0 9px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  outline: 0;
+  background: none;
+}
+
+.menu .none {
+  padding: 6px 9px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 9px;
+  border-radius: 8px;
+  text-align: left;
+}
+
+.item:hover {
+  background: var(--hover);
+}
+
+.item-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+
+.item small {
+  color: var(--faint);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* What waits for the user. */
+
+.card {
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--box);
+  box-shadow: var(--box-shadow);
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+  font-weight: 550;
+}
+
+.wish {
+  margin: 0 0 8px;
+  padding: 8px 11px;
+  max-height: 160px;
+  overflow: auto;
+  border-radius: 9px;
+  background: var(--code);
+  font: 12px/1.55 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.card .diff {
+  max-height: 220px;
+  margin-bottom: 8px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hint {
+  flex: 1;
+  color: var(--faint);
+  font-size: 12.5px;
+}
+
+.plain,
+.primary,
+.option,
+.choice {
+  height: 30px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.plain:hover,
+.option:hover,
+.choice:hover {
+  background: var(--hover);
+}
+
+.primary {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.primary:disabled {
+  opacity: 0.3;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.option {
+  height: auto;
+  min-height: 30px;
+  padding: 5px 13px;
+  white-space: normal;
+  text-align: left;
+}
+
+.option.on,
+.choice.on {
+  border-color: var(--ink);
+  background: var(--press);
+}
+
+.queued {
+  margin: 0 12px 8px;
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.queued-row {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.queued-row span {
+  margin-right: 8px;
+  color: var(--faint);
+}
+
+/* Settings, over the window. */
+
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.sheet {
+  width: min(560px, calc(100% - 48px));
+  max-height: calc(100% - 80px);
+  overflow-y: auto;
+  padding: 6px 22px 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--page);
+  box-shadow: var(--box-shadow);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+}
+
+.sheet h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.sheet h3 {
+  margin: 20px 0 4px;
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--line);
+}
+
+.setting .value {
+  color: var(--soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.choices {
+  display: flex;
+  gap: 6px;
+}
+
+.sheet .hint {
+  margin: 8px 0 0;
+}
+
+.notices {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  max-height: 260px;
+  overflow: auto;
+  border-radius: 10px;
+  background: var(--code);
+  font: 11.5px/1.5 var(--mono);
+  white-space: pre-wrap;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 110px;
+  z-index: 30;
+  transform: translateX(-50%);
+  max-width: min(560px, calc(100% - 48px));
+  padding: 9px 15px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 13px;
+  box-shadow: var(--box-shadow);
+  overflow-wrap: anywhere;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 6px;
+  background: var(--line);
+  background-clip: content-box;
+}
+
+
+/* Menus that open under the window's own buttons. */
+
+.menu.down {
+  top: 34px;
+  bottom: auto;
+  z-index: 6;
+}
+
+.item .icon {
+  color: var(--soft);
+}
+
+.menu .item-text {
+  white-space: nowrap;
+}
+
+/* The title, written in place. */
+
+.rename {
+  min-width: 0;
+  flex: 0 1 420px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--box);
+  outline: none;
+  font-weight: 550;
+}
+
+/* What the sheets hold. */
+
+.sheet.wide {
+  width: min(860px, calc(100% - 48px));
+}
+
+.preview {
+  display: block;
+  max-width: 100%;
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--code);
+  font: 12px/1.55 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+img.preview {
+  padding: 0;
+  background: none;
+}
+
+.setting.tall {
+  padding: 8px 0;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stack small {
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.setting .value.bad {
+  color: var(--bad);
+}
+
+.changes {
+  margin-top: 10px;
+}
+
+.change {
+  border-top: 1px solid var(--line);
+}
+
+.change summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 2px;
+  list-style: none;
+  font-size: 13px;
+}
+
+.change summary::-webkit-details-marker {
+  display: none;
+}
+
+.change summary:hover {
+  background: var(--hover);
+}
+
+.change-path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 12.5px/1.5 var(--mono);
+}
+
+.change-kind {
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.change .diff {
+  margin-bottom: 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.output-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  text-align: left;
+}
+
+.output-row:hover {
+  background: var(--hover);
+}
+
+.output-row .icon {
+  color: var(--soft);
+}
+
+.output-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.output-time {
+  flex: none;
+  color: var(--faint);
+  font-size: 11.5px;
+}
+
+.outputs {
+  margin-top: 10px;
+}

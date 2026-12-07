@@ -1,0 +1,18 @@
+[package]
+name = "crabby"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "crabby"
+path = "src/main.rs"
+
+[dependencies]
+interface-kit = { path = "../../crates/interface-kit", features = ["window"] }
+
+# The page (ui/) is compiled to WebAssembly while this program is built.
+[build-dependencies]
+interface-kit = { path = "../../crates/interface-kit", features = ["build"] }
+anyhow.workspace = true
