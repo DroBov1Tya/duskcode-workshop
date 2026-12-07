@@ -1,5 +1,6 @@
-//! The message box: the text, pictures to send with it, and what the chat answers with:
-//! its approval mode, model and reasoning effort.
+//! The message box's parts, which each interface lays out in its own way: the text,
+//! pictures to send with it, send and stop, and what the chat answers with: its approval
+//! mode, model and reasoning effort.
 
 use leptos::{prelude::*, task::spawn_local};
 use serde_json::{Value, json};
@@ -7,7 +8,7 @@ use wasm_bindgen::JsCast;
 use wasm_bindgen_futures::JsFuture;
 
 use crate::{
-    data::{EFFORTS, MODES, mode_title},
+    data::{EFFORTS, MODES, effort_title, mode_title},
     host,
     icons::icon,
     state::{self, App, app},
@@ -72,14 +73,37 @@ async fn take(app: App, pictures: RwSignal<Vec<Picture>>, files: web_sys::FileLi
     }
 }
 
-#[component]
-pub fn Composer() -> impl IntoView {
-    let app = app();
-    let text = RwSignal::new(String::new());
-    let pictures = RwSignal::new(Vec::<Picture>::new());
-    let sending = RwSignal::new(false);
+/// What is being written: the text and the pictures that go with it.
+#[derive(Clone, Copy)]
+pub struct Draft {
+    text: RwSignal<String>,
+    pictures: RwSignal<Vec<Picture>>,
+    sending: RwSignal<bool>,
+}
 
-    let submit = move || {
+impl Default for Draft {
+    fn default() -> Self {
+        Self {
+            text: RwSignal::new(String::new()),
+            pictures: RwSignal::new(Vec::new()),
+            sending: RwSignal::new(false),
+        }
+    }
+}
+
+impl Draft {
+    fn can_send(self) -> bool {
+        !self.sending.get()
+            && (!self.text.with(|text| text.trim().is_empty())
+                || !self.pictures.with(Vec::is_empty))
+    }
+
+    fn submit(self, app: App) {
+        let Self {
+            text,
+            pictures,
+            sending,
+        } = self;
         let written = text.get_untracked();
         let attached = pictures.get_untracked();
         if sending.get_untracked() || (written.trim().is_empty() && attached.is_empty()) {
@@ -106,26 +130,40 @@ pub fn Composer() -> impl IntoView {
             }
             sending.set(false);
         });
-    };
+    }
+}
 
-    let can_send = move || {
-        !sending.get()
-            && (!text.with(|text| text.trim().is_empty()) || !pictures.with(Vec::is_empty))
-    };
-    let picked = move |event: web_sys::Event| {
-        let Some(picker) = event
-            .target()
-            .and_then(|target| target.dyn_into::<web_sys::HtmlInputElement>().ok())
-        else {
-            return;
-        };
-        if let Some(files) = picker.files() {
-            spawn_local(async move {
-                take(app, pictures, files).await;
-                picker.set_value("");
-            });
-        }
-    };
+/// The pictures that go with the message, each with a way to take it off.
+#[component]
+pub fn Attached(draft: Draft) -> impl IntoView {
+    let pictures = draft.pictures;
+    move || {
+        let attached = pictures.get();
+        (!attached.is_empty()).then(|| {
+            view! {
+                <div class="attached">
+                    {attached.into_iter().enumerate().map(|(at, picture)| view! {
+                        <div class="thumb">
+                            <img src=picture.shown alt=picture.name/>
+                            <button title="Remove" on:click=move |_| pictures.update(|pictures| {
+                                if at < pictures.len() {
+                                    pictures.remove(at);
+                                }
+                            })>{icon("close")}</button>
+                        </div>
+                    }).collect_view()}
+                </div>
+            }
+        })
+    }
+}
+
+/// Where the message is written; Enter sends it, Shift-Enter starts a line. `new` is
+/// the hint on the empty page, `follow` in a thread.
+#[component]
+pub fn Input(draft: Draft, new: &'static str, follow: &'static str) -> impl IntoView {
+    let app = app();
+    let Draft { text, pictures, .. } = draft;
     let pasted = move |event: web_sys::ClipboardEvent| {
         let files = event
             .clipboard_data()
@@ -136,64 +174,77 @@ pub fn Composer() -> impl IntoView {
             spawn_local(take(app, pictures, files));
         }
     };
-
     view! {
-        <div class="composer">
-            {move || {
-                let attached = pictures.get();
-                (!attached.is_empty()).then(|| view! {
-                    <div class="attached">
-                        {attached.into_iter().enumerate().map(|(at, picture)| view! {
-                            <div class="thumb">
-                                <img src=picture.shown alt=picture.name/>
-                                <button title="Remove" on:click=move |_| pictures.update(|pictures| {
-                                    if at < pictures.len() {
-                                        pictures.remove(at);
-                                    }
-                                })>{icon("close")}</button>
-                            </div>
-                        }).collect_view()}
-                    </div>
-                })
-            }}
-            <textarea
-                id="input"
-                rows="1"
-                placeholder=move || if app.open.with(Option::is_some) { "Ask for a follow-up" } else { "Describe a task" }
-                prop:value=move || text.get()
-                on:input=move |event| {
-                    text.set(event_target_value(&event));
-                    fit();
+        <textarea
+            id="input"
+            rows="1"
+            placeholder=move || if app.open.with(Option::is_some) { follow } else { new }
+            prop:value=move || text.get()
+            on:input=move |event| {
+                text.set(event_target_value(&event));
+                fit();
+            }
+            on:keydown=move |event| {
+                if event.key() == "Enter" && !event.shift_key() && !event.is_composing() {
+                    event.prevent_default();
+                    draft.submit(app);
+                } else if event.key() == "Escape" {
+                    app.menu.set("");
                 }
-                on:keydown=move |event| {
-                    if event.key() == "Enter" && !event.shift_key() && !event.is_composing() {
-                        event.prevent_default();
-                        submit();
-                    } else if event.key() == "Escape" {
-                        app.menu.set("");
-                    }
-                }
-                on:paste=pasted
-            ></textarea>
-            <div class="composer-row">
-                <input type="file" id="pictures" class="hidden" accept="image/png,image/jpeg" multiple on:change=picked/>
-                <button class="ghost round" title="Add pictures" on:click=move |_| {
-                    if let Some(picker) = document().get_element_by_id("pictures").and_then(|node| node.dyn_into::<web_sys::HtmlElement>().ok()) {
-                        picker.click();
-                    }
-                }>{icon("plus")}</button>
-                <ModePick/>
-                <span class="grow"></span>
-                <ModelPick/>
-                <EffortPick/>
-                {move || if app.busy() && !can_send() {
-                    view! { <button class="go stop" title="Stop" on:click=move |_| state::stop(app)>{icon("stop")}</button> }.into_any()
-                } else {
-                    view! { <button class="go" title="Send" disabled=move || !can_send() on:click=move |_| submit()>{icon("send")}</button> }.into_any()
-                }}
-            </div>
-        </div>
-        {move || (!app.menu.get().is_empty()).then(|| view! { <div class="shade" on:click=move |_| app.menu.set("")></div> })}
+            }
+            on:paste=pasted
+        ></textarea>
+    }
+}
+
+/// The "+" that adds PNG and JPEG pictures to the message.
+#[component]
+pub fn AddPicture(draft: Draft) -> impl IntoView {
+    let app = app();
+    let picked = move |event: web_sys::Event| {
+        let Some(picker) = event
+            .target()
+            .and_then(|target| target.dyn_into::<web_sys::HtmlInputElement>().ok())
+        else {
+            return;
+        };
+        if let Some(files) = picker.files() {
+            spawn_local(async move {
+                take(app, draft.pictures, files).await;
+                picker.set_value("");
+            });
+        }
+    };
+    view! {
+        <input type="file" id="pictures" class="hidden" accept="image/png,image/jpeg" multiple on:change=picked/>
+        <button class="ghost round" title="Add pictures" on:click=move |_| {
+            if let Some(picker) = document().get_element_by_id("pictures").and_then(|node| node.dyn_into::<web_sys::HtmlElement>().ok()) {
+                picker.click();
+            }
+        }>{icon("plus")}</button>
+    }
+}
+
+/// Send, or stop the turn at work while nothing new is written.
+#[component]
+pub fn SendStop(draft: Draft) -> impl IntoView {
+    let app = app();
+    move || {
+        if app.busy() && !draft.can_send() {
+            view! { <button class="go stop" title="Stop" on:click=move |_| state::stop(app)>{icon("stop")}</button> }.into_any()
+        } else {
+            view! { <button class="go" title="Send" disabled=move || !draft.can_send() on:click=move |_| draft.submit(app)>{icon("send")}</button> }.into_any()
+        }
+    }
+}
+
+/// Under an open menu: a click anywhere else closes it.
+#[component]
+pub fn Shade() -> impl IntoView {
+    let app = app();
+    move || {
+        (!app.menu.get().is_empty())
+            .then(|| view! { <div class="shade" on:click=move |_| app.menu.set("")></div> })
     }
 }
 
@@ -201,16 +252,15 @@ pub fn Composer() -> impl IntoView {
 fn pick(
     app: App,
     name: &'static str,
-    glyph: &'static str,
     label: impl Fn() -> String + Send + 'static,
     menu: impl Fn() -> AnyView + Send + 'static,
 ) -> impl IntoView {
     view! {
-        <div class="pick">
+        <div class=format!("pick {name}")>
             <button class="chip" class:on=move || app.menu.get() == name on:click=move |_| {
                 app.menu.update(|open| *open = if *open == name { "" } else { name });
             }>
-                {icon(glyph)}<span>{label}</span>{icon("down")}
+                <span>{label}</span>
             </button>
             {move || (app.menu.get() == name).then(&menu)}
         </div>
@@ -230,8 +280,9 @@ fn item(title: String, about: String, chosen: bool, choose: impl Fn() + 'static)
     .into_any()
 }
 
+/// The thread's approval mode.
 #[component]
-fn ModePick() -> impl IntoView {
+pub fn ModePick(#[prop(optional)] right: bool) -> impl IntoView {
     let app = app();
     let current = move || {
         app.mode
@@ -255,12 +306,11 @@ fn ModePick() -> impl IntoView {
     pick(
         app,
         "mode",
-        "shield",
         move || mode_title(&current()).to_owned(),
         move || {
             let now = current();
             view! {
-                <div class="menu wide">
+                <div class="menu wide" class:right=right>
                     <div class="menu-title">"Permissions"</div>
                     {MODES.iter().map(|(mode, title, about)| {
                         item((*title).to_owned(), (*about).to_owned(), now == *mode, move || choose(mode))
@@ -272,8 +322,9 @@ fn ModePick() -> impl IntoView {
     )
 }
 
+/// How hard the model thinks.
 #[component]
-fn EffortPick() -> impl IntoView {
+pub fn EffortPick(#[prop(optional)] right: bool) -> impl IntoView {
     let app = app();
     // A chat that told its model also told its effort; before that the default shows.
     let current = move || {
@@ -300,22 +351,28 @@ fn EffortPick() -> impl IntoView {
             }
         });
     };
-    pick(app, "effort", "effort", current, move || {
-        let now = current();
-        view! {
-            <div class="menu">
+    pick(
+        app,
+        "effort",
+        move || effort_title(&current()),
+        move || {
+            let now = current();
+            view! {
+            <div class="menu" class:right=right>
                 <div class="menu-title">"Reasoning effort"</div>
                 {EFFORTS.iter().map(|level| {
-                    item((*level).to_owned(), String::new(), now == *level, move || choose(level))
+                    item(effort_title(level), String::new(), now == *level, move || choose(level))
                 }).collect_view()}
             </div>
         }
         .into_any()
-    })
+        },
+    )
 }
 
+/// The model the thread talks to, from the providers that are on.
 #[component]
-fn ModelPick() -> impl IntoView {
+pub fn ModelPick() -> impl IntoView {
     let app = app();
     // Each provider with its models; none until the menu first opens.
     let providers = RwSignal::new(None::<Vec<(String, Result<Vec<String>, String>)>>);
@@ -361,7 +418,7 @@ fn ModelPick() -> impl IntoView {
             }
         });
     };
-    pick(app, "model", "model", label, move || {
+    pick(app, "model", label, move || {
         view! {
             <div class="menu wide right">
                 <input

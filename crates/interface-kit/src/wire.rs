@@ -38,8 +38,8 @@ pub enum Heard {
 }
 
 /// Says hello and reads the greeting; the reader then gives the core's lines.
-pub fn hello() -> Result<BufReader<Stdin>> {
-    say(&json!({ "protocol": PROTOCOL, "client": "slate" }));
+pub fn hello(client: &str) -> Result<BufReader<Stdin>> {
+    say(&json!({ "protocol": PROTOCOL, "client": client }));
     let mut reader = BufReader::new(stdin());
     let mut line = String::new();
     reader.read_line(&mut line)?;

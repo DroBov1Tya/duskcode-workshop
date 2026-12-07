@@ -16,11 +16,52 @@ pub struct Status {
     pub edit_diffs: bool,
     /// Where a chat without a project works.
     pub workspace_dir: String,
+    /// The MCP servers and how each stands.
+    pub mcp: Vec<Server>,
+    pub plugins: Vec<Plugin>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct Server {
+    pub name: String,
+    /// `"Starting"`, `"Off"`, `{"Ready": [...]}` or `{"Failed": "why"}`.
+    pub state: Value,
+}
+
+impl Server {
+    /// How it stands in a word, and whether that is trouble.
+    pub fn standing(&self) -> (String, bool) {
+        match &self.state {
+            Value::String(state) if state == "Off" => ("Off".to_owned(), false),
+            Value::String(_) => ("Starting".to_owned(), false),
+            Value::Object(state) if state.contains_key("Failed") => ("Failed".to_owned(), true),
+            Value::Object(state) => {
+                let tools = state
+                    .get("Ready")
+                    .and_then(Value::as_array)
+                    .map_or(0, Vec::len);
+                (format!("{tools} tools"), false)
+            }
+            _ => (String::new(), false),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct Plugin {
+    pub name: String,
+    pub version: String,
+    pub description: String,
+    pub enabled: bool,
+    pub problem: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
 #[serde(default)]
 pub struct Branch {
+    pub branch: String,
     pub dir: String,
 }
 
@@ -29,6 +70,8 @@ pub struct Branch {
 pub struct Chat {
     pub id: String,
     pub title: Option<String>,
+    /// What an agent's thread goes by.
+    pub name: Option<String>,
     pub created_at: i64,
     pub active_at: i64,
     pub parent_thread_id: Option<String>,
@@ -71,6 +114,58 @@ pub struct Change {
     pub call_id: Option<String>,
     pub path: String,
     pub diff: Option<String>,
+    /// `Created`, `Modified` or `Deleted`.
+    pub kind: String,
+}
+
+/// What a thread changed in its project, as the core sums it up.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct ChangeSum {
+    pub added: u64,
+    pub removed: u64,
+    pub files: u32,
+}
+
+/// A project's repository now: its branch and the lines changed against the last commit.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct Git {
+    pub branch: Option<String>,
+    pub stat: ChangeSum,
+}
+
+/// A file the agents made or keep, as the core lists them.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct Output {
+    pub path: String,
+    /// `Text`, `Image`, `Document` or `Other`.
+    pub kind: String,
+    pub modified: i64,
+    pub bytes: u64,
+}
+
+/// How full the open thread's context is, and what of it is the user's instructions and
+/// memory.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Context {
+    pub total: u64,
+    pub limit: u64,
+    /// The system prompt's parts, by their first line.
+    pub instructions: Vec<String>,
+    /// The memory files the agent reads.
+    pub memory: Vec<String>,
+}
+
+impl Context {
+    /// The share of the limit in use, 0 to 100.
+    pub fn percent(&self) -> u64 {
+        (self.total * 100)
+            .checked_div(self.limit)
+            .unwrap_or(0)
+            .min(100)
+    }
 }
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
@@ -285,6 +380,60 @@ pub fn step_label(name: &str, arguments: &Value, running: bool) -> (String, Stri
     ((if running { now } else { then }).to_owned(), detail)
 }
 
+/// A turn's steps in a few words, in the order first done: `Ran 2 commands, read a file`.
+pub fn summary(rows: &[Row]) -> String {
+    // What each kind of step is called, once and more than once.
+    let mut kinds: Vec<(&str, &str, usize)> = Vec::new();
+    let mut count = |one: &'static str, many: &'static str, by: usize| match kinds
+        .iter_mut()
+        .find(|(first, ..)| *first == one)
+    {
+        Some((.., total)) => *total += by,
+        None => kinds.push((one, many, by)),
+    };
+    let mut thought = false;
+    for row in rows {
+        match &row.kind {
+            RowKind::Thought(..) => thought = true,
+            RowKind::Tool(tool) => {
+                let edited = tool.edits.with(Vec::len);
+                if edited > 0 {
+                    count("edited a file", "edited {} files", edited);
+                    continue;
+                }
+                match tool.name.as_str() {
+                    "run_command" | "terminal" => count("ran a command", "ran {} commands", 1),
+                    "read_file" | "read_history" => count("read a file", "read {} files", 1),
+                    "search_files" => count("searched once", "searched {} times", 1),
+                    "web" => count("looked up a page", "looked up {} pages", 1),
+                    "ask_agent" => count("asked an agent", "asked {} agents", 1),
+                    _ => count("used a tool", "used {} tools", 1),
+                }
+            }
+            _ => {}
+        }
+    }
+    let words: Vec<String> = kinds
+        .into_iter()
+        .map(|(one, many, total)| {
+            if total == 1 {
+                one.to_owned()
+            } else {
+                many.replace("{}", &total.to_string())
+            }
+        })
+        .collect();
+    let mut text = match (words.is_empty(), thought) {
+        (true, true) => "thought".to_owned(),
+        (true, false) => "worked".to_owned(),
+        _ => words.join(", "),
+    };
+    if let Some(first) = text.get_mut(0..1) {
+        first.make_ascii_uppercase();
+    }
+    text
+}
+
 /// How long ago, in a word.
 pub fn ago(at: i64, now: f64) -> String {
     let seconds = ((now - at as f64) / 1000.0).max(0.0) as i64;
@@ -335,6 +484,21 @@ pub fn mode_title(mode: &str) -> &'static str {
         .iter()
         .find(|(name, ..)| *name == mode)
         .map_or("Ask", |(_, title, _)| title)
+}
+
+/// An effort level as a chip says it: `Medium`, `XHigh`, `Default effort`.
+pub fn effort_title(level: &str) -> String {
+    match level {
+        "default" => "Default effort".to_owned(),
+        "xhigh" => "XHigh".to_owned(),
+        level => {
+            let mut title = level.to_owned();
+            if let Some(first) = title.get_mut(0..1) {
+                first.make_ascii_uppercase();
+            }
+            title
+        }
+    }
 }
 
 pub const EFFORTS: [&str; 9] = [

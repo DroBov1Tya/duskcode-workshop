@@ -1,4 +1,4 @@
-//! The interface's own icons: a few strokes each on a 20 by 20 grid, drawn for Slate.
+//! The interfaces' own icons: a few strokes each on a 20 by 20 grid.
 
 use leptos::prelude::*;
 
@@ -16,9 +16,13 @@ pub fn icon(name: &'static str) -> impl IntoView {
         "send" => "M10 16V4M5 9l5-5 5 5",
         "stop" => "M6.5 6.5h7v7h-7z",
         "right" => "M8 5l5 5-5 5",
+        "left" => "M12 5l-5 5 5 5",
         "down" => "M5 8l5 5 5-5",
         "side" => {
             "M3.5 5.5A1.5 1.5 0 0 1 5 4h10a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 15 16H5a1.5 1.5 0 0 1-1.5-1.5zM8 4v12"
+        }
+        "panel" => {
+            "M3.5 5.5A1.5 1.5 0 0 1 5 4h10a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 15 16H5a1.5 1.5 0 0 1-1.5-1.5zM12 4v12"
         }
         "check" => "M4.5 10.5l3.5 3.5 7.5-8",
         "close" => "M5 5l10 10M15 5 5 15",
@@ -32,10 +36,28 @@ pub fn icon(name: &'static str) -> impl IntoView {
         "chat" => {
             "M4 5.5A1.5 1.5 0 0 1 5.5 4h9A1.5 1.5 0 0 1 16 5.5v6a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3A1.5 1.5 0 0 1 4 11.5z"
         }
+        "more" => "M5 10h.01M10 10h.01M15 10h.01",
+        "filter" => "M4 6h12M6.5 10h7M9 14h2",
+        "branch" => "M6 4v12M6 12c0-3 8-2 8-6M14 6a1.5 1.5 0 1 0 0-.01M6 16a1.5 1.5 0 1 0 0-.01",
+        "copy" => {
+            "M7.5 7.5h7A1.5 1.5 0 0 1 16 9v6a1.5 1.5 0 0 1-1.5 1.5h-6A1.5 1.5 0 0 1 7 15V8M4 12V5.5A1.5 1.5 0 0 1 5.5 4H12"
+        }
+        "home" => "M4 9l6-5 6 5v6.5a.5.5 0 0 1-.5.5H12v-4H8v4H4.5a.5.5 0 0 1-.5-.5z",
+        "box" => "M4 6.5 10 4l6 2.5v7L10 16l-6-2.5zM4 6.5 10 9l6-2.5M10 9v7",
+        "plug" => "M7 3v4M13 3v4M5 7h10v2a5 5 0 0 1-10 0zM10 14v3",
+        "agents" => {
+            "M7 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM2.5 16c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4M13.5 9a2 2 0 1 0 0-4M14 12c2 .2 3.5 1.6 3.5 4"
+        }
+        "book" => {
+            "M4 4.5h4.5A1.5 1.5 0 0 1 10 6v10a1.5 1.5 0 0 0-1.5-1.5H4zM16 4.5h-4.5A1.5 1.5 0 0 0 10 6v10a1.5 1.5 0 0 1 1.5-1.5H16z"
+        }
+        "memory" => "M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM10 7v3l2 2",
+        "server" => "M4 5h12v4H4zM4 11h12v4H4zM7 7h.01M7 13h.01",
+        "diff" => "M5 3.5h7l3.5 3.5v9.5H5zM8 9h4M10 7v4M8 13.5h4",
         _ => "M10 10h.01",
     };
     view! {
-        <svg class="icon" class:solid=name == "stop" viewBox="0 0 20 20" aria-hidden="true">
+        <svg class="icon" class:solid=name == "stop" class:dots=name == "more" viewBox="0 0 20 20" aria-hidden="true">
             <path d=path/>
         </svg>
     }

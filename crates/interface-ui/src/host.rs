@@ -1,5 +1,5 @@
-//! The page's way out: messages to the Slate program, which answers itself or passes
-//! them to the core. The program's lines come back through `window.__slateDeliver`.
+//! The page's way out: messages to the interface's program, which answers itself or
+//! passes them to the core. The program's lines come back through `window.__duskDeliver`.
 
 use std::{cell::RefCell, collections::HashMap};
 
@@ -18,7 +18,7 @@ thread_local! {
         .and_then(|window| window.crypto().ok())
         .map(|crypto| crypto.random_uuid())
         .unwrap_or_default();
-    static KEY: String = meta("slate-key");
+    static KEY: String = meta("interface-key");
 }
 
 /// A value the program wrote into the document it served.
@@ -130,7 +130,7 @@ pub fn install(frames: impl Fn(Value) + 'static) {
         });
     });
     if let Some(window) = web_sys::window() {
-        let _ = Reflect::set(&window, &"__slateDeliver".into(), deliver.as_ref());
+        let _ = Reflect::set(&window, &"__duskDeliver".into(), deliver.as_ref());
     }
     // It lives as long as the page.
     deliver.forget();

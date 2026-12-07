@@ -5,15 +5,19 @@ use std::borrow::Cow;
 
 use wry::http::{Request, Response, StatusCode, header};
 
+use crate::Interface;
+
 pub const SCHEME: &str = "dusk";
 pub const HOST: &str = "app";
 /// The only document that may talk to this program.
 pub const ROOT: &str = "dusk://app/";
 
-const STYLE: &[u8] = include_bytes!("../web/slate.css");
-const START: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/page/start.js"));
-const BINDINGS: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/page/slate_ui.js"));
-const PROGRAM: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/page/slate_ui_bg.wasm"));
+/// The styles every interface's page shares, beside the components that use them.
+const BASE: &[u8] = include_bytes!("../../interface-ui/web/base.css");
+/// The one line that starts the page's module; the policy allows no script written into
+/// the document itself.
+const START: &[u8] =
+    b"import init from \"./page.js\";\ninit({ module_or_path: \"/page_bg.wasm\" });\n";
 
 /// Only what this program serves loads or runs, and nothing is framed. The system does
 /// not hold a web view to the plugin's network rules, so this policy is what keeps the
@@ -24,20 +28,25 @@ const POLICY: &str = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; 
     frame-ancestors 'none'; object-src 'none'";
 
 /// The document, with the key its messages to this program carry.
-fn document(key: &str) -> Vec<u8> {
+fn document(interface: &Interface, key: &str) -> Vec<u8> {
     format!(
         "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n\
          <meta name=\"color-scheme\" content=\"light dark\">\n\
-         <meta name=\"slate-key\" content=\"{key}\">\n\
-         <meta name=\"slate-version\" content=\"{}\">\n\
-         <title>Slate</title>\n<link rel=\"stylesheet\" href=\"/slate.css\">\n\
+         <meta name=\"interface-key\" content=\"{key}\">\n\
+         <meta name=\"interface-version\" content=\"{}\">\n\
+         <title>{}</title>\n<link rel=\"stylesheet\" href=\"/base.css\">\n\
+         <link rel=\"stylesheet\" href=\"/style.css\">\n\
          <script type=\"module\" src=\"/start.js\"></script>\n</head>\n<body></body>\n</html>\n",
-        env!("CARGO_PKG_VERSION")
+        interface.version, interface.title
     )
     .into_bytes()
 }
 
-pub fn serve(key: &str, request: &Request<Vec<u8>>) -> Response<Cow<'static, [u8]>> {
+pub fn serve(
+    interface: &'static Interface,
+    key: &str,
+    request: &Request<Vec<u8>>,
+) -> Response<Cow<'static, [u8]>> {
     let uri = request.uri();
     let path = if uri.host() == Some(HOST) {
         uri.path()
@@ -45,11 +54,12 @@ pub fn serve(key: &str, request: &Request<Vec<u8>>) -> Response<Cow<'static, [u8
         ""
     };
     let found: Option<(&str, Cow<'static, [u8]>)> = match path {
-        "/" => Some(("text/html; charset=utf-8", document(key).into())),
-        "/slate.css" => Some(("text/css; charset=utf-8", STYLE.into())),
+        "/" => Some(("text/html; charset=utf-8", document(interface, key).into())),
+        "/base.css" => Some(("text/css; charset=utf-8", BASE.into())),
+        "/style.css" => Some(("text/css; charset=utf-8", interface.style.into())),
         "/start.js" => Some(("text/javascript; charset=utf-8", START.into())),
-        "/slate_ui.js" => Some(("text/javascript; charset=utf-8", BINDINGS.into())),
-        "/slate_ui_bg.wasm" => Some(("application/wasm", PROGRAM.into())),
+        "/page.js" => Some(("text/javascript; charset=utf-8", interface.bindings.into())),
+        "/page_bg.wasm" => Some(("application/wasm", interface.program.into())),
         _ => None,
     };
     let (status, kind, body) = match found {
@@ -77,7 +87,7 @@ pub fn deliver(message: &str) -> String {
     let text = serde_json::Value::from(message).to_string();
     format!(
         "if(location.protocol==='{SCHEME}:'&&location.host==='{HOST}'&&location.pathname==='/')\
-         window.__slateDeliver?.({text})"
+         window.__duskDeliver?.({text})"
     )
 }
 
@@ -85,8 +95,21 @@ pub fn deliver(message: &str) -> String {
 mod tests {
     use super::*;
 
+    static TEST: Interface = Interface {
+        name: "test",
+        title: "Test",
+        version: "0.0.0",
+        style: b"",
+        bindings: b"",
+        program: b"",
+    };
+
     fn get(uri: &str) -> Response<Cow<'static, [u8]>> {
-        serve("k", &Request::builder().uri(uri).body(Vec::new()).unwrap())
+        serve(
+            &TEST,
+            "k",
+            &Request::builder().uri(uri).body(Vec::new()).unwrap(),
+        )
     }
 
     #[test]
@@ -95,7 +118,7 @@ mod tests {
         assert_eq!(page.status(), StatusCode::OK);
         assert_eq!(page.headers()[header::CONTENT_SECURITY_POLICY], POLICY);
         assert_eq!(
-            get("dusk://app/slate_ui_bg.wasm").headers()[header::CONTENT_TYPE],
+            get("dusk://app/page_bg.wasm").headers()[header::CONTENT_TYPE],
             "application/wasm"
         );
         for missing in [

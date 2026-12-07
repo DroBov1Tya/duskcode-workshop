@@ -1,188 +1,123 @@
-//! The list on the left: a new thread, the projects with their threads, the settings.
+//! The left of the window: a rail of icons for what Slate can open, and the list of
+//! projects with their threads, then the recent threads in no project.
 
 use std::collections::HashSet;
 
+use interface_ui::{
+    conversation::drag,
+    data::Chat,
+    icons::icon,
+    list::{Group, Mark, groups},
+    menus::{MenuButton, app_items},
+    state::{self, App, Sheet, app},
+};
 use leptos::prelude::*;
 use serde_json::json;
 
-use crate::{
-    data::{Chat, ago, base},
-    icons::icon,
-    state::{self, app},
-};
-
 /// How many threads a project shows before "Show more".
-const SHOWN: usize = 6;
+const SHOWN: usize = 5;
 
-struct Group {
-    /// The folder; empty for threads that are in no project.
-    dir: String,
-    name: String,
-    chats: Vec<Chat>,
+#[component]
+pub fn Left() -> impl IntoView {
+    let app = app();
+    let back = move || app.back.with(Vec::is_empty);
+    let forward = move || app.forward.with(Vec::is_empty);
+    view! {
+        <div class="left">
+            <div class="left-top drag" on:mousedown=drag>
+                <button class="ghost" title="Hide the sidebar" on:click=move |_| toggle_side(app)>{icon("side")}</button>
+                <span class="grow"></span>
+                <button class="ghost" title="Back" disabled=back on:click=move |_| state::step(app, true)>{icon("left")}</button>
+                <button class="ghost" title="Forward" disabled=forward on:click=move |_| state::step(app, false)>{icon("right")}</button>
+            </div>
+            <div class="left-body">
+                <Rail/>
+                <Side/>
+            </div>
+        </div>
+    }
+}
+
+pub fn toggle_side(app: App) {
+    app.sidebar.update(|shown| *shown = !*shown);
+    app.keep("sidebar", json!(app.sidebar.get_untracked()));
+}
+
+/// What Slate can open, one icon each.
+#[component]
+fn Rail() -> impl IntoView {
+    let app = app();
+    let sheet = move |sheet: Sheet| move || app.sheet.get() == sheet;
+    view! {
+        <nav class="rail">
+            <button class="rail-button" class:on=move || app.open.with(Option::is_none) && app.sheet.get() == Sheet::None
+                title="New thread" on:click=move |_| {
+                    app.sheet.set(Sheet::None);
+                    state::fresh(app, app.folder.get_untracked());
+                }>
+                {icon("home")}
+            </button>
+            <button class="rail-button" class:on=sheet(Sheet::Outputs) title="Outputs" on:click=move |_| app.sheet.set(Sheet::Outputs)>
+                {icon("box")}
+            </button>
+            <button class="rail-button" class:on=sheet(Sheet::Plugins) title="Plugins" on:click=move |_| app.sheet.set(Sheet::Plugins)>
+                {icon("plug")}
+            </button>
+            <MenuButton name="rail" title="More" class="rail-button" items=app_items>{icon("more")}</MenuButton>
+            <span class="grow"></span>
+            <button class="rail-button" class:on=sheet(Sheet::Settings) title="Settings" on:click=move |_| app.sheet.set(Sheet::Settings)>
+                {icon("settings")}
+            </button>
+        </nav>
+    }
 }
 
 #[component]
-pub fn Sidebar() -> impl IntoView {
+fn Side() -> impl IntoView {
     let app = app();
     let searching = RwSignal::new(false);
+    let alive = RwSignal::new(false);
     let filter = RwSignal::new(String::new());
     let all = RwSignal::new(HashSet::<String>::new());
 
-    let groups = move || {
-        let wanted = filter.get().trim().to_lowercase();
-        let workspace = app.status.with(|status| status.workspace_dir.clone());
-        let mut groups: Vec<Group> = app.projects.with(|projects| {
-            projects
-                .iter()
-                .map(|project| Group {
-                    dir: project.dir.clone(),
-                    name: project.name.clone(),
-                    chats: Vec::new(),
-                })
-                .collect()
-        });
-        let mut loose = Vec::new();
-        app.chats.with(|chats| {
-            for chat in chats {
-                let title = chat.title.as_deref().unwrap_or_default().to_lowercase();
-                if chat.parent_thread_id.is_some() || !title.contains(&wanted) {
-                    continue;
-                }
-                match chat.project.as_deref().filter(|dir| *dir != workspace) {
-                    None => loose.push(chat.clone()),
-                    Some(dir) => match groups.iter_mut().find(|group| group.dir == dir) {
-                        Some(group) => group.chats.push(chat.clone()),
-                        None => groups.push(Group {
-                            dir: dir.to_owned(),
-                            name: base(dir).to_owned(),
-                            chats: vec![chat.clone()],
-                        }),
-                    },
-                }
-            }
-        });
-        if !wanted.is_empty() {
-            groups.retain(|group| !group.chats.is_empty());
-        }
-        if !loose.is_empty() {
-            groups.push(Group {
-                dir: String::new(),
-                name: "No project".to_owned(),
-                chats: loose,
-            });
-        }
-        for group in &mut groups {
-            group
-                .chats
-                .sort_by_key(|chat| std::cmp::Reverse(chat.active_at));
-        }
-        groups
-    };
-
-    let chat_row = move |chat: Chat| {
-        let (id, shown, pressed) = (chat.id.clone(), chat.id.clone(), chat.id.clone());
-        let (busy, asks) = (chat.id.clone(), chat.id.clone());
-        let at = chat.active_at;
+    let lists = move || {
+        all.track();
+        let mut groups = groups(app, &filter.get(), alive.get());
+        let recents = groups.pop().map(|group| group.chats).unwrap_or_default();
         view! {
-            <button
-                class="chat"
-                class:current=move || app.open.with(|open| open.as_deref() == Some(shown.as_str()))
-                on:click=move |_| state::show(app, pressed.clone())
-            >
-                <span class="chat-title">{chat.title.unwrap_or_else(|| "New thread".to_owned())}</span>
-                {move || {
-                    if app.approvals.with(|all| all.iter().any(|approval| approval.thread == asks)) {
-                        view! { <span class="mark asks" title="Waits for your answer"></span> }.into_any()
-                    } else if app.working.with(|working| working.contains(&busy)) {
-                        view! { <span class="spinner"></span> }.into_any()
-                    } else if chat.unread && app.open.with(|open| open.as_deref() != Some(id.as_str())) {
-                        view! { <span class="mark"></span> }.into_any()
-                    } else {
-                        view! { <span class="chat-time">{ago(at, app.now.get())}</span> }.into_any()
-                    }
-                }}
-            </button>
-        }
-    };
-
-    let group_view = move |group: Group| {
-        let Group { dir, name, chats } = group;
-        let (fold, folded, start, more, more_key) = (
-            dir.clone(),
-            dir.clone(),
-            dir.clone(),
-            dir.clone(),
-            dir.clone(),
-        );
-        let count = chats.len();
-        let full = all.with(|all| all.contains(&dir));
-        let rows = chats
-            .into_iter()
-            .take(if full { usize::MAX } else { SHOWN })
-            .map(chat_row)
-            .collect_view();
-        let is_folded = move || app.folded.with(|set| set.contains(&folded));
-        let is_folded_rows = is_folded.clone();
-        view! {
-            <div class="project">
-                <div class="project-row">
-                    <button
-                        class="project-name"
-                        on:click=move |_| {
-                            app.folded.update(|set| {
-                                if !set.remove(&fold) {
-                                    set.insert(fold.clone());
-                                }
-                            });
-                            app.keep("folded", json!(app.folded.get_untracked()));
-                        }
-                    >
-                        <span class="twist" class:shut=is_folded>{icon("down")}</span>
-                        {icon("folder")}
-                        <span class="chat-title">{name}</span>
-                    </button>
-                    <button
-                        class="ghost small"
-                        title="New thread here"
-                        on:click=move |_| state::fresh(app, (!start.is_empty()).then(|| start.clone()))
-                    >
-                        {icon("compose")}
-                    </button>
-                </div>
-                <div class="project-chats" class:hidden=is_folded_rows>
-                    {rows}
-                    {(count == 0).then(|| view! { <div class="none">"No threads"</div> })}
-                    {(count > SHOWN).then(|| view! {
-                        <button
-                            class="chat more"
-                            on:click=move |_| all.update(|all| {
-                                if !all.remove(&more) {
-                                    all.insert(more.clone());
-                                }
-                            })
-                        >
-                            {if all.with_untracked(|all| all.contains(&more_key)) { "Show less" } else { "Show more" }}
-                        </button>
-                    })}
-                </div>
+            <div class="side-head">
+                <span>"Projects"</span>
+                <button class="ghost small" title="Add a project" on:click=move |_| state::add_project(app)>
+                    {icon("plus")}
+                </button>
             </div>
+            {groups.into_iter().map(|group| project(app, group, all)).collect_view()}
+            {(!recents.is_empty()).then(|| view! {
+                <div class="side-head"><span>"Recents"</span></div>
+                {recents.into_iter().map(|chat| chat_row(app, chat, false)).collect_view()}
+            })}
         }
     };
 
     view! {
         <aside class="side">
-            <div class="side-top drag" on:mousedown=crate::thread::drag></div>
-            <nav class="side-nav">
-                <button class="nav" on:click=move |_| state::fresh(app, app.folder.get_untracked())>
-                    {icon("compose")}<span>"New thread"</span>
+            <div class="side-title">
+                <MenuButton name="slate" title="Slate" class="title-button" items=app_items>
+                    <span>"Slate"</span>{icon("down")}
+                </MenuButton>
+                <span class="grow"></span>
+                <button class="ghost" class:on=move || alive.get()
+                    title="Only threads at work, waiting or unread"
+                    on:click=move |_| alive.update(|on| *on = !*on)>
+                    {icon("filter")}
                 </button>
-                <button class="nav" class:on=move || searching.get() on:click=move |_| {
+                <button class="ghost" class:on=move || searching.get() title="Search threads" on:click=move |_| {
                     searching.update(|on| *on = !*on);
                     filter.set(String::new());
                 }>
-                    {icon("search")}<span>"Search"</span>
+                    {icon("search")}
                 </button>
-            </nav>
+            </div>
             {move || searching.get().then(|| view! {
                 <input
                     class="side-search"
@@ -192,23 +127,75 @@ pub fn Sidebar() -> impl IntoView {
                     on:input=move |event| filter.set(event_target_value(&event))
                 />
             })}
-            <div class="side-head">
-                <span>"Projects"</span>
-                <button class="ghost small" title="Add a project" on:click=move |_| state::add_project(app)>
-                    {icon("plus")}
-                </button>
-            </div>
-            <div class="side-list">
-                {move || {
-                    all.track();
-                    groups().into_iter().map(group_view).collect_view()
-                }}
-            </div>
-            <div class="side-foot">
-                <button class="nav" on:click=move |_| app.settings.set(true)>
-                    {icon("settings")}<span>"Settings"</span>
-                </button>
-            </div>
+            <button class="nav" on:click=move |_| state::fresh(app, app.folder.get_untracked())>
+                {icon("compose")}<span>"New chat"</span>
+            </button>
+            <div class="side-list">{lists}</div>
         </aside>
+    }
+}
+
+fn chat_row(app: App, chat: Chat, nested: bool) -> impl IntoView {
+    let (shown, pressed) = (chat.id.clone(), chat.id.clone());
+    let title = chat
+        .title
+        .clone()
+        .unwrap_or_else(|| "New thread".to_owned());
+    view! {
+        <button
+            class="chat"
+            class:nested=nested
+            class:current=move || app.open.with(|open| open.as_deref() == Some(shown.as_str()))
+            on:click=move |_| state::show(app, pressed.clone())
+        >
+            <span class="chat-title">{title}</span>
+            <Mark app chat/>
+        </button>
+    }
+}
+
+fn project(app: App, group: Group, all: RwSignal<HashSet<String>>) -> impl IntoView {
+    let Group { dir, name, chats } = group;
+    let full = all.with_untracked(|all| all.contains(&dir));
+    let count = chats.len();
+    let rows = chats
+        .into_iter()
+        .take(if full { usize::MAX } else { SHOWN })
+        .map(|chat| chat_row(app, chat, true))
+        .collect_view();
+    let (fold, folded, start, more) = (dir.clone(), dir.clone(), dir.clone(), dir);
+    let shut = move || app.folded.with(|set| set.contains(&folded));
+    view! {
+        <div class="project">
+            <div class="project-row">
+                <button class="project-name" on:click=move |_| {
+                    app.folded.update(|set| {
+                        if !set.remove(&fold) {
+                            set.insert(fold.clone());
+                        }
+                    });
+                    app.keep("folded", json!(app.folded.get_untracked()));
+                }>
+                    {icon("folder")}
+                    <span class="chat-title">{name}</span>
+                </button>
+                <button class="ghost small" title="New thread here"
+                    on:click=move |_| state::fresh(app, (!start.is_empty()).then(|| start.clone()))>
+                    {icon("compose")}
+                </button>
+            </div>
+            <div class="project-chats" class:hidden=shut>
+                {rows}
+                {(count > SHOWN).then(|| view! {
+                    <button class="chat nested more" on:click=move |_| all.update(|all| {
+                        if !all.remove(&more) {
+                            all.insert(more.clone());
+                        }
+                    })>
+                        {if full { "Show less" } else { "Show more" }}
+                    </button>
+                })}
+            </div>
+        </div>
     }
 }

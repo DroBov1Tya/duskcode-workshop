@@ -1,5 +1,5 @@
 //! What the window keeps between runs (the look, the chat last shown, folded projects),
-//! as one JSON file in the plugin's data folder (`DUSKCODE_PLUGIN_DATA`), the only place
+//! as one JSON file, `<name>.json`, in the plugin's data folder (`DUSKCODE_PLUGIN_DATA`), the only place
 //! this program may write. Written beside and renamed, so a kill leaves the old one whole.
 
 use std::{
@@ -22,10 +22,10 @@ pub struct Store {
 }
 
 impl Store {
-    pub fn open() -> Self {
+    pub fn open(name: &str) -> Self {
         let path = std::env::var_os("DUSKCODE_PLUGIN_DATA")
             .filter(|folder| !folder.is_empty())
-            .map(|folder| PathBuf::from(folder).join("slate.json"));
+            .map(|folder| PathBuf::from(folder).join(format!("{name}.json")));
         let values = path.as_deref().map(read).unwrap_or_default();
         Self { path, values }
     }
@@ -88,9 +88,9 @@ mod tests {
 
     #[test]
     fn values_are_set_removed_and_read_back() {
-        let folder = std::env::temp_dir().join(format!("slate-store-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("interface-store-{}", std::process::id()));
         fs::create_dir_all(&folder).unwrap();
-        let path = folder.join("slate.json");
+        let path = folder.join("test.json");
         let mut store = Store {
             path: Some(path.clone()),
             values: BTreeMap::new(),

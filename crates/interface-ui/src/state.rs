@@ -7,10 +7,32 @@ use serde_json::{Value, json};
 
 use crate::{
     data::{
-        Approval, Change, Chat, Edit, Message, Project, Question, RowKind, Segment, Status, base,
+        Approval, Change, ChangeSum, Chat, Context, Edit, Git, Message, Output, Project, Question,
+        RowKind, Segment, Status, base,
     },
     host,
 };
+
+/// What covers the window, if anything.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Sheet {
+    None,
+    Settings,
+    /// The plugins, as the core lists them.
+    Plugins,
+    /// Every file the open thread changed, with its diff.
+    Changes,
+    /// The files the agents made or keep.
+    Outputs,
+}
+
+/// An output opened to be read.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Preview {
+    Text(String),
+    /// A picture, from memory (`blob:`).
+    Picture(String),
+}
 
 #[derive(Clone, Copy)]
 pub struct App {
@@ -43,10 +65,26 @@ pub struct App {
     pub notice: RwSignal<Option<String>>,
     pub look: RwSignal<String>,
     pub sidebar: RwSignal<bool>,
-    pub settings: RwSignal<bool>,
+    /// The side panel of the open thread.
+    pub panel: RwSignal<bool>,
+    pub sheet: RwSignal<Sheet>,
+    pub preview: RwSignal<Option<(String, Preview)>>,
     pub folded: RwSignal<HashSet<String>>,
-    /// Which of the composer's menus is open.
+    /// Which menu is open: one of the composer's, or another of the window's.
     pub menu: RwSignal<&'static str>,
+    /// The open thread's title is being written.
+    pub renaming: RwSignal<bool>,
+    /// The threads shown before and after the one on screen; none is the empty page.
+    pub back: RwSignal<Vec<Option<String>>>,
+    pub forward: RwSignal<Vec<Option<String>>>,
+    /// What the open thread changed in files, newest first, and the sum of it.
+    pub changes: RwSignal<Vec<Change>>,
+    pub sum: RwSignal<ChangeSum>,
+    /// Its project's repository, when its folder is a saved project.
+    pub git: RwSignal<Option<Git>>,
+    pub context: RwSignal<Option<Context>>,
+    /// Files the agents made or changed since the thread started, newest first.
+    pub outputs: RwSignal<Vec<Output>>,
 }
 
 pub fn app() -> App {
@@ -54,7 +92,7 @@ pub fn app() -> App {
 }
 
 impl App {
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self {
             status: RwSignal::new(Status::default()),
             chats: RwSignal::new(Vec::new()),
@@ -78,9 +116,19 @@ impl App {
             notice: RwSignal::new(None),
             look: RwSignal::new("system".to_owned()),
             sidebar: RwSignal::new(true),
-            settings: RwSignal::new(false),
+            panel: RwSignal::new(true),
+            sheet: RwSignal::new(Sheet::None),
+            preview: RwSignal::new(None),
             folded: RwSignal::new(HashSet::new()),
             menu: RwSignal::new(""),
+            renaming: RwSignal::new(false),
+            back: RwSignal::new(Vec::new()),
+            forward: RwSignal::new(Vec::new()),
+            changes: RwSignal::new(Vec::new()),
+            sum: RwSignal::new(ChangeSum::default()),
+            git: RwSignal::new(None),
+            context: RwSignal::new(None),
+            outputs: RwSignal::new(Vec::new()),
         }
     }
 
@@ -108,6 +156,29 @@ impl App {
                 .update(|segments| segments.push(segment.clone()));
             segment
         })
+    }
+
+    /// The open thread, as the list has it.
+    pub fn current(self) -> Option<Chat> {
+        let id = self.open.get()?;
+        self.chats
+            .with(|chats| chats.iter().find(|chat| chat.id == id).cloned())
+    }
+
+    /// The agents the open thread asked, oldest first.
+    pub fn agents(self) -> Vec<Chat> {
+        let Some(id) = self.open.get() else {
+            return Vec::new();
+        };
+        let mut agents: Vec<Chat> = self.chats.with(|chats| {
+            chats
+                .iter()
+                .filter(|chat| chat.parent_thread_id.as_deref() == Some(id.as_str()))
+                .cloned()
+                .collect()
+        });
+        agents.sort_by_key(|agent| agent.created_at);
+        agents
     }
 
     pub fn chat(self, id: &str) -> Option<Chat> {
@@ -153,6 +224,9 @@ pub fn begin(app: App) {
         if let Some(shown) = kept["sidebar"].as_bool() {
             app.sidebar.set(shown);
         }
+        if let Some(shown) = kept["panel"].as_bool() {
+            app.panel.set(shown);
+        }
         if let Ok(folded) = serde_json::from_value::<HashSet<String>>(kept["folded"].clone()) {
             app.folded.set(folded);
         }
@@ -181,8 +255,15 @@ pub async fn refresh(app: App) {
 
 /// The empty page, for a new chat in `folder`.
 pub fn fresh(app: App, folder: Option<String>) {
-    app.open.set(None);
+    remember(app, None);
     app.folder.set(folder);
+    clear(app);
+    app.keep("chat", Value::Null);
+    focus_input();
+}
+
+/// Forgets what the thread on screen showed.
+fn clear(app: App) {
     app.segments.set(Vec::new());
     app.model.set(None);
     app.effort.set(None);
@@ -190,8 +271,44 @@ pub fn fresh(app: App, folder: Option<String>) {
     app.questions.set(Vec::new());
     app.answers.set(Vec::new());
     app.queued.set(Vec::new());
-    app.keep("chat", Value::Null);
-    focus_input();
+    app.activity.set(String::new());
+    app.renaming.set(false);
+    app.changes.set(Vec::new());
+    app.sum.set(ChangeSum::default());
+    app.git.set(None);
+    app.context.set(None);
+    app.outputs.set(Vec::new());
+}
+
+/// Puts `next` on screen and what was there before it in the way back.
+fn remember(app: App, next: Option<String>) {
+    let now = app.open.get_untracked();
+    if now != next {
+        app.back.update(|back| back.push(now));
+        app.forward.set(Vec::new());
+    }
+    app.open.set(next);
+}
+
+/// Goes back to the thread shown before, or forward again.
+pub fn step(app: App, back: bool) {
+    let (from, to) = if back {
+        (app.back, app.forward)
+    } else {
+        (app.forward, app.back)
+    };
+    let Some(next) = from.try_update(Vec::pop).flatten() else {
+        return;
+    };
+    to.update(|to| to.push(app.open.get_untracked()));
+    match next {
+        Some(id) => load(app, id),
+        None => {
+            app.open.set(None);
+            clear(app);
+            app.keep("chat", Value::Null);
+        }
+    }
 }
 
 pub fn focus_input() {
@@ -205,16 +322,14 @@ pub fn focus_input() {
 
 /// Puts a chat on screen: its messages as they are kept, then its events as they come.
 pub fn show(app: App, id: String) {
+    remember(app, Some(id.clone()));
+    load(app, id);
+}
+
+fn load(app: App, id: String) {
     app.open.set(Some(id.clone()));
-    app.segments.set(Vec::new());
+    clear(app);
     app.loading.set(true);
-    app.model.set(None);
-    app.effort.set(None);
-    app.mode.set(None);
-    app.questions.set(Vec::new());
-    app.answers.set(Vec::new());
-    app.queued.set(Vec::new());
-    app.activity.set(String::new());
     app.keep("chat", json!(id));
     spawn_local(async move {
         // The user may have gone to another chat while this one was read.
@@ -242,7 +357,7 @@ pub fn show(app: App, id: String) {
             Err(error) => app.fail(error),
         }
         app.loading.set(false);
-        crate::thread::to_bottom(true);
+        crate::conversation::to_bottom(true);
         // Opening it brings its events: the model it talks to, a turn at work, a wish
         // for a yes that still waits.
         let cwd = app.folder_of(&id);
@@ -264,7 +379,7 @@ pub fn show(app: App, id: String) {
         {
             app.mode.set(mode.as_str().map(str::to_owned));
         }
-        edits(app, id).await;
+        work(app, id).await;
         focus_input();
     });
 }
@@ -386,6 +501,164 @@ pub async fn edits(app: App, id: String) {
             });
         }
     });
+    app.changes.set(changes);
+}
+
+/// Reads again what the thread changed in files, and the core's sum of it.
+pub async fn changed(app: App, id: String) {
+    edits(app, id.clone()).await;
+    let overview = host::request_for(
+        json!({ "Work": { "Overview": { "thread_id": id } } }),
+        "Overview",
+    )
+    .await;
+    if let Ok(overview) = overview
+        && app
+            .open
+            .with_untracked(|open| open.as_deref() == Some(id.as_str()))
+    {
+        app.sum
+            .set(serde_json::from_value(overview["changes"].clone()).unwrap_or_default());
+    }
+}
+
+/// Reads what the open thread's side panel shows: its changes, its project's branch,
+/// how full its context is and the files made since it started.
+pub async fn work(app: App, id: String) {
+    changed(app, id.clone()).await;
+    let shown = || {
+        app.open
+            .with_untracked(|open| open.as_deref() == Some(id.as_str()))
+    };
+    let Some(chat) = app.chat(&id) else {
+        return;
+    };
+    let project = chat.project.as_deref().and_then(|dir| {
+        app.projects
+            .with_untracked(|projects| projects.iter().find(|p| p.dir == dir).map(|p| p.id.clone()))
+    });
+    if let Some(project) = project
+        && let Ok(git) =
+            host::request_for(json!({ "Project": { "Git": { "id": project } } }), "Git").await
+        && shown()
+    {
+        app.git.set(serde_json::from_value(git).ok());
+    }
+    let report = host::request_for(
+        json!({ "Command": { "Context": { "thread_id": id } } }),
+        "Answer",
+    )
+    .await;
+    if let Ok(report) = report
+        && shown()
+    {
+        app.context.set(Some(context(&report["Context"])));
+    }
+    if let Ok(outputs) = host::request_for(json!({ "Project": "Outputs" }), "Outputs").await
+        && shown()
+    {
+        let mut outputs: Vec<Output> = serde_json::from_value(outputs).unwrap_or_default();
+        outputs.retain(|output| output.modified >= chat.created_at);
+        outputs.sort_by_key(|output| std::cmp::Reverse(output.modified));
+        app.outputs.set(outputs);
+    }
+}
+
+/// A context report as the panel shows it.
+fn context(report: &Value) -> Context {
+    let sections = report["sections"].as_array().cloned().unwrap_or_default();
+    let instructions = sections
+        .iter()
+        .filter(|section| section["name"] == "system prompt")
+        .flat_map(|section| section["items"].as_array().cloned().unwrap_or_default())
+        .filter_map(|item| item[0].as_str().map(str::to_owned))
+        .collect();
+    let memory = sections
+        .iter()
+        .flat_map(|section| section["details"].as_array().cloned().unwrap_or_default())
+        .filter(|detail| {
+            detail["kind"]
+                .as_str()
+                .is_some_and(|kind| kind.contains("memory"))
+        })
+        .filter_map(|detail| detail["name"].as_str().map(str::to_owned))
+        .collect();
+    Context {
+        total: report["total"].as_u64().unwrap_or_default(),
+        limit: report["limit"].as_u64().unwrap_or_default(),
+        instructions,
+        memory,
+    }
+}
+
+/// Gives the open thread a new title.
+pub fn rename(app: App, title: String) {
+    app.renaming.set(false);
+    let title = title.trim().to_owned();
+    let Some(id) = app.open.get_untracked().filter(|_| !title.is_empty()) else {
+        return;
+    };
+    spawn_local(async move {
+        let rename = json!({ "Thread": { "Rename": { "thread_id": id, "title": title } } });
+        match host::request(rename).await {
+            Ok(_) => app.chats.update(|chats| {
+                if let Some(chat) = chats.iter_mut().find(|chat| chat.id == id) {
+                    chat.title = Some(title);
+                }
+            }),
+            Err(error) => app.fail(error),
+        }
+    });
+}
+
+/// Puts the open thread in the archive and shows the empty page.
+pub fn archive(app: App) {
+    let Some(id) = app.open.get_untracked() else {
+        return;
+    };
+    spawn_local(async move {
+        match host::request(json!({ "Thread": { "Archive": { "thread_id": id } } })).await {
+            Ok(_) => {
+                app.chats.update(|chats| chats.retain(|chat| chat.id != id));
+                fresh(app, app.folder.get_untracked());
+            }
+            Err(error) => app.fail(error),
+        }
+    });
+}
+
+/// Opens an output to be read: a text as it is, a picture from memory.
+pub fn read_output(app: App, output: Output) {
+    let name = base(&output.path).to_owned();
+    spawn_local(async move {
+        let preview = match output.kind.as_str() {
+            "Image" => host::host(json!({ "op": "picture", "path": output.path }))
+                .await
+                .map(|bytes| Preview::Picture(picture(bytes.as_str().unwrap_or_default()))),
+            _ => host::request_for(
+                json!({ "Project": { "ReadOutput": { "path": output.path } } }),
+                "Text",
+            )
+            .await
+            .map(|text| Preview::Text(text.as_str().unwrap_or_default().to_owned())),
+        };
+        match preview {
+            Ok(preview) => app.preview.set(Some((name, preview))),
+            Err(error) => app.fail(error),
+        }
+    });
+}
+
+/// A picture's base64 as an address to draw it from.
+fn picture(base64: &str) -> String {
+    let Ok(binary) = window().atob(base64) else {
+        return String::new();
+    };
+    let bytes: Vec<u8> = binary.chars().map(|c| c as u8).collect();
+    let parts = js_sys::Array::of1(&js_sys::Uint8Array::from(bytes.as_slice()));
+    web_sys::Blob::new_with_u8_array_sequence(&parts)
+        .and_then(|blob| web_sys::Url::create_object_url_with_blob(&blob))
+        .unwrap_or_default()
 }
 
 /// Sends what the user wrote, with the pictures it comes with, to the open chat or to a

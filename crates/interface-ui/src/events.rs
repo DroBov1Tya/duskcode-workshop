@@ -5,9 +5,12 @@ use leptos::{prelude::*, task::spawn_local};
 use serde_json::Value;
 
 use crate::{
-    data::{Approval, Call, Message, Question, RowKind, Segment, Status, step_label, typed},
-    state::{self, App},
-    thread::to_bottom,
+    conversation::to_bottom,
+    data::{
+        Approval, Branch, Call, Chat, Message, Question, RowKind, Segment, Status, step_label,
+        typed,
+    },
+    state::{self, App, Sheet},
 };
 
 pub fn frame(app: App, mut frame: Value) {
@@ -21,7 +24,13 @@ pub fn frame(app: App, mut frame: Value) {
         match choice {
             "new" => state::fresh(app, app.folder.get_untracked()),
             "project" => state::add_project(app),
-            "settings" => app.settings.update(|open| *open = !*open),
+            "settings" => app.sheet.update(|sheet| {
+                *sheet = if *sheet == Sheet::Settings {
+                    Sheet::None
+                } else {
+                    Sheet::Settings
+                }
+            }),
             "sidebar" => {
                 app.sidebar.update(|shown| *shown = !*shown);
                 app.keep("sidebar", app.sidebar.get_untracked().into());
@@ -108,10 +117,19 @@ fn thread(app: App, id: &str, mut event: Value) {
                 .update(|all| all.retain(|other| Some(other.id) != closed));
             return;
         }
-        _ if agent.is_some() => return,
         _ => {}
     }
+    // Of an agent's own work, only whether it is at work shows.
+    if let Some(agent) = agent {
+        match kind.as_str() {
+            "TurnStarted" | "TurnRunning" | "TurnWaiting" => working(app, &agent, true),
+            "TurnFinished" | "TurnFailed" | "Idle" | "Failed" => working(app, &agent, false),
+            _ => {}
+        }
+        return;
+    }
 
+    let text = |value: &Value| value.as_str().unwrap_or_default().to_owned();
     // What every chat in the list shows, open or not.
     match kind.as_str() {
         "TitleChanged" => {
@@ -131,6 +149,35 @@ fn thread(app: App, id: &str, mut event: Value) {
                 }
             });
         }
+        "SubagentStarted" => {
+            let agent = text(&body["thread_id"]);
+            let known = app.chat(&agent).is_some();
+            if !known {
+                let now = js_sys::Date::now() as i64;
+                app.chats.update(|chats| {
+                    chats.push(Chat {
+                        id: agent.clone(),
+                        name: body["agent"].as_str().map(str::to_owned),
+                        title: body["task"].as_str().map(str::to_owned),
+                        parent_thread_id: Some(id.to_owned()),
+                        created_at: now,
+                        active_at: now,
+                        ..Chat::default()
+                    })
+                });
+            }
+            working(app, &agent, true);
+        }
+        "Branch" => {
+            let branch = serde_json::from_value::<Option<Branch>>(body.clone())
+                .ok()
+                .flatten();
+            app.chats.update(|chats| {
+                if let Some(chat) = chats.iter_mut().find(|chat| chat.id == id) {
+                    chat.branch = branch;
+                }
+            });
+        }
         "TurnStarted" | "TurnRunning" | "TurnWaiting" => working(app, id, true),
         "TurnFinished" | "Idle" | "Failed" => {
             working(app, id, false);
@@ -147,8 +194,17 @@ fn thread(app: App, id: &str, mut event: Value) {
         return;
     }
 
-    let text = |value: &Value| value.as_str().unwrap_or_default().to_owned();
     match kind.as_str() {
+        "Tokens" => {
+            let (total, limit) = (body["tokens"]["context"].as_u64(), body["limit"].as_u64());
+            if let (Some(total), Some(limit)) = (total, limit) {
+                app.context.update(|context| {
+                    let context = context.get_or_insert_default();
+                    context.total = total;
+                    context.limit = limit;
+                });
+            }
+        }
         "ModelSelected" => {
             app.model.set(body["name"].as_str().map(str::to_owned));
             app.effort.set(body["effort"].as_str().map(str::to_owned));
@@ -258,7 +314,7 @@ fn thread(app: App, id: &str, mut event: Value) {
                 }
             });
             app.activity.set("Thinking".to_owned());
-            spawn_local(state::edits(app, id.to_owned()));
+            spawn_local(state::changed(app, id.to_owned()));
         }
         "TurnFailed" => {
             app.segment().note(text(&body["error"]), true);
@@ -286,6 +342,7 @@ fn thread(app: App, id: &str, mut event: Value) {
                 app.questions.set(Vec::new());
                 app.answers.set(Vec::new());
             }
+            spawn_local(state::work(app, id.to_owned()));
             to_bottom(false);
         }
         "Idle" => app.activity.set(String::new()),

@@ -1,0 +1,28 @@
+[package]
+name = "interface-ui"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+# The page side of the Workshop's interface plugins (Slate, Crabby): the way to the
+# program, what the core's answers and events become, the conversation, the message
+# box's parts and the sheets. Each plugin's page lays these out in its own look.
+# For the web view only; on any other target this crate is empty.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+leptos = { version = "0.8", features = ["csr"] }
+serde.workspace = true
+serde_json.workspace = true
+futures-channel = "0.3"
+js-sys = "0.3"
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+# The same version as the bindings made by interface-kit's build.
+wasm-bindgen = "=0.2.130"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = [
+    "Blob", "BlobPropertyBag", "ClipboardEvent", "DataTransfer", "DataTransferItem",
+    "DataTransferItemList", "Document", "DomTokenList", "Element", "Event", "EventTarget",
+    "File", "FileList", "HtmlElement", "HtmlInputElement", "HtmlTextAreaElement",
+    "KeyboardEvent", "MediaQueryList", "MouseEvent", "Navigator", "Clipboard", "Node",
+    "Url", "Window", "Crypto", "CssStyleDeclaration", "HtmlDocument", "Selection", "Range",
+] }

@@ -9,7 +9,7 @@ use tao::event_loop::EventLoopProxy;
 
 use crate::window::Happened;
 
-pub fn install(proxy: EventLoopProxy<Happened>) -> Result<Menu> {
+pub fn install(title: &str, proxy: EventLoopProxy<Happened>) -> Result<Menu> {
     let bar = Menu::new();
     let item = |id: &str, title: &str, keys: &str| -> Result<MenuItem> {
         let keys = if keys.is_empty() {
@@ -20,15 +20,15 @@ pub fn install(proxy: EventLoopProxy<Happened>) -> Result<Menu> {
         Ok(MenuItem::with_id(id, title, true, keys))
     };
 
-    let app = Submenu::new("Slate", true);
+    let app = Submenu::new(title, true);
     app.append_items(&[
         &item("settings", "Settings…", "CmdOrCtrl+,")?,
         &System::separator(),
-        &System::hide(Some("Hide Slate")),
+        &System::hide(Some(&format!("Hide {title}"))),
         &System::hide_others(None),
         &System::show_all(None),
         &System::separator(),
-        &item("quit", "Quit Slate", "CmdOrCtrl+Q")?,
+        &item("quit", &format!("Quit {title}"), "CmdOrCtrl+Q")?,
     ])?;
     let file = Submenu::new("File", true);
     file.append_items(&[
