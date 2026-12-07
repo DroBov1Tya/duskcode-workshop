@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/phone-kit", "crates/interface-kit", "crates/interface-ui", "plugins/telegram", "plugins/ios-simulator", "plugins/vphone", "plugins/compact", "plugins/project-graph", "plugins/project-graph/ui", "plugins/sandbox", "plugins/openai", "plugins/slate", "plugins/slate/ui", "plugins/crabby", "plugins/crabby/ui", "plugins/opentelemetry"]
+members = ["crates/phone-kit", "crates/interface-kit", "crates/interface-ui", "plugins/telegram", "plugins/ios-simulator", "plugins/vphone", "plugins/compact", "plugins/project-graph", "plugins/project-graph/ui", "plugins/sandbox", "plugins/openai", "plugins/excode", "plugins/excode/ui", "plugins/crabby", "plugins/crabby/ui", "plugins/opentelemetry"]
 
 [workspace.package]
 edition = "2024"
@@ -24,7 +24,7 @@ teloxide = { version = "0.17", default-features = false, features = ["macros", "
 [profile.release]
 strip = true
 
-# The page of an interface plugin, built for the web view (plugins/slate/build.rs).
+# The page of an interface plugin, built for the web view (plugins/excode/build.rs).
 [profile.page]
 inherits = "release"
 opt-level = "s"

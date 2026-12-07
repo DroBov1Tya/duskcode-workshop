@@ -1,16 +1,16 @@
-# slate
+# excode
 
-Slate: a whole other desktop interface for Dusk Code. A rail of icons and your projects
+ExCode: a whole other desktop interface for Dusk Code. A rail of icons and your projects
 with their threads on the left, one centred conversation, a card of what the thread
 changed and made, and a rounded message box with the model, the reasoning effort and the
 permissions under your hand. Light and dark, after the system. The look follows OpenAI's
 Codex desktop app.
 
-1. Install slate from Plugins, Workshop, and switch it on. It asks to open its own
+1. Install excode from Plugins, Workshop, and switch it on. It asks to open its own
    window, where it acts as you. It asks for nothing more: no terminal, no saving of
    files, no MCP settings.
-2. Choose it in Settings → Appearance → Interface. The app starts again in Slate.
-3. To go back, choose "Use the native interface" in Slate's Settings, or start the app
+2. Choose it in Settings → Appearance → Interface. The app starts again in ExCode.
+3. To go back, choose "Use the native interface" in ExCode's Settings, or start the app
    with `--native`.
 
 macOS only for now.
@@ -41,30 +41,30 @@ colouring of code.
 
 ## How it is made
 
-`bin/slate` is one program: it opens the window with the system's web view, serves the
+`bin/excode` is one program: it opens the window with the system's web view, serves the
 page from inside itself under `dusk://app/`, and carries the page's requests to the core
 over its stdin and stdout, as "Interfaces" in Dusk Code's `docs/plugins.md` says. It
 opens no port and reaches no address; links and the way back to the native window go
 through the app (host lines). The look, the thread last shown, the folded projects and
-whether the sidebar and the card show are kept in `slate.json` in the plugin's data
+whether the sidebar and the card show are kept in `excode.json` in the plugin's data
 folder.
 
 The program is `crates/interface-kit` of this repository, which the Workshop's other
 interfaces share; `src/main.rs` names it. The page is Rust too (`ui/`, Leptos), compiled
-to WebAssembly: Slate's own frame, list and card are in `ui/src`, its look in
-`web/slate.css`; the conversation, the message box's parts, the sheets and the state
+to WebAssembly: ExCode's own frame, list and card are in `ui/src`, its look in
+`web/excode.css`; the conversation, the message box's parts, the sheets and the state
 behind them are `crates/interface-ui`. `build.rs` builds the page with the program and
 writes its bindings with the library of `wasm-bindgen`, so there is nothing to install
 but the target:
 
 ```sh
 rustup target add wasm32-unknown-unknown
-cargo build -p slate
+cargo build -p excode
 ```
 
-To try it without the desktop app, put `plugin.yml` and the program as `bin/slate` in
-`rules/plugins/slate` of a Dusk Code config folder, switch it on, and run Dusk Code's
-`cargo run -p dusk_server --example interface -- slate`.
+To try it without the desktop app, put `plugin.yml` and the program as `bin/excode` in
+`rules/plugins/excode` of a Dusk Code config folder, switch it on, and run Dusk Code's
+`cargo run -p dusk_server --example interface -- excode`.
 
 ## Licenses
 

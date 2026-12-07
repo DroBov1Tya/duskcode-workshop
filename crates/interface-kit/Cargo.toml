@@ -5,7 +5,7 @@ edition.workspace = true
 publish.workspace = true
 license.workspace = true
 
-# The program side of the Workshop's interface plugins (Slate, Crabby): the window, the
+# The program side of the Workshop's interface plugins (ExCode, Crabby): the window, the
 # page served from inside the program, the wire to the core and what the window keeps.
 # `window` is the program; `build` is for a plugin's build script, which compiles its
 # page to WebAssembly.

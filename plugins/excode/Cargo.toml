@@ -1,12 +1,12 @@
 [package]
-name = "slate"
+name = "excode"
 version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 license.workspace = true
 
 [[bin]]
-name = "slate"
+name = "excode"
 path = "src/main.rs"
 
 [dependencies]

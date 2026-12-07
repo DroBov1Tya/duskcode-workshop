@@ -1,13 +1,13 @@
-name: slate
+name: excode
 version: 0.1.0
-description: "Slate, a desktop interface for Dusk Code whose look follows OpenAI's Codex desktop app: your projects and threads in a list, one centred conversation, a card of what the thread changed and made, and a rounded message box with the model, effort and permissions under your hand."
+description: "ExCode, a desktop interface for Dusk Code whose look follows OpenAI's Codex desktop app: your projects and threads in a list, one centred conversation, a card of what the thread changed and made, and a rounded message box with the model, effort and permissions under your hand."
 # Its window is the system's web view. Linux waits until WebKitGTK is proven under Landlock.
 platforms: [macos]
 # Only the desktop app can open an interface.
 clients: [gui]
 interface:
   # The program opens and owns its own window; the page it shows is inside the program.
-  command: [./bin/slate]
-  title: Slate
+  command: [./bin/excode]
+  title: ExCode
   # It asks for nothing beyond what a signed-in browser may do: no terminal, no saving of
   # files, no MCP settings.

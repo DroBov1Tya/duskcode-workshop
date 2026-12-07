@@ -23,9 +23,9 @@ pub use window::run;
 
 /// What makes one interface its own.
 pub struct Interface {
-    /// The plugin's name: its name to the core and the file it keeps, such as `slate`.
+    /// The plugin's name: its name to the core and the file it keeps, such as `excode`.
     pub name: &'static str,
-    /// The window's and the application menu's title, such as `Slate`.
+    /// The window's and the application menu's title, such as `ExCode`.
     pub title: &'static str,
     pub version: &'static str,
     /// Its own style sheet, served after the shared one.

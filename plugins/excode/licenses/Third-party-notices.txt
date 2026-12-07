@@ -1,7 +1,7 @@
-Third-party notices for Slate
+Third-party notices for ExCode
 
-Slate (the program and its page) is built from the Rust crates below. Each is the work
-of its authors, under the license named beside it; where a crate offers a choice, Slate
+ExCode (the program and its page) is built from the Rust crates below. Each is the work
+of its authors, under the license named beside it; where a crate offers a choice, ExCode
 takes it under the MIT license, or the first license named when MIT is not among them.
 The copyright notices of each crate are in its source, at the address given.
 

@@ -1,4 +1,4 @@
-//! The left of the window: a rail of icons for what Slate can open, and the list of
+//! The left of the window: a rail of icons for what ExCode can open, and the list of
 //! projects with their threads, then the recent threads in no project.
 
 use std::collections::HashSet;
@@ -43,7 +43,7 @@ pub fn toggle_side(app: App) {
     app.keep("sidebar", json!(app.sidebar.get_untracked()));
 }
 
-/// What Slate can open, one icon each.
+/// What ExCode can open, one icon each.
 #[component]
 fn Rail() -> impl IntoView {
     let app = app();
@@ -102,8 +102,8 @@ fn Side() -> impl IntoView {
     view! {
         <aside class="side">
             <div class="side-title">
-                <MenuButton name="slate" title="Slate" class="title-button" items=app_items>
-                    <span>"Slate"</span>{icon("down")}
+                <MenuButton name="excode" title="ExCode" class="title-button" items=app_items>
+                    <span>"ExCode"</span>{icon("down")}
                 </MenuButton>
                 <span class="grow"></span>
                 <button class="ghost" class:on=move || alive.get()

@@ -29,6 +29,14 @@ plugins:
     tags: [interface, desktop, threads, projects]
     screenshots:
       - {file: 1-thread-and-environment.png, caption: "A finished thread in Crabby with its folded steps and the panel of its environment and changes (demo data)"}
+  excode:
+    author: duskcode
+    license: MIT
+    source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/excode
+    categories: [productivity, coding]
+    tags: [interface, desktop, threads, projects]
+    screenshots:
+      - {file: 1-thread-and-card.png, caption: "A finished thread in ExCode beside the card of its changes, outputs and agents (demo data)"}
   ios-simulator:
     author: duskcode
     license: MIT
@@ -69,12 +77,6 @@ plugins:
     tags: [sandbox, seatbelt, landlock, commands, approvals]
     screenshots:
       - {file: 1-approval-mode.png, caption: "The Sandbox approval mode in the composer permissions menu"}
-  slate:
-    author: duskcode
-    license: MIT
-    source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/slate
-    categories: [productivity, coding]
-    tags: [interface, desktop, threads, projects]
   telegram:
     author: duskcode
     license: MIT

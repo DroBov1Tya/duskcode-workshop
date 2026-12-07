@@ -1,4 +1,4 @@
-//! The page of Slate: the window's frame (a rail of icons, the list of projects and
+//! The page of ExCode: the window's frame (a rail of icons, the list of projects and
 //! threads, the thread in one centred column, and a card of what the thread changed and
 //! made), laid out from the parts `interface_ui` shares with the other interfaces.
 #![cfg(target_arch = "wasm32")]
@@ -25,7 +25,7 @@ fn page() -> impl IntoView {
             <sidebar::Left/>
             <thread::Main/>
             <Shade/>
-            <Sheets title="Slate" notices=NOTICES/>
+            <Sheets title="ExCode" notices=NOTICES/>
             {move || app.notice.get().map(|text| view! {
                 <div class="toast" on:click=move |_| app.notice.set(None)>{text}</div>
             })}
