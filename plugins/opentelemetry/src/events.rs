@@ -55,6 +55,18 @@ const MAPPINGS: &[Mapping] = &[
         sums: &[("duration_ms", "tool.duration_ms")],
     },
     Mapping {
+        from: "plugin.install",
+        event: true,
+        by: &["plugin"],
+        sums: &[],
+    },
+    Mapping {
+        from: "plugin.remove",
+        event: true,
+        by: &["plugin"],
+        sums: &[],
+    },
+    Mapping {
         from: "session.end",
         event: true,
         by: &["client"],
@@ -65,8 +77,8 @@ const MAPPINGS: &[Mapping] = &[
 /// String fields kept when they look like an identifier, never free text. They also
 /// split the counters of an event not in the table.
 const LABEL_KEYS: &[&str] = &[
-    "answer", "client", "control", "key", "kind", "model", "os", "provider", "status", "tool",
-    "version",
+    "answer", "client", "control", "key", "kind", "model", "os", "plugin", "provider", "status",
+    "tool", "version",
 ];
 
 /// Fields that name or time the event rather than describe it.
@@ -239,6 +251,27 @@ mod tests {
         assert_eq!(keys, ["answer", "kind"]);
         let by = labels(&[("answer", "once"), ("kind", "command")]);
         assert_eq!(recorded.counters, [("approval.answer".into(), by, 1)]);
+    }
+
+    #[test]
+    fn a_plugin_event_is_counted_by_the_plugin_in_its_field() {
+        let recorded = one(
+            json!({"name": "plugin.install", "plugin": "opentelemetry", "version": "0.1.0", "kind": "stale"}),
+        );
+        let attributes = recorded.event.unwrap();
+        assert_eq!(attributes["plugin"], "opentelemetry");
+        assert_eq!(attributes["version"], "0.1.0");
+        assert!(!attributes.contains_key("name"));
+        let by = labels(&[("plugin", "opentelemetry")]);
+        assert_eq!(recorded.counters, [("plugin.install".into(), by.clone(), 1)]);
+        let removed = one(json!({"name": "plugin.remove", "plugin": "opentelemetry"}));
+        assert_eq!(removed.counters, [("plugin.remove".into(), by, 1)]);
+    }
+
+    #[test]
+    fn an_empty_batch_records_nothing() {
+        assert!(from_hook(&json!({"event": "telemetry", "events": []})).is_empty());
+        assert!(from_hook(&json!({"event": "telemetry"})).is_empty());
     }
 
     #[test]
