@@ -33,6 +33,12 @@ plugins:
     source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/project-graph
     categories: [coding, productivity]
     tags: [graph, files, functions, window]
+  sandbox:
+    author: duskcode
+    license: MIT
+    source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/sandbox
+    categories: [security, coding]
+    tags: [sandbox, seatbelt, landlock, commands, approvals]
   telegram:
     author: duskcode
     license: MIT

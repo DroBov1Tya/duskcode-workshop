@@ -30,7 +30,9 @@ binary it names is a file in it.
 
 A format 3 plugin that brings a desktop interface is `kind: interface` with an `interface`
 object, exactly the title and needs of its plugin.yml, and its command among `programs`;
-the two go together, and only a format 3 list has them. Several authors share the one
+the two go together, and only a format 3 list has them. A plugin that wraps the agent's
+commands (`permissions.wrap_commands`) is `kind: command-wrapper`, and one of that kind
+always does. Several authors share the one
 `author` line, separated by commas; the first one earns the badge.
 """
 
@@ -53,7 +55,7 @@ DOWNLOAD = {"os", "arch", "url", "sha256", "size"}
 WORD = re.compile(r"^[a-z0-9-]{1,32}$")
 NAME = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 SHA = re.compile(r"^[0-9a-f]{64}$")
-KINDS = {"plugin", "skill", "pack", "agent", "connector", "release-connector", "interface"}
+KINDS = {"plugin", "skill", "pack", "agent", "connector", "release-connector", "interface", "command-wrapper"}
 # A connector that runs a pinned release binary is listed as `release-connector`: a
 # duskcode up to 0.77 skips an entry of a kind it does not know, but refuses the whole list
 # over a `connector` whose server holds a field it does not know, such as `release`.
@@ -391,6 +393,12 @@ def check(path, root=ROOT, unsigned=False, fetch=None):
         if why := interface_problem(e, index["format"], unsigned):
             fail(n, why)
         if e.get("kind") == "interface":
+            e = dict(e, kind="plugin")
+        # A plugin that wraps commands is listed under its own kind and read as a plugin.
+        wraps = bool((e.get("permissions") or {}).get("wrap_commands"))
+        if (e.get("kind") == "command-wrapper") != wraps:
+            fail(n, "kind: command-wrapper and permissions wrap_commands go together")
+        if e.get("kind") == "command-wrapper":
             e = dict(e, kind="plugin")
         known = ENTRY | CREDIT | BRINGS | {"upstream", "interface"} if index["format"] == 3 else ENTRY
         if set(e) - known:

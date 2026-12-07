@@ -46,7 +46,9 @@ since a duskcode up to 0.77 refuses the whole list over a `connector` whose serv
 A plugin whose plugin.yml has `interface:` is listed as `kind: interface` with an
 `interface` object of its title and needs, and its command among `programs`; it is
 otherwise a plugin's entry. A duskcode up to 0.79.0 does not know the kind and leaves the
-entry out, reading the rest. catalog.yml may name several authors as a list (`authors`);
+entry out, reading the rest. A plugin whose plugin.yml has `command_wrapper:` (with
+`permissions: {wrap_commands: true}`) is listed as `kind: command-wrapper` for the same
+reason, its wrapper among `programs`. catalog.yml may name several authors as a list (`authors`);
 the list gets them as the one `author` line, joined with ", ".
 
 A plugin's release is tagged <name>-v<version>; its packages are named
@@ -231,6 +233,13 @@ def pack_download(name, version, local):
     }
 
 
+def kind(manifest):
+    """A plugin's kind: one that wraps commands has its own, which an older duskcode leaves
+    out instead of refusing the list over `wrap_commands`."""
+    wraps = (manifest.get("permissions") or {}).get("wrap_commands")
+    return "command-wrapper" if wraps else "plugin"
+
+
 def pack_kind(manifest):
     """A pack of skills is listed as a `pack` naming its skills; a pack of agents as an
     `agent`, so it is offered under Agents and never under Skills. duskcode reads the
@@ -306,8 +315,9 @@ def entry(manifest_file, local, signed, confirm, out):
     return {
         "name": name,
         "version": version,
-        # A duskcode before interfaces leaves an entry of this kind out and reads the rest.
-        "kind": "interface" if interface else "plugin",
+        # A duskcode before interfaces or command wrappers leaves an entry of this kind out
+        # and reads the rest.
+        "kind": "interface" if interface else kind(manifest),
         "description": manifest.get("description", ""),
         "platforms": manifest.get("platforms", []),
         "clients": manifest.get("clients", []),
