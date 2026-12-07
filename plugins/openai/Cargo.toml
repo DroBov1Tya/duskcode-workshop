@@ -1,0 +1,24 @@
+[package]
+name = "openai"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "openai"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+base64.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+getrandom = "0.3"
+sha2 = "0.10"
+# Checks the signature of a sign-in; rustls already brings it.
+ring = "0.17"
+# Blocking: one request after another, once per call. rustls with its own roots, and
+# HTTPS_PROXY from the environment, which carries the broker and its token.
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls"] }
