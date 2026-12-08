@@ -2,17 +2,18 @@
 //! one centred column, and the rounded message box under it.
 
 use interface_ui::{
-    composer::{AddPicture, Attached, Draft, EffortPick, Input, ModePick, ModelPick, SendStop},
+    composer::{AddPicture, Attached, Draft, Input, ModePick, ModelEffort, SendStop},
     conversation::{Conversation, Fold, Waiting, drag},
     data::base,
     icons::icon,
     menus::{MenuButton, Title, thread_items},
-    state::app,
+    plugins::PluginsPage,
+    state::{Sheet, app},
 };
 use leptos::prelude::*;
 use serde_json::json;
 
-use crate::{panel::Panel, sidebar::toggle_side};
+use crate::{panel::Panel, sidebar::toggle_side, tab::SideTab};
 
 #[component]
 pub fn Main() -> impl IntoView {
@@ -37,14 +38,21 @@ pub fn Main() -> impl IntoView {
                 <Title/>
                 <span class="grow"></span>
                 <MenuButton name="thread" title="More" right=true items=thread_items>{icon("more")}</MenuButton>
-                <button class="ghost" class:on=move || app.panel.get() title="Changes, outputs and agents" on:click=move |_| {
+                <button class="ghost" class:on=move || app.tab_open.get() title="Subagents"
+                    on:click=move |_| app.tab_open.update(|open| *open = !*open)>
+                    {icon("agents")}
+                </button>
+                <button class="ghost" class:on=move || app.panel.get()
+                    title=move || if app.panel.get() { "Hide changes, outputs and agents" } else { "Show changes, outputs and agents" }
+                    on:click=move |_| {
                     app.panel.update(|shown| *shown = !*shown);
                     app.keep("panel", json!(app.panel.get_untracked()));
                 }>
                     {icon("panel")}
                 </button>
             </header>
-            <div class="body">
+            {move || (app.sheet.get() == Sheet::Plugins).then(|| view! { <PluginsPage/> })}
+            <div class="body" class:hidden=move || app.sheet.get() == Sheet::Plugins>
                 <div class="thread">
                     <Conversation fold=Fold::Time/>
                     <div class="dock">
@@ -64,6 +72,7 @@ pub fn Main() -> impl IntoView {
                     </div>
                 </div>
                 <Panel/>
+                <SideTab/>
             </div>
         </main>
     }
@@ -81,8 +90,7 @@ fn Composer() -> impl IntoView {
                 <AddPicture draft/>
                 <ModePick/>
                 <span class="grow"></span>
-                <ModelPick/>
-                <EffortPick right=true/>
+                <ModelEffort/>
                 <SendStop draft/>
             </div>
         </div>

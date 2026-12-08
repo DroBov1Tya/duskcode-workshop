@@ -1,0 +1,21 @@
+name: nanogpt
+version: 0.1.0
+description: "NanoGPT for duskcode: its models with your API key, and the account's balance and subscription limits."
+# Its release is built for macOS only (.github/workflows/release.yml), as openai's.
+platforms: [macos]
+permissions:
+  # It reaches NanoGPT's API only (both of its hosts), through the core's broker, which
+  # puts the provider's key into these requests; the program never sees it.
+  network: [https://nano-gpt.com, https://api.nano-gpt.com]
+provides:
+  command: [./bin/nanogpt]
+  provider:
+    versions: [1]
+    kinds:
+      nanogpt:
+        title: NanoGPT
+        about: A key from nano-gpt.com; shows the balance and subscription limits
+        api: openai_compatible
+        base_url: https://nano-gpt.com/api/v1
+        auth: key
+        account: true

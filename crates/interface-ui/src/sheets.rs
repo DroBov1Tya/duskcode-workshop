@@ -9,6 +9,7 @@ use crate::{
     data::{Output, ago, base, mode_title},
     host,
     icons::icon,
+    motion::Appear,
     state::{self, App, Preview, Sheet, app},
 };
 
@@ -16,13 +17,27 @@ use crate::{
 #[component]
 pub fn Sheets(title: &'static str, notices: &'static str) -> impl IntoView {
     let app = app();
+    // The sheet last shown, which stays drawn while it goes away.
+    let shown = RwSignal::new(Sheet::None);
+    Effect::new(move |_| {
+        let sheet = app.sheet.get();
+        if covers(sheet) {
+            shown.set(sheet);
+        }
+    });
+    let preview = RwSignal::new(None);
+    Effect::new(move |_| {
+        if let Some(opened) = app.preview.get() {
+            preview.set(Some(opened));
+        }
+    });
     view! {
+        <Appear when=Signal::derive(move || covers(app.sheet.get())) motion="sheet">
         {move || {
-            let sheet = app.sheet.get();
+            let sheet = shown.get();
             let (name, body) = match sheet {
-                Sheet::None => return None,
+                Sheet::None | Sheet::Plugins => return None,
                 Sheet::Settings => ("Settings", settings(app, title, notices).into_any()),
-                Sheet::Plugins => ("Plugins", plugins(app).into_any()),
                 Sheet::Changes => ("Changes", changes(app).into_any()),
                 Sheet::Outputs => ("Outputs", outputs(app).into_any()),
             };
@@ -38,7 +53,9 @@ pub fn Sheets(title: &'static str, notices: &'static str) -> impl IntoView {
                 </div>
             })
         }}
-        {move || app.preview.get().map(|(name, preview)| view! {
+        </Appear>
+        <Appear when=Signal::derive(move || app.preview.with(Option::is_some)) motion="sheet">
+        {move || preview.get().map(|(name, preview)| view! {
             <div class="veil" on:click=move |_| app.preview.set(None)>
                 <div class="sheet wide" on:click=|event| event.stop_propagation()>
                     <header class="sheet-head">
@@ -52,7 +69,13 @@ pub fn Sheets(title: &'static str, notices: &'static str) -> impl IntoView {
                 </div>
             </div>
         })}
+        </Appear>
     }
+}
+
+/// Whether a sheet covers the window; the plugins are a page of their own.
+fn covers(sheet: Sheet) -> bool {
+    !matches!(sheet, Sheet::None | Sheet::Plugins)
 }
 
 /// Back to the window Dusk Code comes with: this program exits and the app opens it.
@@ -125,35 +148,6 @@ fn settings(app: App, title: &'static str, notices: &'static str) -> impl IntoVi
                 </button>
             </div>
             {move || shown.get().then(|| view! { <pre class="notices">{notices}</pre> })}
-        </section>
-    }
-}
-
-fn plugins(app: App) -> impl IntoView {
-    let plugins = app.status.with_untracked(|status| status.plugins.clone());
-    view! {
-        <section>
-            {(plugins.is_empty()).then(|| view! { <p class="hint">"No plugins are installed."</p> })}
-            {plugins.into_iter().map(|plugin| {
-                let (standing, bad) = match (&plugin.problem, plugin.enabled) {
-                    (Some(problem), _) => (problem.clone(), true),
-                    (None, true) => ("On".to_owned(), false),
-                    (None, false) => ("Off".to_owned(), false),
-                };
-                view! {
-                    <div class="setting tall">
-                        <span class="stack">
-                            <span>{plugin.name}<small>{format!(" {}", plugin.version)}</small></span>
-                            <small>{plugin.description}</small>
-                        </span>
-                        <span class="value" class:bad=bad>{standing}</span>
-                    </div>
-                }
-            }).collect_view()}
-            <p class="hint">"Plugins are installed and switched on in the native window, under Settings, Plugins."</p>
-            <div class="card-actions">
-                <button class="plain" on:click=move |_| use_native(app)>"Use the native interface"</button>
-            </div>
         </section>
     }
 }

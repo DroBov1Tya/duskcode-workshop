@@ -36,7 +36,8 @@ plugins:
     categories: [productivity, coding]
     tags: [interface, desktop, threads, projects]
     screenshots:
-      - {file: 1-thread-and-environment.png, caption: "A finished thread in Crabby with its folded steps and the panel of its environment and changes (demo data)"}
+      - {file: 1-thread-and-panel.png, caption: "A finished thread in Crabby, its steps folded into one line, beside the panel with its environment and context open"}
+      - {file: 2-plugins.png, caption: "Plugins in Crabby: what is installed here, then the Workshop's shelves"}
   excode:
     author: duskcode
     license: MIT
@@ -45,7 +46,9 @@ plugins:
     categories: [productivity, coding]
     tags: [interface, desktop, threads, projects]
     screenshots:
-      - {file: 1-thread-and-card.png, caption: "A finished thread in ExCode beside the card of its changes, outputs and agents (demo data)"}
+      - {file: 1-thread-and-card.png, caption: "A finished thread in ExCode beside the card of its changes, outputs and subagents"}
+      - {file: 2-subagent-tab.png, caption: "A subagent's own thread in the Subagents tab, with its model and effort"}
+      - {file: 3-model-and-effort.png, caption: "The model and its reasoning effort on a slider over the message box"}
   ios-simulator:
     author: duskcode
     license: MIT
@@ -55,6 +58,14 @@ plugins:
     tags: [ios, simulator, xcode, panel]
     screenshots:
       - {file: 1-simulator-panel.png, caption: "The iOS Simulator panel beside a chat, on a Mac without Xcode yet: its setup steps"}
+  nanogpt:
+    author: duskcode
+    license: MIT
+    source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/nanogpt
+    categories: [coding]
+    tags: [nanogpt, models, provider, balance]
+    screenshots:
+      - {file: 1-nanogpt-provider.png, caption: "The NanoGPT kind it adds to Connect a provider"}
   openai:
     author: duskcode
     license: MIT

@@ -19,6 +19,92 @@ pub struct Status {
     /// The MCP servers and how each stands.
     pub mcp: Vec<Server>,
     pub plugins: Vec<Plugin>,
+    /// The share of the input limit at which a chat is compacted on its own; none while
+    /// that is off.
+    pub auto_compact_at: Option<u64>,
+    /// The rate limits and plan windows of the current model's account, when its
+    /// provider reports them.
+    pub limits: Option<Limits>,
+    /// Where the account of the current model's provider shows what it used.
+    pub usage_url: Option<String>,
+    /// The editor a file a message names opens in, by its id; none leaves it to the system.
+    pub open_files_with: Option<String>,
+}
+
+/// What a provider account may still use, as its provider last reported it.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct Limits {
+    pub requests: Option<RateLimit>,
+    pub tokens: Option<RateLimit>,
+    pub plan: Vec<PlanWindow>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct RateLimit {
+    pub limit: u64,
+    pub remaining: u64,
+    pub resets_in: Option<u64>,
+}
+
+/// One usage window of a plan, such as five hours or a week.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct PlanWindow {
+    pub minutes: Option<u64>,
+    pub used_percent: u8,
+    pub resets_in: Option<u64>,
+    /// `five_hour`, `daily`, `weekly`, `monthly` or `{"other": name}`.
+    pub kind: Option<Value>,
+}
+
+impl PlanWindow {
+    /// The window's title as the core's own clients say it.
+    pub fn name(&self) -> String {
+        match (&self.kind, self.minutes) {
+            (Some(Value::String(kind)), _) if kind == "five_hour" => "5-hour limit".into(),
+            (Some(Value::String(kind)), _) if kind == "daily" => "Daily limit".into(),
+            (Some(Value::String(kind)), _) if kind == "weekly" => "Weekly".into(),
+            (Some(Value::String(kind)), _) if kind == "monthly" => "Monthly limit".into(),
+            (Some(Value::Object(other)), _) => other
+                .get("other")
+                .and_then(Value::as_str)
+                .unwrap_or("Plan limit")
+                .to_owned(),
+            (_, Some(300)) => "5-hour limit".into(),
+            (_, Some(1440)) => "Daily limit".into(),
+            (_, Some(10_080)) => "Weekly".into(),
+            (_, Some(m)) if m > 0 && m % 1440 == 0 => format!("{}-day limit", m / 1440),
+            (_, Some(m)) if m > 0 && m % 60 == 0 => format!("{}-hour limit", m / 60),
+            (_, Some(m)) if m > 0 => format!("{m}-minute limit"),
+            _ => "Plan limit".into(),
+        }
+    }
+}
+
+impl Limits {
+    /// The largest share used of any limit, 0 to 100; none when nothing has a size.
+    pub fn used(&self) -> Option<u8> {
+        let rates = [&self.requests, &self.tokens]
+            .into_iter()
+            .flatten()
+            .filter(|rate| rate.limit > 0)
+            .map(|rate| (100 - rate.remaining.min(rate.limit) * 100 / rate.limit) as u8);
+        rates
+            .chain(self.plan.iter().map(|window| window.used_percent.min(100)))
+            .max()
+    }
+}
+
+/// A length of time from seconds, in a word or two: `3h 20m`, `2d 4h`.
+pub fn span(seconds: u64) -> String {
+    match seconds {
+        ..60 => format!("{seconds}s"),
+        60..3600 => format!("{}m", seconds / 60),
+        3600..86_400 => format!("{}h {}m", seconds / 3600, seconds % 3600 / 60),
+        _ => format!("{}d {}h", seconds / 86_400, seconds % 86_400 / 3600),
+    }
 }
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
@@ -52,6 +138,9 @@ impl Server {
 #[serde(default)]
 pub struct Plugin {
     pub name: String,
+    pub title: Option<String>,
+    /// What it brings, such as `mcp`, `hooks` or `interface`.
+    pub parts: Vec<String>,
     pub version: String,
     pub description: String,
     pub enabled: bool,
@@ -75,9 +164,89 @@ pub struct Chat {
     pub created_at: i64,
     pub active_at: i64,
     pub parent_thread_id: Option<String>,
+    /// For an agent's thread: which agent it is, such as `explorer`.
+    pub agent: Option<String>,
     pub project: Option<String>,
     pub unread: bool,
     pub branch: Option<Branch>,
+    /// The pull requests the chat linked.
+    pub pulls: Vec<Pull>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct Pull {
+    pub repository: String,
+    pub number: u64,
+    pub url: String,
+}
+
+/// A command a thread runs in the background.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct Job {
+    pub job_id: String,
+    pub name: String,
+    pub command: String,
+    /// In words: running, completed, failed, cancelled, timed_out, interrupted…
+    pub status: String,
+    pub running: bool,
+    pub stoppable: bool,
+    pub started_at: i64,
+    pub finished_at: Option<i64>,
+}
+
+impl Job {
+    pub fn failed(&self) -> bool {
+        matches!(self.status.as_str(), "failed" | "timed_out")
+    }
+}
+
+/// One thing a source of the Workshop offers, or a plugin found here.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct Listing {
+    pub name: String,
+    pub version: String,
+    pub description: String,
+    pub homepage: Option<String>,
+    /// The version here, when this source installed it.
+    pub installed: Option<String>,
+    pub unfit: Option<String>,
+    /// `official`, `verified`, `community`, `unverified` or `local`.
+    pub tier: String,
+    pub source: String,
+    /// `plugin`, `skill`, `pack`, `agent` or `connector`.
+    pub kind: String,
+    pub category: String,
+    pub cover: Option<Value>,
+    pub installs: Option<u64>,
+    pub author: String,
+    pub license: String,
+    pub permissions: Vec<String>,
+    pub interface: Option<String>,
+    pub update: Option<String>,
+}
+
+impl Listing {
+    /// Signed for the Workshop by duskcode's own key.
+    pub fn vouched(&self) -> bool {
+        matches!(self.tier.as_str(), "official" | "verified")
+    }
+
+    /// Its kind as the page says it.
+    pub fn kind_title(&self) -> &'static str {
+        if self.interface.is_some() {
+            return "Interface";
+        }
+        match self.kind.as_str() {
+            "skill" => "Skill",
+            "pack" => "Skills",
+            "agent" => "Agent",
+            "connector" => "Connector",
+            _ => "Plugin",
+        }
+    }
 }
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
@@ -146,27 +315,7 @@ pub struct Output {
     pub bytes: u64,
 }
 
-/// How full the open thread's context is, and what of it is the user's instructions and
-/// memory.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Context {
-    pub total: u64,
-    pub limit: u64,
-    /// The system prompt's parts, by their first line.
-    pub instructions: Vec<String>,
-    /// The memory files the agent reads.
-    pub memory: Vec<String>,
-}
-
-impl Context {
-    /// The share of the limit in use, 0 to 100.
-    pub fn percent(&self) -> u64 {
-        (self.total * 100)
-            .checked_div(self.limit)
-            .unwrap_or(0)
-            .min(100)
-    }
-}
+pub use crate::context::Context;
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
 #[serde(default)]
@@ -237,6 +386,8 @@ pub struct Segment {
     pub done: ArcRwSignal<bool>,
     /// How long the work took, in milliseconds, when that is known.
     pub worked: ArcRwSignal<Option<i64>>,
+    /// When the answer was finished, in Unix milliseconds, when that is known.
+    pub at: ArcRwSignal<Option<i64>>,
     pub open: ArcRwSignal<bool>,
 }
 
@@ -259,6 +410,7 @@ impl Segment {
             rows: ArcRwSignal::new(Vec::new()),
             done: ArcRwSignal::new(done),
             worked: ArcRwSignal::new(None),
+            at: ArcRwSignal::new(None),
             open: ArcRwSignal::new(false),
         }
     }
@@ -446,6 +598,36 @@ pub fn ago(at: i64, now: f64) -> String {
     }
 }
 
+/// How long ago, as a sentence says it: `13 minutes ago`.
+pub fn ago_words(at: i64, now: f64) -> String {
+    let seconds = ((now - at as f64) / 1000.0).max(0.0) as i64;
+    let (count, unit) = match seconds {
+        ..60 => return "just now".into(),
+        60..3600 => (seconds / 60, "minute"),
+        3600..86_400 => (seconds / 3600, "hour"),
+        86_400..604_800 => (seconds / 86_400, "day"),
+        _ => (seconds / 604_800, "week"),
+    };
+    let s = if count == 1 { "" } else { "s" };
+    format!("{count} {unit}{s} ago")
+}
+
+/// A count of tokens as a person reads it: `786`, `23.4K`, `1.2M`.
+pub fn tokens(count: u64) -> String {
+    match count {
+        ..1000 => count.to_string(),
+        1000..1_000_000 => trim(format!("{:.1}", count as f64 / 1000.0)) + "K",
+        _ => trim(format!("{:.1}", count as f64 / 1_000_000.0)) + "M",
+    }
+}
+
+fn trim(number: String) -> String {
+    number
+        .strip_suffix(".0")
+        .map(str::to_owned)
+        .unwrap_or(number)
+}
+
 /// A length of time as a person says it: `32s`, `4m 10s`.
 pub fn lasted(milliseconds: i64) -> String {
     let seconds = (milliseconds / 1000).max(0);
@@ -501,6 +683,9 @@ pub fn effort_title(level: &str) -> String {
     }
 }
 
-pub const EFFORTS: [&str; 9] = [
-    "default", "off", "minimal", "low", "medium", "high", "xhigh", "max", "ultra",
+pub const EFFORTS: [&str; 8] = [
+    "default", "off", "low", "medium", "high", "xhigh", "max", "ultra",
 ];
+
+/// The levels a model reasons at, least first: the stops of the effort slider.
+pub const LEVELS: [&str; 7] = ["off", "low", "medium", "high", "xhigh", "max", "ultra"];
