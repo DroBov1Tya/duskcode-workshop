@@ -416,10 +416,130 @@
 }
 
 .thread {
+  position: relative;
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
+}
+
+/* The marks by the list's wall: one for each of your messages, over the conversation's
+   left margin and taking none of its width. Pointing swells the nearest like a lens. */
+
+.marks {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  /* Under the shade of an open menu, which shuts it when clicked. */
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.marks-rail {
+  width: 48px;
+  padding: 10px 0;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mark-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 20px;
+  padding-left: 24px;
+  transform-origin: 24px center;
+}
+
+.mark {
+  display: block;
+  flex: none;
+  height: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--text) 22%, transparent);
+  transition:
+    width 140ms var(--ease),
+    background-color 140ms var(--ease);
+}
+
+.mark.seen {
+  background: color-mix(in srgb, var(--text) 56%, transparent);
+}
+
+.mark[data-near="3"] {
+  background: color-mix(in srgb, var(--text) 42%, transparent);
+}
+
+.mark[data-near="2"] {
+  background: color-mix(in srgb, var(--text) 52%, transparent);
+}
+
+.mark[data-near="1"] {
+  background: color-mix(in srgb, var(--text) 66%, transparent);
+}
+
+.mark[data-near="0"] {
+  background: var(--text);
+}
+
+/* The start of the message pointed at and of its answer, beside its mark. */
+.marks-card {
+  position: absolute;
+  left: 96px;
+  width: min(620px, calc(100% - 120px));
+  padding: 13px 18px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--card);
+  box-shadow: var(--box-shadow);
+  opacity: 0;
+  transform: translateY(-50%) scale(0.985);
+  transform-origin: left center;
+  pointer-events: none;
+  transition:
+    opacity var(--leave) var(--ease-in),
+    transform var(--leave) var(--ease-in),
+    top 140ms var(--ease);
+}
+
+.marks-card.on {
+  opacity: 1;
+  transform: translateY(-50%);
+  transition:
+    opacity var(--enter) var(--ease),
+    transform var(--enter) var(--ease),
+    top 140ms var(--ease);
+}
+
+@supports (corner-shape: squircle) {
+  .marks-card {
+    corner-shape: squircle;
+  }
+}
+
+.marks-asked {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.marks-answer {
+  display: -webkit-box;
+  margin-top: 6px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--faint);
 }
 
 .dock {

@@ -13,7 +13,7 @@ use interface_ui::{
 use leptos::prelude::*;
 use serde_json::json;
 
-use crate::{panel::Panel, sidebar::toggle_side, tab::SideTab};
+use crate::{marks::Marks, panel::Panel, sidebar::toggle_side, tab::SideTab};
 
 #[component]
 pub fn Main() -> impl IntoView {
@@ -55,6 +55,7 @@ pub fn Main() -> impl IntoView {
             <div class="body" class:hidden=move || app.sheet.get() == Sheet::Plugins>
                 <div class="thread">
                     <Conversation fold=Fold::Time/>
+                    <Marks/>
                     <div class="dock">
                         <div class="column">
                             {move || blank().then(|| view! {
