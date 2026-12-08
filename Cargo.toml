@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/phone-kit", "crates/interface-kit", "crates/interface-ui", "plugins/telegram", "plugins/ios-simulator", "plugins/vphone", "plugins/compact", "plugins/project-graph", "plugins/project-graph/ui", "plugins/sandbox", "plugins/openai", "plugins/excode", "plugins/excode/ui", "plugins/crabby", "plugins/crabby/ui", "plugins/opentelemetry"]
+members = ["crates/phone-kit", "crates/interface-kit", "crates/interface-ui", "plugins/telegram", "plugins/ios-simulator", "plugins/vphone", "plugins/compact", "plugins/project-graph", "plugins/project-graph/ui", "plugins/sandbox", "plugins/openai", "plugins/nanogpt", "plugins/excode", "plugins/excode/ui", "plugins/crabby", "plugins/crabby/ui", "plugins/opentelemetry"]
 
 [workspace.package]
 edition = "2024"
