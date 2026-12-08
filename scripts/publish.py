@@ -28,8 +28,8 @@ packages must carry a build attestation from this repository's release workflow,
 their hashes are shown for a yes before they are signed. Every list gets the next serial
 and an expiry, so duskcode refuses an older or a stale list.
 
-The list is format 2: plugins and packs, each with kind, category (the first of its
-categories), tags, a cover when covers/ has one (copied to site/covers/), screenshots (from screenshots/<name>/, copied to site/screenshots/<name>/
+The list is format 2: plugins and packs, each with kind, category (its one Workshop
+category from catalog.yml, scripts/repo.py TAXONOMY), tags, a cover when covers/ has one (copied to site/covers/), screenshots (from screenshots/<name>/, copied to site/screenshots/<name>/
 in catalog.yml's order) and created/updated dates from git. It writes no stars: this is
 the official list, and a count of this repository's or a vendor's whole repository's
 stars is not the item's, so duskcode drops it anyway. A pack is built by
@@ -219,7 +219,7 @@ def extras(name, folder, meta, out, author, license, source, upstream=None):
         "badge": repo.badge(author, upstream),
     }
     return {
-        "category": meta["categories"][0],
+        "category": meta["category"],
         "tags": meta.get("tags", []),
         **({"cover": cover} if cover else {}),
         **({"screenshots": screenshots} if screenshots else {}),

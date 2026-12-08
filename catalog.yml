@@ -1,7 +1,12 @@
 # What the list says about each item beyond its manifest; scripts/check-index.py --repo .
 # checks it. See docs/publishing.md.
-#   categories   1 to 3 of: coding review testing security research writing data devops
-#                design productivity devices communication
+#   category     the item's one Workshop category, the page's sections, in this order:
+#                interface appearance providers coding work cloud research safety
+#                automation devices gpu design (scripts/repo.py TAXONOMY)
+#   categories   its topics, 1 to 3 of: coding review testing security research writing
+#                data devops design productivity devices communication. A released
+#                duskcode refuses the whole list over any other topic, while it takes
+#                any word in `category`, so the taxonomy lives there.
 #   tags         up to 8, a-z, 0-9 and -
 #   screenshots  optional, up to 8: [{file, caption}], files in screenshots/<item>/
 # A plugin also names its `author`, `license` (SPDX) and `source` (https) here; a pack
@@ -10,13 +15,15 @@
 # them as one line, "first, second", and the first one earns the badge.
 # A connector names the same three here, beside its connectors/<name>/connector.yml
 # (docs/connectors.md).
-# No badge and no stars: the badge follows from the author (Official for duskcode's own
-# work, Verified for anybody else's), and stars are not the item's.
+# No badge and no stars: the badge follows from the author (`official` for duskcode's own
+# work, `verified` for anybody else's; duskcode shows both as Verified), and stars are not
+# the item's.
 plugins:
   compact:
     author: fuad00
     license: MIT
     source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/compact
+    category: interface
     categories: [productivity, coding]
     tags: [interface, workbench, desktop, git, terminal]
     screenshots:
@@ -25,6 +32,7 @@ plugins:
     author: duskcode
     license: MIT
     source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/crabby
+    category: interface
     categories: [productivity, coding]
     tags: [interface, desktop, threads, projects]
     screenshots:
@@ -34,6 +42,7 @@ plugins:
     author: duskcode
     license: MIT
     source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/excode
+    category: interface
     categories: [productivity, coding]
     tags: [interface, desktop, threads, projects]
     screenshots:
@@ -44,14 +53,25 @@ plugins:
     author: duskcode
     license: MIT
     source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/ios-simulator
+    category: devices
     categories: [devices, testing]
     tags: [ios, simulator, xcode, panel]
     screenshots:
       - {file: 1-simulator-panel.png, caption: "The iOS Simulator panel beside a chat, on a Mac without Xcode yet: its setup steps"}
+  nanogpt:
+    author: duskcode
+    license: MIT
+    source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/nanogpt
+    category: providers
+    categories: [coding]
+    tags: [nanogpt, models, provider, balance]
+    screenshots:
+      - {file: 1-nanogpt-provider.png, caption: "The NanoGPT kind it adds to Connect a provider"}
   openai:
     author: duskcode
     license: MIT
     source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/openai
+    category: providers
     categories: [coding]
     tags: [openai, chatgpt, models, provider]
     screenshots:
@@ -60,6 +80,7 @@ plugins:
     author: duskcode
     license: MIT
     source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/opentelemetry
+    category: cloud
     categories: [devops, data]
     tags: [telemetry, metrics, otlp]
     screenshots:
@@ -68,6 +89,7 @@ plugins:
     author: duskcode
     license: MIT
     source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/project-graph
+    category: coding
     categories: [coding, productivity]
     tags: [graph, files, functions, window]
     screenshots:
@@ -76,6 +98,7 @@ plugins:
     author: duskcode
     license: MIT
     source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/sandbox
+    category: safety
     categories: [security, coding]
     tags: [sandbox, seatbelt, landlock, commands, approvals]
     screenshots:
@@ -84,6 +107,7 @@ plugins:
     author: duskcode
     license: MIT
     source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/telegram
+    category: automation
     categories: [communication]
     tags: [telegram, bot, remote]
     screenshots:
@@ -92,12 +116,14 @@ plugins:
     author: duskcode
     license: MIT
     source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/vphone
+    category: devices
     categories: [devices, testing]
     tags: [ios, virtual-device, panel]
     screenshots:
       - {file: 1-launchpad-setup.png, caption: "The vphone panel beside a chat, before vphone Launchpad is installed"}
 packs:
   duskcode-engineering:
+    category: coding
     categories: [coding, testing]
     tags: [design, debugging, testing]
     screenshots:
@@ -105,150 +131,171 @@ packs:
       - {file: 2-skills.webp, caption: "What each skill is for, from its SKILL.md"}
       - {file: 3-debugging.webp, caption: "The start of the systematic-debugging skill"}
   duskcode-security:
+    category: safety
     categories: [security]
     tags: [pentest, assessment, appsec]
     screenshots:
       - {file: 1-skills.webp, caption: "What each assessment skill is for, from its SKILL.md"}
       - {file: 2-web.webp, caption: "The start of the web-security-assessment skill"}
-  duskcode-engineering-agents: {categories: [coding, devops], tags: [agents, architecture, backend, devops]}
-  duskcode-mobile-agents: {categories: [coding], tags: [agents, android, ios, mobile]}
-  duskcode-testing-agents: {categories: [testing, review], tags: [agents, qa, review, accessibility]}
-  duskcode-security-agents: {categories: [security], tags: [agents, pentest, appsec, red-team]}
-  web-builder-skills: {categories: [design, coding, testing], tags: [frontend, mcp, web]}
-  dev-workflow-skills: {categories: [review, testing, security], tags: [github, ci, playwright, notebooks]}
-  gpu-computing-skills: {categories: [coding, data], tags: [cuda, gpu, dataframes]}
+  duskcode-engineering-agents: {category: coding, categories: [coding, devops], tags: [agents, architecture, backend, devops]}
+  duskcode-mobile-agents: {category: coding, categories: [coding], tags: [agents, android, ios, mobile]}
+  duskcode-testing-agents: {category: coding, categories: [testing, review], tags: [agents, qa, review, accessibility]}
+  duskcode-security-agents: {category: safety, categories: [security], tags: [agents, pentest, appsec, red-team]}
+  web-builder-skills: {category: design, categories: [design, coding, testing], tags: [frontend, mcp, web]}
+  dev-workflow-skills: {category: coding, categories: [review, testing, security], tags: [github, ci, playwright, notebooks]}
+  gpu-computing-skills: {category: gpu, categories: [coding, data], tags: [cuda, gpu, dataframes]}
   # Pinned in their author's repository (pinned/<pack>): pack.yml and pins.json there.
-  office-document-skills: {categories: [writing, data, productivity], tags: [docx, pdf, slides, spreadsheets]}
-  visual-design-skills: {categories: [design], tags: [generative-art, posters, themes, gif]}
-  communication-skills: {categories: [writing, communication], tags: [status-reports, newsletters, review]}
-  hosting-deploy-skills: {categories: [devops], tags: [deploy, hosting, preview]}
-  team-workspace-skills: {categories: [productivity, communication], tags: [issues, errors, wiki, meetings]}
-  dotnet-app-skills: {categories: [coding], tags: [dotnet, web, desktop, csharp]}
-  speech-audio-skills: {categories: [data, productivity], tags: [speech, transcription, audio]}
-  repository-utility-skills: {categories: [coding, security], tags: [git, pull-requests, screenshots, pdf]}
-  tile-kernel-skills: {categories: [coding], tags: [gpu, kernels, triton, autotuning]}
-  gpu-simulation-skills: {categories: [coding, research], tags: [gpu, simulation, gradients]}
-  multi-gpu-memory-skills: {categories: [coding, devops], tags: [gpu, multi-node, networking, performance]}
-  optimization-solver-skills: {categories: [data, coding], tags: [optimization, routing, solver, gpu]}
-  gpu-acceleration-skills: {categories: [coding, data], tags: [gpu, porting, machine-learning, dataframes]}
+  office-document-skills: {category: work, categories: [writing, data, productivity], tags: [docx, pdf, slides, spreadsheets]}
+  visual-design-skills: {category: design, categories: [design], tags: [generative-art, posters, themes, gif]}
+  communication-skills: {category: work, categories: [writing, communication], tags: [status-reports, newsletters, review]}
+  hosting-deploy-skills: {category: cloud, categories: [devops], tags: [deploy, hosting, preview]}
+  team-workspace-skills: {category: work, categories: [productivity, communication], tags: [issues, errors, wiki, meetings]}
+  dotnet-app-skills: {category: coding, categories: [coding], tags: [dotnet, web, desktop, csharp]}
+  speech-audio-skills: {category: design, categories: [data, productivity], tags: [speech, transcription, audio]}
+  repository-utility-skills: {category: coding, categories: [coding, security], tags: [git, pull-requests, screenshots, pdf]}
+  tile-kernel-skills: {category: gpu, categories: [coding], tags: [gpu, kernels, triton, autotuning]}
+  gpu-simulation-skills: {category: gpu, categories: [coding, research], tags: [gpu, simulation, gradients]}
+  multi-gpu-memory-skills: {category: gpu, categories: [coding, devops], tags: [gpu, multi-node, networking, performance]}
+  optimization-solver-skills: {category: gpu, categories: [data, coding], tags: [optimization, routing, solver, gpu]}
+  gpu-acceleration-skills: {category: gpu, categories: [coding, data], tags: [gpu, porting, machine-learning, dataframes]}
 connectors:
   pentacore:
     author: duskcode
     license: MIT
     source: "https://github.com/DroBov1Tya/PentaCore"
+    category: work
     categories: [productivity, research]
     tags: [memory, notes, tasks, handoff]
   notion:
     author: Notion
     license: LicenseRef-vendor-terms
     source: "https://developers.notion.com/docs/get-started-with-mcp"
+    category: work
     categories: [productivity, writing]
     tags: [docs, wiki, notes, databases]
   linear:
     author: Linear
     license: LicenseRef-vendor-terms
     source: "https://linear.app/docs/mcp"
+    category: work
     categories: [productivity, coding]
     tags: [issues, projects, tracker]
   atlassian:
     author: Atlassian
     license: LicenseRef-vendor-terms
     source: "https://support.atlassian.com/atlassian-rovo-mcp-server/"
+    category: work
     categories: [productivity, writing]
     tags: [jira, confluence, issues, wiki]
   github:
     author: GitHub
     license: LicenseRef-vendor-terms
     source: "https://github.com/github/github-mcp-server"
+    category: coding
     categories: [coding, review, devops]
     tags: [git, issues, pull-requests, actions]
   gitlab:
     author: GitLab
     license: LicenseRef-vendor-terms
     source: "https://docs.gitlab.com/user/gitlab_duo/model_context_protocol/mcp_server/"
+    category: coding
     categories: [coding, review, devops]
     tags: [git, merge-requests, pipelines]
   sentry:
     author: Sentry
     license: LicenseRef-vendor-terms
     source: "https://mcp.sentry.dev/"
+    category: cloud
     categories: [devops, testing]
     tags: [errors, monitoring, debugging]
   stripe:
     author: Stripe
     license: LicenseRef-vendor-terms
     source: "https://docs.stripe.com/mcp"
+    category: cloud
     categories: [data, coding]
     tags: [payments, billing, api]
   cloudflare:
     author: Cloudflare
     license: LicenseRef-vendor-terms
     source: "https://developers.cloudflare.com/agents/model-context-protocol/mcp-servers-for-cloudflare/"
+    category: cloud
     categories: [devops]
     tags: [workers, dns, edge, api]
   cloudflare-docs:
     author: Cloudflare
     license: LicenseRef-vendor-terms
     source: "https://developers.cloudflare.com/agents/model-context-protocol/mcp-servers-for-cloudflare/"
+    category: research
     categories: [research, devops]
     tags: [docs, search]
   intercom:
     author: Intercom
     license: LicenseRef-vendor-terms
     source: "https://developers.intercom.com/docs/guides/mcp"
+    category: work
     categories: [communication, productivity]
     tags: [support, conversations, customers]
   supabase:
     author: Supabase
     license: LicenseRef-vendor-terms
     source: "https://supabase.com/docs/guides/getting-started/mcp"
+    category: cloud
     categories: [data, devops]
     tags: [postgres, database, migrations]
   neon:
     author: Neon
     license: LicenseRef-vendor-terms
     source: "https://neon.com/docs/ai/neon-mcp-server"
+    category: cloud
     categories: [data, devops]
     tags: [postgres, database, branches]
   context7:
     author: Upstash
     license: LicenseRef-vendor-terms
     source: "https://context7.com/docs/installation"
+    category: research
     categories: [research, coding]
     tags: [docs, libraries, examples]
   hugging-face:
     author: "Hugging Face"
     license: LicenseRef-vendor-terms
     source: "https://huggingface.co/docs/hub/en/hf-mcp-server"
+    category: research
     categories: [research, data]
     tags: [models, datasets, ml]
   deepwiki:
     author: Cognition
     license: LicenseRef-vendor-terms
     source: "https://docs.devin.ai/work-with-devin/deepwiki-mcp"
+    category: research
     categories: [research, coding]
     tags: [repositories, wiki, questions]
   microsoft-learn:
     author: Microsoft
     license: LicenseRef-vendor-terms
     source: "https://learn.microsoft.com/en-us/training/support/mcp"
+    category: research
     categories: [research, coding]
     tags: [docs, azure, dotnet]
   playwright:
     author: Microsoft
     license: Apache-2.0
     source: "https://github.com/microsoft/playwright-mcp"
+    category: automation
     categories: [testing, research]
     tags: [browser, automation, e2e]
   fetch:
     author: "Model Context Protocol"
     license: MIT
     source: "https://github.com/modelcontextprotocol/servers/tree/main/src/fetch"
+    category: research
     categories: [research]
     tags: [web, markdown, reference]
   monday:
     author: monday.com
     license: MIT
     source: "https://github.com/mondaycom/mcp"
+    category: work
     categories: [productivity]
     tags: [boards, tasks, projects]
