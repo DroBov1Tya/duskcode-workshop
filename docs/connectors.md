@@ -3,7 +3,7 @@
 A connector is an MCP server that duskcode adds to the user's connectors in one click, from
 Customize, Connectors, Discover. It has no package and nothing is built: the listing says
 where the server is (an `https` address), which pinned package starts it (`npx` or
-`uvx`) or which pinned release binary runs it (Official only), how it signs in, and the
+`uvx`) or which pinned release binary runs it (the owner's own work only), how it signs in, and the
 names of the secrets the user fills in. duskcode writes it
 into the config exactly as the MCP settings would, after a confirmation that shows all of
 that; removing it removes the server.
@@ -26,11 +26,11 @@ against the service's own documentation and signs the next list.
   with one click; leave it out.
 - A local server starts with `npx -y <package>@<version>` or `uvx <package>===<version>` (`===`, so no padded or local version matches):
   one exact version, never `latest` or a range. It runs on the user's computer with their
-  rights, so the Workshop lists it only signed (Official or Verified); duskcode refuses a
+  rights, so the Workshop lists it only signed (Verified); duskcode refuses a
   local connector from any other source.
 - A local server can also be one binary from a GitHub release, pinned to one tag with the
   SHA-256 of every archive ([A release binary](#a-release-binary)). Only the owner's own
-  servers, with the Official badge, are listed this way.
+  servers, with `badge: official` (shown as Verified, like any item of the list), are listed this way.
 
 ## The files
 
@@ -60,8 +60,8 @@ server:
 
 duskcode's own connector may instead be a program from a pinned GitHub release. duskcode
 downloads the archive for the computer from `github.com/<repository>/releases/download/<tag>/<file>`,
-checks its SHA-256 and unpacks it (`.tar.gz` only); only the official list, under the
-Official badge, may bring one, and `publish.py` lists it as `kind: release-connector`:
+checks its SHA-256 and unpacks it (`.tar.gz` only); only the official list, under
+`badge: official`, may bring one, and `publish.py` lists it as `kind: release-connector`:
 
 ```yaml
 server:
@@ -97,7 +97,8 @@ connectors:
     author: Linear                       # who runs or publishes the server
     license: LicenseRef-vendor-terms     # or the SPDX license of an open-source server
     source: https://linear.app/docs/mcp  # where the facts above come from
-    categories: [productivity, coding]
+    category: work                       # its one Workshop category (README.md, Categories)
+    categories: [productivity, coding]   # its topics, 1 to 3 of the fixed list
     tags: [issues, projects]
 ```
 
@@ -109,8 +110,8 @@ service's own terms apply. A local server names its package's license.
 For a server that ships as one program per platform rather than as an npm or PyPI package.
 It runs on the user's computer with their rights, built by somebody else's workflow, so it
 is listed only as the owner's own work: an item of the signed official list whose author is
-the Workshop's owner, with the Official badge. duskcode refuses `release` from a Verified
-item, a mirror (docs/mirrors.md), another repository's list or any other source, and
+the Workshop's owner, with `badge: official`. duskcode refuses `release` from an item with
+`badge: verified`, a mirror (docs/mirrors.md), another repository's list or any other source, and
 `scripts/check-index.py` refuses a list that carries one any other way.
 
 In the list it is `kind: release-connector`, not `connector`. A duskcode up to 0.77 reads
@@ -179,7 +180,7 @@ service, with no logo, mark, colours or trade dress of it. Add the cover to
 `scripts/check-index.py --repo .` checks every connector as duskcode's reader does: the
 address is `https` on a named public host, a package is pinned, a release names a GitHub
 repository, one exact tag and a known platform, file, SHA-256 and binary path for each
-archive (and only for an Official item), secrets are plain names, OAuth only for a remote
+archive (and only for the owner's own item, `badge: official`), secrets are plain names, OAuth only for a remote
 server, a key with one to four secrets. `scripts/publish.py` puts
 each connector in the list as `kind: connector` with its `server`, and one with a release
 as `kind: release-connector`; a duskcode that does not know a kind leaves such entries out

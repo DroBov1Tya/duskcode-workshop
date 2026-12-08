@@ -16,7 +16,7 @@ Both print every problem and exit non-zero when there is one.
 
 - Your items are **Community**: no key of duskcode vouches for them. Nothing your list or
   your files say changes that: the tier comes from the key that signed the list, and the
-  Official and Verified badges of the official list are never read from a mirror's list.
+  badges of the official list (both shown as Verified) are never read from a mirror's list.
 - A mirror becomes **Verified** only when the maintainer of the official Workshop adds its
   exact address and key to `verified.yml` after checking who runs it.
 - An item of yours that has the name of another source's item is marked as a clash.
@@ -65,7 +65,8 @@ A pack with `upstream` is somebody else's work, and then:
 ```yaml
 packs:
   my-pack:
-    categories: [coding, testing]   # 1 to 3 of the list below
+    category: coding                # one Workshop category, see below
+    categories: [coding, testing]   # its topics, 1 to 3 of the list below
     tags: [tdd]                     # optional, up to 8, a-z 0-9 -
     screenshots:                    # optional
       - {file: 1-overview.webp, caption: "The list of skills"}
@@ -74,12 +75,17 @@ plugins:
     author: someone
     license: MIT
     source: https://github.com/someone/my-plugin
+    category: devices
     categories: [devices]
 ```
 
-Categories: `coding`, `review`, `testing`, `security`, `research`, `writing`, `data`,
-`devops`, `design`, `productivity`, `devices`, `communication`. A pack takes
-`categories`, `tags` and `screenshots` here and nothing else (its author, license and
+`category` is one of the Workshop's categories: `interface`, `appearance`, `providers`,
+`coding`, `work`, `cloud`, `research`, `safety`, `automation`, `devices`, `gpu`, `design`
+(this repository's README.md, Categories). Topics (`categories`): `coding`, `review`,
+`testing`, `security`, `research`, `writing`, `data`, `devops`, `design`, `productivity`,
+`devices`, `communication`; a released duskcode refuses the whole list over any other
+topic, while it takes any word in `category`. A pack takes `category`, `categories`,
+`tags` and `screenshots` here and nothing else (its author, license and
 source are in `pack.yml`); a plugin also takes `author`, `license` and `source`.
 
 ## Size caps

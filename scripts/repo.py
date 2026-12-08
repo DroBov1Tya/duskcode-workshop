@@ -17,9 +17,29 @@ import pictures
 CATEGORIES = ("coding", "review", "testing", "security", "research", "writing", "data", "devops",
               "design", "productivity", "devices", "communication")
 MAX_CATEGORIES = 3
+# The Workshop's own categories, in the order the page shows them: an item's one primary
+# `category`, beside its `categories`, which are its topics. A released duskcode (0.80)
+# takes any word in `category` but refuses the whole signed list over a topic outside
+# CATEGORIES, so the taxonomy lives in `category` and the topics stay the fixed list.
+TAXONOMY = (
+    ("interface", "Interfaces"),
+    ("appearance", "Appearance"),
+    ("providers", "Providers"),
+    ("coding", "Coding"),
+    ("work", "Work and teams"),
+    ("cloud", "Cloud and data"),
+    ("research", "Docs and research"),
+    ("safety", "Safety"),
+    ("automation", "Automation"),
+    ("devices", "Devices"),
+    ("gpu", "GPU and ML"),
+    ("design", "Design and media"),
+)
+TAXONOMY_SLUGS = tuple(slug for slug, _ in TAXONOMY)
 MAX_TAGS = 8
-# Who the Official badge is for: the owner of the official Workshop. Anybody else's work
-# is Verified there, and a list of another repository never earns either by saying so.
+# Who the `official` badge is for: the owner of the official Workshop. Anybody else's work
+# is `verified` there, and a list of another repository never earns either by saying so.
+# duskcode shows both as Verified; the author line says whose work it is.
 # "Duskcode" is the canonical name; "duskcode" stays for items written before it.
 OWNERS = ("Duskcode", "duskcode", "DroBov1Tya")
 # Licenses that let the text be copied here with attribution.
@@ -138,6 +158,13 @@ def meta_problems(name, meta):
     if not isinstance(tags, list) or len(tags) > MAX_TAGS or not all(isinstance(t, str) and WORD.match(t) for t in tags):
         found.append(f"{name}: tags are up to {MAX_TAGS} words of a-z, 0-9 and -")
     return found
+
+
+def category_problems(name, meta):
+    """The one primary `category` of a catalog.yml entry, from the Workshop taxonomy."""
+    if meta.get("category") not in TAXONOMY_SLUGS:
+        return [f"{name}: category is one of {' '.join(TAXONOMY_SLUGS)}"]
+    return []
 
 
 def credit_problems(name, author, license, source, connector=False):
@@ -568,11 +595,11 @@ def problems(root):
     if not isinstance(catalog, dict) or set(catalog) - {"plugins", "packs", "connectors"}:
         return ["catalog.yml holds plugins, packs and connectors, nothing else"], []
     found, items = [], []
-    kinds = (("packs", "pack.yml", pack_problems, {"categories", "tags", "screenshots"}),
+    kinds = (("packs", "pack.yml", pack_problems, {"category", "categories", "tags", "screenshots"}),
              ("plugins", "plugin.yml", plugin_problems,
-              {"categories", "tags", "screenshots", "author", "authors", "license", "source"}),
+              {"category", "categories", "tags", "screenshots", "author", "authors", "license", "source"}),
              ("connectors", "connector.yml", connector_problems,
-              {"categories", "tags", "screenshots", "author", "license", "source"}))
+              {"category", "categories", "tags", "screenshots", "author", "license", "source"}))
     for kind, manifest, check, fields in kinds:
         listed = catalog.get(kind) or {}
         folders = {f.parent.name: f.parent for f in root.glob(f"{kind}/*/{manifest}")}
@@ -592,7 +619,8 @@ def problems(root):
             is_pinned = folders[name].parent.name == "pinned"
             if is_pinned:
                 import pinned
-            found += (pinned.problems if is_pinned else check)(folders[name], meta) + picture_problems(root, name, meta)
+            found += (pinned.problems if is_pinned else check)(folders[name], meta) + picture_problems(root, name, meta) \
+                + category_problems(name, meta)
             if kind == "packs":
                 pack = yaml.safe_load((folders[name] / manifest).read_text())
                 mark = badge(pack.get("vendor"), pack.get("upstream") or pack.get("repo")) if isinstance(pack, dict) else "?"

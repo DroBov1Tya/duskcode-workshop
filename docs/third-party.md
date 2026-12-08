@@ -38,7 +38,8 @@ no logo is used.
 ## The Compact interface
 
 Checked on 2026-12-06. `plugins/compact` is the one plugin here that is not duskcode's
-own work, so it is listed under its author's name with the Verified badge.
+own work, so it is listed under its author's name with `badge: verified` (shown as
+Verified, like every item of the list).
 
 | Plugin | Author | Source | License | Kept here |
 | --- | --- | --- | --- | --- |

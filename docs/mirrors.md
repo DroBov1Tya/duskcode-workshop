@@ -30,7 +30,7 @@ without a key", and `projects/core/src/plugins/store/guard.rs`.
 - **The serial is not held to.** Anyone who serves an unsigned list can write any serial.
   What protects the user is the commit and the file hashes in the install record.
 - **No shadowing.** A name that is, or is one edit away from, one of these is refused as
-  taken: a name an Official or Verified listing offers, anything installed from another
+  taken: a name a Verified listing offers, anything installed from another
   source, a built-in skill, or the `duskcode` pack. The converter already skips Dusk's
   built-in names (`RESERVED` in `scripts/mirror.py`). It cannot know what the user has
   installed or what other lists offer.

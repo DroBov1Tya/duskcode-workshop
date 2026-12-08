@@ -8,7 +8,8 @@ next list; nothing reaches users before that.
 - Your own work, or work whose license lets it be redistributed here. Keep the license
   text (`LICENSE`, or `LICENSE-*.txt`) and any `NOTICE` of the upstream in the item's
   folder, name the upstream and say what you changed in a `NOTICE.md`.
-- Add it to `catalog.yml`: 1 to 3 `categories` from the fixed list (`coding`, `review`,
+- Add it to `catalog.yml`: one `category`, the Workshop category it is shown under
+  (below), 1 to 3 `categories`, its topics, from the fixed list (`coding`, `review`,
   `testing`, `security`, `research`, `writing`, `data`, `devops`, `design`,
   `productivity`, `devices`, `communication`) and up to 8 `tags`, each `a-z`, `0-9` and `-`.
 - Every item names its `author` (shown as "by X"), its `license` (an SPDX id, the one in
@@ -21,12 +22,32 @@ next list; nothing reaches users before that.
 - Skills and agents are text the model reads: they must not tell it to hide what it does,
   bypass the user's approvals or send data out. Content in them is reviewed as code.
 
-## Official and Verified, and other people's names
+## Categories and topics
 
-- The **Official** badge is for work by the Workshop's owner (Duskcode). Anything written
-  by somebody else, a company's published skills included, is **Verified**: checked and
-  signed here, not ours. The badge follows from the author; no file sets it, and
-  `scripts/check-index.py` refuses a list that says otherwise.
+`category` is the item's primary Workshop category: the page draws one shelf per
+category, and a user browses by it. It is one of, in the page's order: `interface`
+(Interfaces), `appearance` (Appearance), `providers` (Providers), `coding` (Coding), `work`
+(Work and teams), `cloud` (Cloud and data), `research` (Docs and research), `safety`
+(Safety), `automation` (Automation), `devices` (Devices), `gpu` (GPU and ML) and `design`
+(Design and media); README.md says what each holds, and `scripts/repo.py` (`TAXONOMY`)
+is where they are kept. `categories` are the item's topics, a finer second filter.
+
+The taxonomy lives in `category`, not in `categories`, because of the clients already
+released: duskcode 0.80 takes any word (`a-z`, `0-9`, `-`, up to 32 characters) in
+`category`, but refuses the whole signed list if any entry's `categories` holds a word
+outside the fixed list of twelve topics. So the topics stay that list, and
+`scripts/check-index.py` checks both: `--repo .` wants a category of the taxonomy for
+every item, and a signed list's `category` must be one of them too (a topic there, from a
+list signed before the taxonomy, is only a warning).
+
+## Verified, and other people's names
+
+- Every item of the signed list shows as **Verified**: checked and signed here. That is
+  work by the Workshop's owner (Duskcode) and anything written by somebody else, a
+  company's published skills included; the author line says whose it is. The list still
+  writes `badge: official` for the owner's own work and `badge: verified` for anybody
+  else's; duskcode shows both badges as "Verified". The badge follows from the author; no
+  file sets it, and `scripts/check-index.py` refuses a list that says otherwise.
 - An item's name, title and cover never carry a company's name (Anthropic, OpenAI, NVIDIA
   and the like) and never suggest that the company made, backs or runs the item here.
   Name it for what it does: "GPU Computing Skills" or "Web Builder Skills", not
@@ -41,7 +62,7 @@ next list; nothing reaches users before that.
 - A plugin that brings a service's models (the `provider` contract) is named for that
   service the same way, such as `openai`; its cover too names what it is for.
 - A connector that runs a release binary (`server.release`) is listed only as the owner's
-  own work, with the Official badge, and only in a format 3 list (`--format=3`), as
+  own work, with `badge: official`, and only in a format 3 list (`--format=3`), as
   `kind: release-connector` ([connectors.md](connectors.md#a-release-binary)).
 - The description of somebody else's work ends with "Not affiliated with or endorsed by
   <author>."
@@ -83,6 +104,7 @@ Optional, and shown as a gallery with the item's details, in the order listed.
 
   ```yaml
   my-pack:
+    category: coding
     categories: [coding, testing]
     tags: [tdd]
     screenshots:
