@@ -123,7 +123,16 @@ fn thread(app: App, id: &str, mut event: Value) {
     if let Some(agent) = agent {
         match kind.as_str() {
             "TurnStarted" | "TurnRunning" | "TurnWaiting" => working(app, &agent, true),
-            "TurnFinished" | "TurnFailed" | "Idle" | "Failed" => working(app, &agent, false),
+            "TurnFinished" | "TurnFailed" | "Idle" | "Failed" => {
+                working(app, &agent, false);
+                // The side tab shows the agent's last words once it is done.
+                if app
+                    .tab
+                    .with_untracked(|tab| tab.as_deref() == Some(agent.as_str()))
+                {
+                    spawn_local(state::agent_messages(app, agent));
+                }
+            }
             _ => {}
         }
         return;
@@ -166,7 +175,22 @@ fn thread(app: App, id: &str, mut event: Value) {
                     })
                 });
             }
+            let run = (
+                body["model"].as_str().map(str::to_owned),
+                body["effort"].as_str().map(str::to_owned),
+            );
+            app.agent_runs.update(|runs| {
+                runs.insert(agent.clone(), run);
+            });
             working(app, &agent, true);
+        }
+        "Pulls" => {
+            let pulls = serde_json::from_value(body.clone()).unwrap_or_default();
+            app.chats.update(|chats| {
+                if let Some(chat) = chats.iter_mut().find(|chat| chat.id == id) {
+                    chat.pulls = pulls;
+                }
+            });
         }
         "Branch" => {
             let branch = serde_json::from_value::<Option<Branch>>(body.clone())
@@ -332,6 +356,11 @@ fn thread(app: App, id: &str, mut event: Value) {
                         last.note("Stopped", false);
                     }
                     last.worked.set(worked);
+                    last.at.set(Some(
+                        body["finished_at"]
+                            .as_i64()
+                            .unwrap_or_else(|| js_sys::Date::now() as i64),
+                    ));
                 }
                 for segment in segments {
                     segment.done.set(true);

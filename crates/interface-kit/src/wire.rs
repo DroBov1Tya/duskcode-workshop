@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 const PROTOCOL: u32 = 46;
 
 /// The host lines the page may send.
-const HOST_OPS: [&str; 3] = ["picture", "open_link", "use"];
+const HOST_OPS: [&str; 5] = ["picture", "open_link", "reveal", "edit", "use"];
 
 /// Who in the page waits for an answer: the document that asked, and its own number.
 #[derive(Clone)]

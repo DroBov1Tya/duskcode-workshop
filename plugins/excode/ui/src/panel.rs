@@ -2,21 +2,49 @@
 //! it made, and the agents it asked. A part with nothing to show is left out.
 
 use interface_ui::{
-    data::base,
+    data::{Chat, base},
     icons::icon,
+    motion::Appear,
     sheets::output_row,
-    state::{App, Sheet, app},
+    state::{self, App, Sheet, app},
 };
 use leptos::prelude::*;
 
 /// How many outputs the card lists; the rest are under Outputs.
 const OUTPUTS: usize = 4;
 
+/// An agent's mark: its own shape and colour, the same each time it is drawn.
+pub fn mark(agent: &Chat) -> impl IntoView + use<> {
+    let seed = agent.id.bytes().fold(7u32, |hash, byte| {
+        hash.wrapping_mul(31).wrapping_add(u32::from(byte))
+    });
+    let glyph = ["glyph0", "glyph1", "glyph2", "glyph3", "glyph4", "glyph5"][(seed % 6) as usize];
+    view! { <span class=format!("agent-mark hue{}", (seed / 6) % 6)>{icon(glyph)}</span> }
+}
+
+/// What an agent goes by: its name, else its task.
+pub fn agent_name(agent: &Chat) -> String {
+    agent
+        .name
+        .clone()
+        .or_else(|| agent.title.clone())
+        .or_else(|| agent.agent.clone())
+        .unwrap_or_else(|| "Agent".to_owned())
+}
+
 #[component]
 pub fn Panel() -> impl IntoView {
     let app = app();
+    let shown = move || app.panel.get() && !app.tab_open.get() && app.current().is_some();
+    view! {
+        <Appear when=Signal::derive(shown) motion="pop">{card}</Appear>
+    }
+}
+
+fn card() -> impl IntoView {
+    let app = app();
     move || {
-        let chat = app.current().filter(|_| app.panel.get())?;
+        let chat = app.current()?;
         let changes = changes(
             app,
             chat.project.clone(),
@@ -77,37 +105,27 @@ fn changes(app: App, folder: Option<String>, branch: Option<String>) -> Option<i
     })
 }
 
-/// The agents the thread asked: a mark each, and how many are done.
+/// The agents the thread asked, each with its mark and name; a click opens its thread.
 fn agents(app: App) -> Option<impl IntoView> {
     let agents = app.agents();
     if agents.is_empty() {
         return None;
     }
-    let working = app.working.with(|working| {
-        agents
-            .iter()
-            .filter(|agent| working.contains(&agent.id))
-            .count()
-    });
-    let done = agents.len() - working;
-    let said = match (working, done) {
-        (0, done) => format!("{done} done"),
-        (working, 0) => format!("{working} at work"),
-        (working, done) => format!("{working} at work, {done} done"),
-    };
     Some(view! {
         <section>
             <div class="panel-head"><span>"Subagents"</span></div>
-            <div class="panel-row agents">
-                {agents.into_iter().enumerate().map(|(at, agent)| {
-                    let title = match (agent.name, agent.title) {
-                        (Some(name), Some(task)) => format!("{name}: {task}"),
-                        (name, task) => name.or(task).unwrap_or_default(),
-                    };
-                    view! { <span class=format!("agent hue{}", at % 6) title=title></span> }
-                }).collect_view()}
-                <span class="panel-name">{said}</span>
-            </div>
+            {agents.into_iter().map(|agent| {
+                let id = agent.id.clone();
+                let at_work = app.working.with(|working| working.contains(&agent.id));
+                view! {
+                    <button class="panel-row" title=agent.title.clone().unwrap_or_default()
+                        on:click=move |_| state::show_agent(app, id.clone())>
+                        {mark(&agent)}
+                        <span class="panel-name">{agent_name(&agent)}</span>
+                        {at_work.then(|| view! { <span class="spinner" title="At work"></span> })}
+                    </button>
+                }
+            }).collect_view()}
         </section>
     })
 }

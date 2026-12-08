@@ -54,10 +54,49 @@ pub fn icon(name: &'static str) -> impl IntoView {
         "memory" => "M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM10 7v3l2 2",
         "server" => "M4 5h12v4H4zM4 11h12v4H4zM7 7h.01M7 13h.01",
         "diff" => "M5 3.5h7l3.5 3.5v9.5H5zM8 9h4M10 7v4M8 13.5h4",
+        "globe" => {
+            "M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM3 10h14M10 3c-2 2-2.8 4.4-2.8 7s.8 5 2.8 7M10 3c2 2 2.8 4.4 2.8 7s-.8 5-2.8 7"
+        }
+        "bolt" => "M11 3 5 11h5l-1 6 6-8h-5z",
+        "arrow" => "M4 10h12M11 5l5 5-5 5",
+        "verified" => {
+            "M10 2.8l1.7 1.3 2.1-.2.6 2 1.8 1.1-.6 2 .9 1.9-1.6 1.4-.2 2.1-2.1.3L10 17.2l-1.7-1.3-2.1.3-.4-2.1-1.6-1.4.9-1.9-.6-2 1.8-1.1.6-2 2.1.2zM7.3 10l1.9 1.9 3.6-3.8"
+        }
+        "square" => "M6 6h8v8H6z",
+        "diamonds" => "M7 5.5 11.5 10 7 14.5 2.5 10zM12.5 5.5 17 10l-4.5 4.5",
+        "terminal" => {
+            "M3.5 5A1.5 1.5 0 0 1 5 3.5h10A1.5 1.5 0 0 1 16.5 5v10a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 15zM7 8l2.5 2L7 12M11 12.5h2.5"
+        }
+        "repo" => {
+            "M5 15.5V5A1.5 1.5 0 0 1 6.5 3.5H15v10H6.5A1.5 1.5 0 0 0 5 15a1.5 1.5 0 0 0 1.5 1.5H15"
+        }
+        "note" => {
+            "M5 3.5h10A1.5 1.5 0 0 1 16.5 5v6.5l-5 5H5A1.5 1.5 0 0 1 3.5 15V5A1.5 1.5 0 0 1 5 3.5zM16.5 11.5h-3.5a1.5 1.5 0 0 0-1.5 1.5v3.5"
+        }
+        "brain" => {
+            "M10 4.5v11M10 4.5A2.5 2.5 0 0 0 5.6 5.3 2.5 2.5 0 0 0 4 9.6a2.5 2.5 0 0 0 1 4.3 2.5 2.5 0 0 0 5 1.6M10 4.5a2.5 2.5 0 0 1 4.4.8A2.5 2.5 0 0 1 16 9.6a2.5 2.5 0 0 1-1 4.3 2.5 2.5 0 0 1-5 1.6"
+        }
+        "plug2" => "M8 3v3M12 3v3M6 6h8v3a4 4 0 0 1-8 0zM10 13v4",
+        "pr" => {
+            "M6 4.5v11M6 4.5a1.5 1.5 0 1 0 0-.01M14 15.5v-7a3 3 0 0 0-3-3H9M10.5 4 9 5.5 10.5 7M14 15.5a1.5 1.5 0 1 0 0 .01"
+        }
+        "expand" => "M11.5 4H16v4.5M8.5 16H4v-4.5M16 4l-5 5M4 16l5-5",
+        "sliders" => "M4 6h12M4 10h12M4 14h12M8 4.5v3M13 8.5v3M7 12.5v3",
+        "lines" => "M4 6h12M6.5 10h7M9 14h2",
+        // The agents' own marks: shapes that tell them apart at a glance.
+        "glyph0" => "M5 4h10l-4 6 4 6H5l4-6z",
+        "glyph1" => "M7.5 4l-1 12M13.5 4l-1 12M4.5 8h12M3.5 12h12",
+        "glyph2" => {
+            "M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM3 10h14M10 3c-2 2-2.8 4.4-2.8 7s.8 5 2.8 7M10 3c2 2 2.8 4.4 2.8 7s-.8 5-2.8 7"
+        }
+        "glyph3" => "M10 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z",
+        "glyph4" => "M10 3 17 15H3zM10 8.5v2.5",
+        "glyph5" => "M4 4h5v5H4zM11 11h5v5h-5zM11 4h5v5h-5zM4 11h5v5H4z",
         _ => "M10 10h.01",
     };
+    let solid = matches!(name, "stop" | "square");
     view! {
-        <svg class="icon" class:solid=name == "stop" class:dots=name == "more" viewBox="0 0 20 20" aria-hidden="true">
+        <svg class="icon" class:solid=solid class:dots=name == "more" viewBox="0 0 20 20" aria-hidden="true">
             <path d=path/>
         </svg>
     }

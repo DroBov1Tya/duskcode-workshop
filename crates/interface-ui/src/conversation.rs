@@ -10,7 +10,8 @@ use wasm_bindgen::JsCast;
 
 use crate::{
     data::{
-        Approval, Edit, Question, Row, RowKind, Segment, Tool, lasted, step_label, summary, typed,
+        Approval, Edit, Question, Row, RowKind, Segment, Tool, ago_words, lasted, step_label,
+        summary, typed,
     },
     host,
     icons::icon,
@@ -67,6 +68,10 @@ fn clicked(event: web_sys::MouseEvent) {
     };
     if let Ok(Some(link)) = target.closest("a") {
         event.prevent_default();
+        if let Some(path) = link.get_attribute("data-file") {
+            state::open_file(app(), path);
+            return;
+        }
         let url = link.get_attribute("href").unwrap_or_default();
         if url.starts_with("https://") || url.starts_with("http://") {
             leptos::task::spawn_local(async move {
@@ -147,6 +152,32 @@ pub fn Conversation(fold: Fold) -> impl IntoView {
                         </span>
                     </div>
                 })}
+                {move || {
+                    let agents = app.agents_working();
+                    (agents > 0).then(|| view! {
+                        <div class="agents-working">
+                            {format!("{agents} subagent{} working", if agents == 1 { "" } else { "s" })}
+                        </div>
+                    })
+                }}
+            </div>
+        </div>
+    }
+}
+
+/// An agent's own thread, read-only, as the side tab shows it.
+#[component]
+pub fn Transcript(fold: Fold) -> impl IntoView {
+    let app = app();
+    view! {
+        <div class="scroll transcript" on:click=clicked>
+            <div class="column">
+                <For each=move || app.tab_segments.get() key=|segment| segment.id let:segment>
+                    <SegmentView segment fold/>
+                </For>
+                {move || app.tab_segments.with(Vec::is_empty).then(|| view! {
+                    <div class="activity"><span class="shimmer">"Reading the agent's thread"</span></div>
+                })}
             </div>
         </div>
     }
@@ -192,11 +223,14 @@ fn ApprovalCard(approval: Approval) -> impl IntoView {
                 <pre class="wish">{approval.steps.join("\n")}</pre>
             })}
             {approval.diff.clone().map(|diff| diff_view(&diff))}
+            {approval.session.clone().map(|covers| view! {
+                <div class="card-note">"For this session, allowing covers "<code>{covers}</code></div>
+            })}
             <div class="card-actions">
                 <button class="plain" on:click=move |_| state::decide(app, deny.clone(), "Deny")>"Deny"</button>
                 {approval.session.clone().map(|covers| view! {
-                    <button class="plain" on:click=move |_| state::decide(app, session.clone(), "Session")>
-                        {format!("Allow for this session: {covers}")}
+                    <button class="plain" title=covers on:click=move |_| state::decide(app, session.clone(), "Session")>
+                        "Allow for this session"
                     </button>
                 })}
                 <button class="primary" on:click=move |_| state::decide(app, once.clone(), "Once")>"Allow once"</button>
@@ -274,6 +308,7 @@ fn SegmentView(segment: Segment, fold: Fold) -> impl IntoView {
         rows,
         done,
         worked,
+        at: segment_at,
         open,
         ..
     } = segment;
@@ -318,9 +353,9 @@ fn SegmentView(segment: Segment, fold: Fold) -> impl IntoView {
             })
         }
     };
-    // Under a finished answer: copy it as it was written.
+    // Under a finished answer: copy it as it was written, and when it came.
     let actions = {
-        let (done, rows) = (done.clone(), rows.clone());
+        let (done, rows, at) = (done.clone(), rows.clone(), segment_at);
         move || {
             let answer = rows.with(|rows| match rows.last() {
                 Some(Row {
@@ -336,9 +371,14 @@ fn SegmentView(segment: Segment, fold: Fold) -> impl IntoView {
                         <button class="ghost small" title="Copy" on:click=move |_| {
                             copy_text(&text.get_untracked());
                             copied.set(true);
+                            set_timeout(move || { let _ = copied.try_set(false); }, std::time::Duration::from_millis(1600));
                         }>
                             {move || if copied.get() { icon("check").into_any() } else { icon("copy").into_any() }}
                         </button>
+                        {at.get().map(|at| {
+                            let app = app();
+                            view! { <span class="answer-time">{move || ago_words(at, app.now.get())}</span> }
+                        })}
                     </div>
                 }
             })

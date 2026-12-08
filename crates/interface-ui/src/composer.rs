@@ -8,9 +8,10 @@ use wasm_bindgen::JsCast;
 use wasm_bindgen_futures::JsFuture;
 
 use crate::{
-    data::{EFFORTS, MODES, effort_title, mode_title},
+    data::{EFFORTS, LEVELS, MODES, effort_title, mode_title},
     host,
     icons::icon,
+    motion::Appear,
     state::{self, App, app},
 };
 
@@ -252,8 +253,8 @@ pub fn Shade() -> impl IntoView {
 fn pick(
     app: App,
     name: &'static str,
-    label: impl Fn() -> String + Send + 'static,
-    menu: impl Fn() -> AnyView + Send + 'static,
+    label: impl Fn() -> String + Send + Sync + 'static,
+    menu: impl Fn() -> AnyView + Send + Sync + 'static,
 ) -> impl IntoView {
     view! {
         <div class=format!("pick {name}")>
@@ -261,13 +262,19 @@ fn pick(
                 app.menu.update(|open| *open = if *open == name { "" } else { name });
             }>
                 <span>{label}</span>
+                {icon("down")}
             </button>
-            {move || (app.menu.get() == name).then(&menu)}
+            <Appear when=Signal::derive(move || app.menu.get() == name) motion="pop">{menu()}</Appear>
         </div>
     }
 }
 
-fn item(title: String, about: String, chosen: bool, choose: impl Fn() + 'static) -> AnyView {
+fn item(
+    title: String,
+    about: String,
+    chosen: bool,
+    choose: impl Fn() + Send + Sync + 'static,
+) -> AnyView {
     view! {
         <button class="item" on:click=move |_| choose()>
             <span class="item-text">
@@ -326,42 +333,17 @@ pub fn ModePick(#[prop(optional)] right: bool) -> impl IntoView {
 #[component]
 pub fn EffortPick(#[prop(optional)] right: bool) -> impl IntoView {
     let app = app();
-    // A chat that told its model also told its effort; before that the default shows.
-    let current = move || {
-        if app.model.with(Option::is_some) {
-            app.effort.get()
-        } else {
-            app.status.with(|status| status.effort.clone())
-        }
-        .unwrap_or_else(|| "default".to_owned())
-    };
-    let choose = move |level: &'static str| {
-        app.menu.set("");
-        let id = app.open.get_untracked();
-        spawn_local(async move {
-            let set = json!({ "Command": { "Effort": { "level": level, "thread_id": id } } });
-            match host::request_for(set, "Answer").await {
-                Ok(answer) => {
-                    if id.is_some() {
-                        app.effort
-                            .set(answer["Effort"]["current"].as_str().map(str::to_owned));
-                    }
-                }
-                Err(error) => app.fail(error),
-            }
-        });
-    };
     pick(
         app,
         "effort",
-        move || effort_title(&current()),
+        move || effort_title(&current_effort(app)),
         move || {
-            let now = current();
+            let now = current_effort(app);
             view! {
             <div class="menu" class:right=right>
                 <div class="menu-title">"Reasoning effort"</div>
                 {EFFORTS.iter().map(|level| {
-                    item(effort_title(level), String::new(), now == *level, move || choose(level))
+                    item(effort_title(level), String::new(), now == *level, move || choose_effort(app, level, true))
                 }).collect_view()}
             </div>
         }
@@ -370,26 +352,32 @@ pub fn EffortPick(#[prop(optional)] right: bool) -> impl IntoView {
     )
 }
 
-/// The model the thread talks to, from the providers that are on.
-#[component]
-pub fn ModelPick() -> impl IntoView {
-    let app = app();
-    // Each provider with its models; none until the menu first opens.
-    let providers = RwSignal::new(None::<Vec<(String, Result<Vec<String>, String>)>>);
-    let filter = RwSignal::new(String::new());
-    let current = move || {
-        app.model
-            .get()
-            .or_else(|| app.status.with(|status| status.model.clone()))
-    };
-    let label = move || match current() {
+/// Each provider with its models, as the model menu lists them.
+type Providers = RwSignal<Option<Vec<(String, Result<Vec<String>, String>)>>>;
+
+/// The model the thread talks to now, as `provider/model`.
+fn current_model(app: App) -> Option<String> {
+    app.model
+        .get()
+        .or_else(|| app.status.with(|status| status.model.clone()))
+}
+
+/// A model's own name, without its provider.
+fn model_name(model: Option<String>) -> String {
+    match model {
         Some(model) => model
             .split_once('/')
             .map_or(model.clone(), |(_, name)| name.to_owned()),
         None => "No model".to_owned(),
-    };
+    }
+}
+
+/// The providers' models, read again each time the menu `name` opens.
+fn providers_for(app: App, name: &'static str) -> (Providers, RwSignal<String>) {
+    let providers: Providers = RwSignal::new(None);
+    let filter = RwSignal::new(String::new());
     Effect::new(move |_| {
-        if app.menu.get() != "model" {
+        if app.menu.get() != name {
             return;
         }
         filter.set(String::new());
@@ -402,60 +390,203 @@ pub fn ModelPick() -> impl IntoView {
             }
         });
     });
-    let choose = move |model: String| {
-        app.menu.set("");
-        let id = app.open.get_untracked();
-        spawn_local(async move {
-            let set = json!({ "Command": { "Model": { "name": model, "thread_id": id } } });
-            match host::request_for(set, "Answer").await {
-                Ok(answer) => {
-                    if id.is_some() {
-                        app.model
-                            .set(answer["ModelSwitched"]["name"].as_str().map(str::to_owned));
-                    }
+    (providers, filter)
+}
+
+fn choose_model(app: App, model: String) {
+    app.menu.set("");
+    let id = app.open.get_untracked();
+    spawn_local(async move {
+        let set = json!({ "Command": { "Model": { "name": model, "thread_id": id } } });
+        match host::request_for(set, "Answer").await {
+            Ok(answer) => {
+                if id.is_some() {
+                    app.model
+                        .set(answer["ModelSwitched"]["name"].as_str().map(str::to_owned));
                 }
-                Err(error) => app.fail(error),
             }
-        });
+            Err(error) => app.fail(error),
+        }
+    });
+}
+
+/// The menu of models: a filter, then each provider, folded or not, with its models.
+fn model_menu(app: App, providers: Providers, filter: RwSignal<String>) -> AnyView {
+    view! {
+        <div class="menu wide right models">
+            <input
+                class="menu-filter"
+                placeholder="Find a model"
+                autofocus
+                prop:value=move || filter.get()
+                on:input=move |event| filter.set(event_target_value(&event))
+            />
+            <div class="menu-scroll">
+                {move || {
+                    let wanted = filter.get().to_lowercase();
+                    let now = current_model(app);
+                    match providers.get() {
+                        None => view! { <div class="none">"Asking the providers"</div> }.into_any(),
+                        Some(providers) => providers.into_iter().map(|(provider, models)| {
+                            let (named, folded) = (provider.clone(), provider.clone());
+                            // While a filter is written every provider shows what matches.
+                            let shut = move || wanted_empty(filter) && app.providers.with(|set| set.contains(&folded));
+                            let count = models.as_ref().map_or(0, Vec::len);
+                            view! {
+                                <button class="menu-title fold" class:shut=shut.clone() on:click=move |_| {
+                                    app.providers.update(|set| {
+                                        if !set.remove(&named) {
+                                            set.insert(named.clone());
+                                        }
+                                    });
+                                    app.keep("providers", json!(app.providers.get_untracked()));
+                                }>
+                                    {icon("right")}
+                                    <span>{provider.clone()}</span>
+                                    <span class="grow"></span>
+                                    <small>{count}</small>
+                                </button>
+                                <div class="folds" class:shut=shut>
+                                    <div class="folds-inner">
+                                        {match models {
+                                            Err(error) => view! { <div class="none">{error}</div> }.into_any(),
+                                            Ok(models) => models.into_iter()
+                                                .filter(|model| model.to_lowercase().contains(&wanted))
+                                                .map(|model| {
+                                                    let full = format!("{provider}/{model}");
+                                                    let chosen = now.as_deref() == Some(full.as_str());
+                                                    item(model, String::new(), chosen, move || choose_model(app, full.clone()))
+                                                })
+                                                .collect_view()
+                                                .into_any(),
+                                        }}
+                                    </div>
+                                </div>
+                            }
+                        }).collect_view().into_any(),
+                    }
+                }}
+            </div>
+        </div>
+    }
+    .into_any()
+}
+
+fn wanted_empty(filter: RwSignal<String>) -> bool {
+    filter.with(|wanted| wanted.trim().is_empty())
+}
+
+/// The model the thread talks to, from the providers that are on.
+#[component]
+pub fn ModelPick() -> impl IntoView {
+    let app = app();
+    let (providers, filter) = providers_for(app, "model");
+    pick(
+        app,
+        "model",
+        move || model_name(current_model(app)),
+        move || model_menu(app, providers, filter),
+    )
+}
+
+/// The effort the open thread or new threads reason at; none is the default.
+fn current_effort(app: App) -> String {
+    // A chat that told its model also told its effort; before that the default shows.
+    if app.model.with(Option::is_some) {
+        app.effort.get()
+    } else {
+        app.status.with(|status| status.effort.clone())
+    }
+    .unwrap_or_else(|| "default".to_owned())
+}
+
+fn choose_effort(app: App, level: &'static str, close: bool) {
+    if close {
+        app.menu.set("");
+    }
+    let id = app.open.get_untracked();
+    spawn_local(async move {
+        let set = json!({ "Command": { "Effort": { "level": level, "thread_id": id } } });
+        match host::request_for(set, "Answer").await {
+            Ok(answer) => {
+                let now = answer["Effort"]["current"].as_str().map(str::to_owned);
+                if id.is_some() {
+                    app.effort.set(now);
+                } else {
+                    app.status.update(|status| status.effort = now);
+                }
+            }
+            Err(error) => app.fail(error),
+        }
+    });
+}
+
+/// The model and how hard it reasons in one chip; it opens a popover with the model's
+/// name and a slider of effort levels, whose header leads to the list of models.
+#[component]
+pub fn ModelEffort() -> impl IntoView {
+    let app = app();
+    let (providers, filter) = providers_for(app, "model");
+    let label = move || {
+        let effort = current_effort(app);
+        let effort = if effort == "default" {
+            String::new()
+        } else {
+            effort_title(&effort)
+        };
+        (model_name(current_model(app)), effort)
     };
-    pick(app, "model", label, move || {
+    let at = move || {
+        let effort = current_effort(app);
+        LEVELS.iter().position(|level| *level == effort)
+    };
+    let slider = move || {
+        let stops = LEVELS.len() - 1;
+        let at = at();
+        let fill = at.map_or(0.0, |at| at as f64 / stops as f64);
         view! {
-            <div class="menu wide right">
-                <input
-                    class="menu-filter"
-                    placeholder="Find a model"
-                    autofocus
-                    prop:value=move || filter.get()
-                    on:input=move |event| filter.set(event_target_value(&event))
-                />
-                <div class="menu-scroll">
-                    {move || {
-                        let wanted = filter.get().to_lowercase();
-                        let now = current();
-                        match providers.get() {
-                            None => view! { <div class="none">"Asking the providers"</div> }.into_any(),
-                            Some(providers) => providers.into_iter().map(|(provider, models)| view! {
-                                <div class="menu-title">{provider.clone()}</div>
-                                {match models {
-                                    Err(error) => view! { <div class="none">{error}</div> }.into_any(),
-                                    Ok(models) => models.into_iter()
-                                        .filter(|model| model.to_lowercase().contains(&wanted))
-                                        .map(|model| {
-                                            let full = format!("{provider}/{model}");
-                                            let chosen = now.as_deref() == Some(full.as_str());
-                                            item(model, String::new(), chosen, move || choose(full.clone()))
-                                        })
-                                        .collect_view()
-                                        .into_any(),
-                                }}
-                            }).collect_view().into_any(),
-                        }
-                    }}
-                </div>
+            <div class="slider" class:unset=at.is_none() style=format!("--f: {fill:.4}")>
+                <div class="slider-fill"></div>
+                {LEVELS.iter().enumerate().map(|(stop, level)| view! {
+                    <button
+                        class="slider-stop"
+                        class:passed=move || at.is_some_and(|at| stop <= at)
+                        style=format!("--p: {:.4}", stop as f64 / stops as f64)
+                        title=effort_title(level)
+                        on:click=move |_| choose_effort(app, level, false)
+                    ><span></span></button>
+                }).collect_view()}
+                <div class="slider-knob"></div>
             </div>
         }
-        .into_any()
-    })
+    };
+    view! {
+        <div class="pick effort-pick">
+            <button class="chip model-effort" class:on=move || matches!(app.menu.get(), "effort" | "model")
+                on:click=move |_| app.menu.update(|open| *open = if open.is_empty() { "effort" } else { "" })>
+                <span class="chip-model">{move || label().0}</span>
+                <span class="chip-effort">{move || label().1}</span>
+            </button>
+            <Appear when=Signal::derive(move || app.menu.get() == "effort") motion="pop">
+                <div class="menu popover right effort-popover">
+                    <button class="popover-head" title="Choose the model" on:click=move |_| app.menu.set("model")>
+                        {icon("bolt")}
+                        <span class="popover-model">{move || label().0}</span>
+                        <span class="popover-effort">{move || effort_title(&current_effort(app))}</span>
+                        {icon("right")}
+                    </button>
+                    {slider}
+                    <div class="popover-foot">
+                        <span>{move || if current_effort(app) == "default" { "The provider's default" } else { "" }}</span>
+                        <button class="link-button" on:click=move |_| choose_effort(app, "default", false)>"Use default"</button>
+                    </div>
+                </div>
+            </Appear>
+            <Appear when=Signal::derive(move || app.menu.get() == "model") motion="pop">
+                {move || model_menu(app, providers, filter)}
+            </Appear>
+        </div>
+    }
 }
 
 /// The providers that are on, each with the models it lists or why it lists none.

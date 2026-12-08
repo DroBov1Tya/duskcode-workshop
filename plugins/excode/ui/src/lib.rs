@@ -5,6 +5,7 @@
 
 mod panel;
 mod sidebar;
+mod tab;
 mod thread;
 
 use interface_ui::{composer::Shade, sheets::Sheets, state::app};
