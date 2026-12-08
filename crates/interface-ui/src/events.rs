@@ -5,6 +5,7 @@ use leptos::{prelude::*, task::spawn_local};
 use serde_json::Value;
 
 use crate::{
+    context::Context,
     conversation::to_bottom,
     data::{
         Approval, Branch, Call, Chat, Message, Question, RowKind, Segment, Status, step_label,
@@ -222,16 +223,15 @@ fn thread(app: App, id: &str, mut event: Value) {
         "Tokens" => {
             let (total, limit) = (body["tokens"]["context"].as_u64(), body["limit"].as_u64());
             if let (Some(total), Some(limit)) = (total, limit) {
-                app.context.update(|context| {
-                    let context = context.get_or_insert_default();
-                    context.total = total;
-                    context.limit = limit;
-                });
+                app.context
+                    .update(|context| Context::observe(context, total, limit));
             }
         }
         "ModelSelected" => {
             app.model.set(body["name"].as_str().map(str::to_owned));
             app.effort.set(body["effort"].as_str().map(str::to_owned));
+            // Another model has a window of its own: read how full the chat is of it.
+            spawn_local(state::read_context(app, id.to_owned()));
         }
         "UserMessage" => {
             let Ok(message) = serde_json::from_value::<Message>(body) else {

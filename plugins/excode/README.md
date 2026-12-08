@@ -18,8 +18,11 @@ macOS only for now.
 ## What it does
 
 - The rail: a new thread, the outputs, the plugins, a menu of the rest; at its foot a
-  ring of how much of the current model's limits is used, which opens their windows
-  and when each empties, and the settings.
+  ring of how full the open chat's context is (it turns amber near the point where the
+  chat compacts itself and red at it), which opens the context's details (percent and
+  tokens used, the bar, the auto-compact point, what each part takes) and, below them,
+  the provider's own limits (rate and plan windows, and when each empties), and the
+  settings.
 - The list: a new chat, search by title, only the threads at work, waiting or unread;
   projects with their threads (at work, unread, waiting for a yes, on a branch of their
   own), add a project from a folder, then the recent threads in no project. Back and

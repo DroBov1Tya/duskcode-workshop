@@ -315,29 +315,7 @@ pub struct Output {
     pub bytes: u64,
 }
 
-/// How full the open thread's context is, and what of it is the user's instructions and
-/// memory.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Context {
-    pub total: u64,
-    pub limit: u64,
-    /// What each kind of content takes, largest first.
-    pub categories: Vec<(String, u64)>,
-    /// The system prompt's parts, by their first line.
-    pub instructions: Vec<String>,
-    /// The memory files the agent reads.
-    pub memory: Vec<String>,
-}
-
-impl Context {
-    /// The share of the limit in use, 0 to 100.
-    pub fn percent(&self) -> u64 {
-        (self.total * 100)
-            .checked_div(self.limit)
-            .unwrap_or(0)
-            .min(100)
-    }
-}
+pub use crate::context::Context;
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
 #[serde(default)]

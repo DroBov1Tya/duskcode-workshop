@@ -1,5 +1,5 @@
 name: crabby
-version: 0.2.0
+version: 0.2.1
 description: "Crabby, a desktop interface for Dusk Code whose look follows Anthropic's Claude desktop app: your projects and threads in a list, one centred conversation with its steps folded into a line, a one-line message box, and a panel of the thread's environment, connectors, outputs and changes."
 # Its window is the system's web view. Linux waits until WebKitGTK is proven under Landlock.
 platforms: [macos]

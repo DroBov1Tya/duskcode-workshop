@@ -635,6 +635,20 @@ button.panel-row:hover {
   stroke: var(--warn);
 }
 
+.ring-used.full {
+  stroke: var(--bad);
+}
+
+.context-details {
+  padding: 4px 9px 8px;
+}
+
+.limits .menu-title:not(:first-child) {
+  margin-top: 6px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
 .rail-avatar {
   display: flex;
   align-items: center;
