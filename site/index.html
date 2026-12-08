@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mwZUr0K24q2yZp8VoxKM0y3IbQM2qxGWrLy6KWDRuoE='; style-src 'sha256-wZ1I/DDdkcOHbIZ4OBOqcFYAAH73bstZ7yeWsk5SJoc='; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JT0zB3STWjaZtf4x3GyXWCEIwx2zW4pKq1ZcEmhupC8='; style-src 'sha256-+6YkKeD+O7lVSxDQvbk3klz8coCEvG82zb9U+vIhoa8='; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>duskcode Workshop</title>
 <meta name="description" content="Plugins, skills, packs and agents for duskcode, checked and signed. Install them from Plugins, Workshop in the app.">
@@ -121,20 +121,17 @@ h1 .front { position: relative; z-index: 2; }
 .group h2 { margin: 0; font: 500 clamp(26px, 3vw, 36px)/1.1 var(--display); letter-spacing: -.015em; }
 .group header p { margin: 0 0 0 auto; color: var(--muted); font-size: 14px; }
 .tier { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; white-space: nowrap; }
-.t-official { color: var(--ember); }
 .t-verified { color: var(--green); }
 .t-community { color: var(--muted); }
 
 /* A shelf of covers: the picture is the tile, the words sit under it with no box. */
 .items { display: grid; gap: 34px 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 232px), 1fr)); }
-.official .items { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
 .card { position: relative; min-width: 0; }
 .frame { aspect-ratio: 40 / 21; border-radius: 6px; overflow: hidden; background: var(--raised); box-shadow: 0 0 0 1px var(--line); }
 .frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .card:hover .frame { box-shadow: 0 0 0 1px var(--ember); }
 .ph { width: 100%; height: 100%; display: grid; place-items: center; color: rgba(143,142,168,.6); }
 .card h3 { margin: 12px 0 0; font: 600 16px/1.3 var(--sans); }
-.official .card h3 { font-size: 18px; }
 .open {
   display: block; max-width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit;
   text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -144,6 +141,7 @@ h1 .front { position: relative; z-index: 2; }
 .open:focus-visible { outline: none; }
 .open:focus-visible::after { outline: 2px solid var(--ember); outline-offset: 0; }
 .by { margin: 1px 0 0; color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin: 6px 0 0; color: var(--soft); font-size: 13px; }
 .desc {
   margin: 8px 0 0; color: var(--soft); font-size: 14px; line-height: 1.45; overflow: hidden;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow-wrap: anywhere;
@@ -224,6 +222,8 @@ footer .links { margin-left: auto; display: flex; gap: 22px; }
         <div class="set" id="chips" role="group" aria-labelledby="kind-title"></div>
         <h2 id="cat-title">Category</h2>
         <div class="set" id="cats" role="group" aria-labelledby="cat-title"></div>
+        <h2 id="topic-title">Topic</h2>
+        <div class="set" id="topics" role="group" aria-labelledby="topic-title"></div>
       </div>
       <div class="install" role="group" aria-labelledby="install-title">
         <h2 id="install-title">To install one</h2>
@@ -236,7 +236,7 @@ footer .links { margin-left: auto; display: flex; gap: 22px; }
     </div>
     <section class="results" aria-label="Items">
       <div class="tools">
-        <label class="search" hidden><input id="search" type="search" placeholder="Search by name, author or tag" autocomplete="off" aria-label="Search the Workshop"></label>
+        <label class="search" hidden><input id="search" type="search" placeholder="Search by name, author, category or tag" autocomplete="off" aria-label="Search the Workshop"></label>
         <p class="count" id="count" aria-live="polite"></p>
       </div>
       <div id="items"></div>
@@ -259,7 +259,7 @@ footer .links { margin-left: auto; display: flex; gap: 22px; }
 
 <footer>
   <div class="wrap">
-    <p>Official is work by duskcode. Verified is somebody else's work, checked and signed here. Other companies' names say only what an item works with; duskcode is not affiliated with or endorsed by them.</p>
+    <p>Verified is work checked and signed here, duskcode's own or somebody else's; each item says whose it is. Other companies' names say only what an item works with; duskcode is not affiliated with or endorsed by them.</p>
     <p>MIT. No trackers, no third-party scripts or fonts.</p>
     <div class="links">
       <a href="https://github.com/DroBov1Tya/duskcode-workshop">Source</a>
@@ -324,13 +324,12 @@ var CLIENTS = { gui: 'Desktop', tui: 'Terminal', web: 'Browser' };
 var KINDS = { plugin: 'Plugin', pack: 'Pack', skill: 'Skill', agent: 'Agent', connector: 'Connector' };
 var FORMATS = [1, 2, 3];
 var COVER = /^covers\/[A-Za-z0-9._-]+\.(webp|png)$/;
-// "Official" is true only for the list this address serves: the one signed with the key
-// built into duskcode. A copy of the page on another host serves another list.
+// Items are Verified only on the page of the list this address serves: the one signed with
+// the key built into duskcode. A copy of the page on another host serves another list.
 var OFFICIAL_PAGE = 'https://drobov1tya.github.io/duskcode-workshop/';
 var SVG = 'http://www.w3.org/2000/svg';
 // Constant glyphs, 16 px tier marks and 40 px placeholders: [viewBox size, filled, path].
 var GLYPHS = {
-  official: [16, true, 'M8 1 2.5 3v4.6c0 3.2 2.2 6 5.5 7.4 3.3-1.4 5.5-4.2 5.5-7.4V3L8 1Zm-.8 9.6L4.6 8l1-1 1.6 1.6 3.3-3.3 1 1-4.3 4.3Z'],
   community: [16, false, 'M6 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM1.5 13.5c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4M10.5 3.2a2.5 2.5 0 0 1 0 4.6M12 9.8c1.5.5 2.5 1.8 2.5 3.7'],
   plugin: [40, false, 'M15 6h10v7h7v10h-5a4 4 0 1 0 0 8h5v3H8V13h7V6Z'],
   pack: [40, false, 'M6 13 20 6l14 7-14 7L6 13Zm0 7 14 7 14-7M6 27l14 7 14-7'],
@@ -339,7 +338,7 @@ var GLYPHS = {
   verified: [16, false, 'M8 1 2.5 3v4.6c0 3.2 2.2 6 5.5 7.4 3.3-1.4 5.5-4.2 5.5-7.4V3L8 1ZM5.2 8l1.8 1.8L10.8 6'],
   agent: [40, false, 'M20 8a6 6 0 1 1 0 12 6 6 0 0 1 0-12ZM8 34c0-7 5.4-11 12-11s12 4 12 11']
 };
-var TIERS = { official: 'Official', verified: 'Verified', community: 'Community' };
+var TIERS = { verified: 'Verified', community: 'Community' };
 var listTier = tierFor(location.origin + location.pathname);
 var all = [];
 var returnTo = null;
@@ -391,11 +390,11 @@ function kindOf(item) {
   return own(KINDS, item.kind) ? item.kind : 'plugin';
 }
 
-// Official only for the owner's own work in the official list; anything else in it is
-// Verified, so a missing or unknown badge never raises an item.
-function tierOf(item) {
-  if (listTier !== 'official') return 'community';
-  return item.badge === 'official' ? 'official' : 'verified';
+// Everything in the official list is Verified, the owner's own work (badge `official`) and
+// anybody else's (`verified`) alike; the author line says whose it is. A copy of the page
+// elsewhere serves its own list, which is Community whatever its badges say.
+function tierOf() {
+  return listTier === 'official' ? 'verified' : 'community';
 }
 
 function tierMark(item) {
@@ -457,6 +456,10 @@ function card(item) {
   node.appendChild(title);
   var author = typeof item.author === 'string' && item.author ? ', by ' + item.author : '';
   node.appendChild(el('p', 'by', kindLabel(item) + author));
+  var meta = el('p', 'meta');
+  meta.appendChild(tierMark(item));
+  meta.appendChild(el('span', '', catName(item)));
+  node.appendChild(meta);
   node.appendChild(el('p', 'desc', item.description || ''));
   return node;
 }
@@ -513,7 +516,8 @@ function details(item, from) {
   facts.appendChild(el('span', '', kindLabel(item) + (kind === 'pack' ? ' of ' + items.length : '')));
   if (typeof item.author === 'string' && item.author) facts.appendChild(el('span', '', 'by ' + item.author));
   if (typeof item.license === 'string' && item.license) facts.appendChild(el('span', '', item.license));
-  if (catsOf(item).length) facts.appendChild(el('span', '', catsOf(item).map(function (c) { return CATS[c]; }).join(', ')));
+  facts.appendChild(el('span', '', catName(item)));
+  if (catsOf(item).length) facts.appendChild(el('span', '', 'Topics: ' + catsOf(item).map(function (c) { return TOPICS[c]; }).join(', ')));
   sheet.appendChild(facts);
   sheet.appendChild(el('p', '', item.description || ''));
   if (kind === 'plugin') {
@@ -562,20 +566,59 @@ function installStep(name) {
 var SHOW = [['all', 'Everything'], ['plugin', 'Plugins'], ['skills', 'Skills'], ['agent', 'Agents'], ['connector', 'Connectors']];
 var chosen = 'all';
 var chosenCat = 'all';
-var CATS = { coding: 'Coding', review: 'Review', testing: 'Testing', security: 'Security', research: 'Research',
+var chosenTopic = 'all';
+// The Workshop's categories, in the order they are drawn (scripts/repo.py TAXONOMY): an
+// item's one `category`, with what the category holds.
+var TAXONOMY = [
+  ['interface', 'Interfaces', 'Other windows for duskcode: layouts and workbenches.'],
+  ['appearance', 'Appearance', 'Themes, fonts and looks.'],
+  ['providers', 'Providers', 'Models and the services that serve them.'],
+  ['coding', 'Coding', 'Writing, reviewing and testing code.'],
+  ['work', 'Work and teams', 'Docs, tasks, tickets and team chat.'],
+  ['cloud', 'Cloud and data', 'Hosting, databases, payments and monitoring.'],
+  ['research', 'Docs and research', 'Reference docs, the web and models to look things up in.'],
+  ['safety', 'Safety', 'Sandboxes, permissions and security reviews.'],
+  ['automation', 'Automation', 'Remote control, browsers and jobs that run on their own.'],
+  ['devices', 'Devices', 'Simulators and phones beside a chat.'],
+  ['gpu', 'GPU and ML', 'CUDA, kernels and accelerated data.'],
+  ['design', 'Design and media', 'Front ends, art, audio and documents.']
+];
+var CATEGORY = {};
+TAXONOMY.forEach(function (row) { CATEGORY[row[0]] = row; });
+// An item's topics, `categories`: up to three of a fixed list.
+var TOPICS = { coding: 'Coding', review: 'Review', testing: 'Testing', security: 'Security', research: 'Research',
   writing: 'Writing', data: 'Data', devops: 'DevOps', design: 'Design', productivity: 'Productivity',
   devices: 'Devices', communication: 'Communication' };
-// The shelves, in the order they are drawn: whose work an item is comes before what it is.
-var SHELVES = [
-  ['official', 'Made by duskcode', 'Written and kept up by the people who make the app.'],
-  ['verified', 'By others, checked here', 'Somebody else\u2019s work, reviewed and signed into this list.'],
-  ['community', 'On this list', 'A copy of the page on another host serves its own list.']
-];
 
-// Format 3 files an item under up to three categories; format 2 under one.
+// The category an item is drawn under. A list signed before the taxonomy has a topic
+// there, drawn under that topic's name; any other word goes under Other.
+function catOf(p) {
+  var c = p.category;
+  return typeof c === 'string' && (own(CATEGORY, c) || own(TOPICS, c)) ? c : 'other';
+}
+
+function catLabel(c) {
+  var row = own(CATEGORY, c);
+  return row ? row[1] : own(TOPICS, c) || 'Other';
+}
+
+// The category as a card says it: an unknown word as it is, under Other.
+function catName(p) {
+  var c = catOf(p);
+  return c === 'other' && typeof p.category === 'string' && p.category ? p.category : catLabel(c);
+}
+
+// Every category in drawing order: the taxonomy, an old list's topics, then Other.
+function catOrder() {
+  return TAXONOMY.map(function (row) { return row[0]; })
+    .concat(Object.keys(TOPICS).filter(function (c) { return !own(CATEGORY, c); }))
+    .concat(['other']);
+}
+
+// Format 3 files an item under up to three topics; format 2 has only its category.
 function catsOf(p) {
   var list = arr(p.categories).length ? arr(p.categories) : (p.category ? [p.category] : []);
-  return list.filter(function (c) { return own(CATS, c); });
+  return list.filter(function (c) { return own(TOPICS, c); });
 }
 
 function isKind(p, kind) {
@@ -585,7 +628,8 @@ function isKind(p, kind) {
 }
 
 function inChoice(p) {
-  return isKind(p, chosen) && (chosenCat === 'all' || catsOf(p).indexOf(chosenCat) !== -1);
+  return isKind(p, chosen) && (chosenCat === 'all' || catOf(p) === chosenCat)
+    && (chosenTopic === 'all' || catsOf(p).indexOf(chosenTopic) !== -1);
 }
 
 // One row of the index: a name, how many items it holds, pressed when it is the choice.
@@ -599,28 +643,34 @@ function pick(label, count, pressed, choose) {
 }
 
 function drawIndex() {
-  var kinds = document.getElementById('chips'), cats = document.getElementById('cats'), count = {};
+  var kinds = document.getElementById('chips'), cats = document.getElementById('cats');
+  var topics = document.getElementById('topics'), count = {}, topicCount = {};
   kinds.replaceChildren.apply(kinds, SHOW
     .map(function (pair) { return [pair, all.filter(function (p) { return isKind(p, pair[0]); }).length]; })
     .filter(function (row) { return row[1]; })
     .map(function (row) { return pick(row[0][1], row[1], chosen === row[0][0], function () { chosen = row[0][0]; }); }));
-  all.forEach(function (p) { catsOf(p).forEach(function (c) { count[c] = (count[c] || 0) + 1; }); });
-  var rows = [pick('Every category', all.length, chosenCat === 'all', function () { chosenCat = 'all'; })];
-  Object.keys(CATS).filter(function (c) { return count[c]; }).forEach(function (c) {
-    rows.push(pick(CATS[c], count[c], chosenCat === c, function () { chosenCat = c; }));
+  all.forEach(function (p) {
+    count[catOf(p)] = (count[catOf(p)] || 0) + 1;
+    catsOf(p).forEach(function (c) { topicCount[c] = (topicCount[c] || 0) + 1; });
+  });
+  var rows = [pick('All', all.length, chosenCat === 'all', function () { chosenCat = 'all'; })];
+  catOrder().filter(function (c) { return count[c]; }).forEach(function (c) {
+    rows.push(pick(catLabel(c), count[c], chosenCat === c, function () { chosenCat = c; }));
   });
   cats.replaceChildren.apply(cats, rows);
+  var topicRows = [pick('All', all.length, chosenTopic === 'all', function () { chosenTopic = 'all'; })];
+  Object.keys(TOPICS).filter(function (c) { return topicCount[c]; }).forEach(function (c) {
+    topicRows.push(pick(TOPICS[c], topicCount[c], chosenTopic === c, function () { chosenTopic = c; }));
+  });
+  topics.replaceChildren.apply(topics, topicRows);
   document.getElementById('index').hidden = false;
 }
 
-function shelf(row, items) {
-  var group = el('section', 'group ' + row[0]), head = el('header'), grid = el('div', 'items');
-  head.appendChild(el('h2', '', row[1]));
-  var mark = el('span', 'tier t-' + row[0]);
-  mark.appendChild(glyph(row[0]));
-  mark.appendChild(el('span', '', TIERS[row[0]]));
-  head.appendChild(mark);
-  head.appendChild(el('p', '', row[2]));
+// One shelf per category, with what the category holds.
+function shelf(c, items) {
+  var group = el('section', 'group'), head = el('header'), grid = el('div', 'items'), row = own(CATEGORY, c);
+  head.appendChild(el('h2', '', catLabel(c)));
+  if (row) head.appendChild(el('p', '', row[2]));
   group.appendChild(head);
   grid.replaceChildren.apply(grid, items.map(card));
   group.appendChild(grid);
@@ -630,15 +680,16 @@ function shelf(row, items) {
 function show() {
   var words = document.getElementById('search').value.trim().toLowerCase();
   var shown = all.filter(function (p) {
-    var text = [p.name, p.description, p.category, p.author, kindLabel(p)].concat(arr(p.tags)).join(' ');
+    var text = [p.name, p.description, p.category, catName(p), p.author, kindLabel(p)]
+      .concat(arr(p.tags), catsOf(p).map(function (c) { return TOPICS[c]; })).join(' ');
     return inChoice(p) && (!words || text.toLowerCase().indexOf(words) !== -1);
   });
   var box = document.getElementById('items');
-  box.replaceChildren.apply(box, SHELVES
-    .map(function (row) { return [row, shown.filter(function (p) { return tierOf(p) === row[0]; })]; })
+  box.replaceChildren.apply(box, catOrder()
+    .map(function (c) { return [c, shown.filter(function (p) { return catOf(p) === c; })]; })
     .filter(function (pair) { return pair[1].length; })
     .map(function (pair) { return shelf(pair[0], pair[1]); }));
-  if (!shown.length) box.appendChild(el('p', 'empty', all.length ? 'Nothing matches. Clear the search, or pick Everything and Every category.' : 'The list is empty.'));
+  if (!shown.length) box.appendChild(el('p', 'empty', all.length ? 'Nothing matches. Clear the search, or pick Everything and All.' : 'The list is empty.'));
   document.getElementById('count').textContent = shown.length === all.length ? all.length + ' items' : shown.length + ' of ' + all.length + ' items';
 }
 
