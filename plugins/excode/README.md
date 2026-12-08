@@ -32,6 +32,11 @@ macOS only for now.
   command and its output, or what an edit changed as a diff; the finished work folded
   under "Worked for …", and a copy button under the answer. Rename or archive it from
   the "…" menu.
+- The marks by the list's wall, halfway down the conversation: a short line for each of
+  your messages, the ones on screen brighter, a window of them around where you are when
+  there are more than fit. Pointing at them swells the nearest and its neighbours like a
+  lens and shows, in a card beside it, the start of that message and of its answer; a
+  click scrolls the thread to the message.
 - The card beside it: the thread's folder and branch with the lines it changed (a click
   shows every diff), the files it made since it started, and the agents it asked, each
   with its own mark and name. A click on one opens the Subagents tab beside the

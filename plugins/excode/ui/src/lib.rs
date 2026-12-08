@@ -3,6 +3,7 @@
 //! made), laid out from the parts `interface_ui` shares with the other interfaces.
 #![cfg(target_arch = "wasm32")]
 
+mod marks;
 mod panel;
 mod sidebar;
 mod tab;

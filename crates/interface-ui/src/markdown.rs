@@ -96,3 +96,51 @@ pub fn render(text: &str) -> String {
     html::push_html(&mut out, events);
     out
 }
+
+/// Markdown as one line of plain text, for a preview: the words without their marks
+/// (`**`, `#`, backticks, links' addresses), at most `most` characters.
+pub fn plain(text: &str, most: usize) -> String {
+    let mut out = String::new();
+    // The next number of each list the text is in; none for a list of bullets.
+    let mut lists: Vec<Option<u64>> = Vec::new();
+    for event in Parser::new_ext(text, Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TABLES) {
+        match event {
+            Event::Start(Tag::List(start)) => lists.push(start),
+            Event::End(TagEnd::List(_)) => drop(lists.pop()),
+            Event::Start(Tag::Item) => {
+                if let Some(Some(number)) = lists.last_mut() {
+                    out.push_str(&format!("{number}. "));
+                    *number += 1;
+                }
+            }
+            Event::Text(words)
+            | Event::Code(words)
+            | Event::Html(words)
+            | Event::InlineHtml(words) => out.push_str(&words),
+            Event::SoftBreak
+            | Event::HardBreak
+            | Event::End(
+                TagEnd::Paragraph
+                | TagEnd::Heading(_)
+                | TagEnd::Item
+                | TagEnd::CodeBlock
+                | TagEnd::BlockQuote(_)
+                | TagEnd::TableCell
+                | TagEnd::TableRow
+                | TagEnd::TableHead,
+            ) => out.push(' '),
+            _ => {}
+        }
+        // Enough for the preview; the rest is not read.
+        if out.len() > most * 4 + 64 {
+            break;
+        }
+    }
+    // A bold or a strike the text never closed stays as marks; they go too.
+    let out = out.replace("**", "").replace("__", "").replace("~~", "");
+    let mut line = out.split_whitespace().collect::<Vec<_>>().join(" ");
+    if let Some((cut, _)) = line.char_indices().nth(most) {
+        line.truncate(cut);
+    }
+    line
+}
