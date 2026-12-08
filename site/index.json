@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "serial": 13,
-  "expires": "2027-06-06T09:08:34Z",
+  "serial": 14,
+  "expires": "2027-06-06T12:35:06Z",
   "plugins": [
     {
       "name": "compact",
@@ -74,7 +74,7 @@
     },
     {
       "name": "crabby",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "kind": "interface",
       "description": "Crabby, a desktop interface for Dusk Code whose look follows Anthropic's Claude desktop app: your projects and threads in a list, one centred conversation with its steps folded into a line, a one-line message box, and a panel of the thread's environment, connectors, outputs and changes.",
       "platforms": [
@@ -90,12 +90,12 @@
         {
           "os": "macos",
           "arch": "aarch64",
-          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/crabby-v0.2.0/crabby-0.2.0-macos-aarch64.tar.gz",
-          "sha256": "47605c6165979535b7b62449c402311f759fc4d4c44bbdeb3cfc2cecdb39526c",
-          "size": 1346374
+          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/crabby-v0.2.1/crabby-0.2.1-macos-aarch64.tar.gz",
+          "sha256": "38b61f55ddeebfbe33c1007e2529165827960b5616457219514696cb5c728afc",
+          "size": 1349019
         }
       ],
-      "installs": 6,
+      "installs": 11,
       "category": "productivity",
       "tags": [
         "interface",
@@ -123,7 +123,7 @@
         }
       ],
       "created": "2026-12-07T19:31:25Z",
-      "updated": "2026-12-08T07:52:05Z",
+      "updated": "2026-12-08T10:34:02Z",
       "author": "duskcode",
       "license": "MIT",
       "source": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/crabby",
@@ -144,7 +144,7 @@
     },
     {
       "name": "excode",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "kind": "interface",
       "description": "ExCode, a desktop interface for Dusk Code whose look follows OpenAI's Codex desktop app: your projects and threads in a list, one centred conversation, a card of what the thread changed and made, and a rounded message box with the model, effort and permissions under your hand.",
       "platforms": [
@@ -160,12 +160,12 @@
         {
           "os": "macos",
           "arch": "aarch64",
-          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/excode-v0.2.0/excode-0.2.0-macos-aarch64.tar.gz",
-          "sha256": "ee5482b9d01decb2c8dac55b357f99ba9ae32bd4cd70a4ce9a98d8acdd30961e",
-          "size": 1337903
+          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/excode-v0.2.1/excode-0.2.1-macos-aarch64.tar.gz",
+          "sha256": "cf81838959cfdb400b9d0375225ea03d9f8f835e7524de408b91e7bb14299407",
+          "size": 1348108
         }
       ],
-      "installs": 5,
+      "installs": 10,
       "category": "productivity",
       "tags": [
         "interface",
@@ -199,7 +199,7 @@
         }
       ],
       "created": "2026-12-07T19:40:46Z",
-      "updated": "2026-12-08T07:52:05Z",
+      "updated": "2026-12-08T10:34:02Z",
       "author": "duskcode",
       "license": "MIT",
       "source": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/excode",
