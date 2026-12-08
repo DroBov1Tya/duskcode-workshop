@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "serial": 14,
-  "expires": "2027-06-06T12:35:06Z",
+  "serial": 15,
+  "expires": "2027-06-06T13:35:28Z",
   "plugins": [
     {
       "name": "compact",
@@ -291,6 +291,63 @@
       ],
       "programs": [
         "./bin/ios-simulator panel"
+      ],
+      "skills": []
+    },
+    {
+      "name": "nanogpt",
+      "version": "0.1.0",
+      "kind": "plugin",
+      "description": "NanoGPT for duskcode: its models with your API key, and the account's balance and subscription limits.",
+      "platforms": [
+        "macos"
+      ],
+      "clients": [],
+      "permissions": {
+        "network": [
+          "https://nano-gpt.com",
+          "https://api.nano-gpt.com"
+        ]
+      },
+      "homepage": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/nanogpt",
+      "providers": [],
+      "downloads": [
+        {
+          "os": "macos",
+          "arch": "aarch64",
+          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/nanogpt-v0.1.0/nanogpt-0.1.0-macos-aarch64.tar.gz",
+          "sha256": "fbf9a20186f355e013062c3bf48351e3082b66557ffe6a5b2af63d6cd41c3944",
+          "size": 260336
+        }
+      ],
+      "installs": 7,
+      "category": "providers",
+      "tags": [
+        "nanogpt",
+        "models",
+        "provider",
+        "balance"
+      ],
+      "screenshots": [
+        {
+          "path": "screenshots/nanogpt/1-nanogpt-provider.png",
+          "sha256": "1d2cfadc5a338b200984f7ec3d39c0a592068a1ef470f8783d91f88f16fe1485",
+          "size": 265795,
+          "caption": "The NanoGPT kind it adds to Connect a provider"
+        }
+      ],
+      "created": "2026-12-08T08:23:00Z",
+      "updated": "2026-12-08T08:23:00Z",
+      "author": "duskcode",
+      "license": "MIT",
+      "source": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/nanogpt",
+      "categories": [
+        "coding"
+      ],
+      "badge": "official",
+      "mcp": [],
+      "programs": [
+        "./bin/nanogpt"
       ],
       "skills": []
     },
