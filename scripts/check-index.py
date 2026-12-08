@@ -4,8 +4,11 @@
 sizes, and that each cover and screenshot is the file the list names and the picture its
 name says. This is the official list, so it carries no `stars`: duskcode drops an official
 or verified listing's stars, since the only count there was a repository's, not the item's.
-A format 3 list also names each item's author, license, source, categories and badge;
-the Official badge is refused for an author who is not the Workshop's owner, and a
+A format 3 list also names each item's author, license, source, categories (its topics,
+from the fixed list) and badge; the `official` badge (shown as Verified, like `verified`)
+is refused for an author who is not the Workshop's owner; a signed format 3 list files
+each item under one `category` of the Workshop's (scripts/repo.py TAXONOMY; an old list's
+topic there is a warning); and a
 plugin's `mcp`, `programs` and `skills` must be exactly what its plugin.yml in this
 repository brings (scripts/repo.py `brings`), since duskcode refuses the package otherwise.
 
@@ -340,6 +343,19 @@ def check_credit(n, e, unsigned=False):
             fail(n, f"the name carries the company name {company}")
 
 
+def old_category(n, e):
+    """Whether a signed format 3 entry's `category` is a topic where a Workshop category
+    (repo.TAXONOMY) belongs. A list signed before the taxonomy has the item's first topic
+    there; that is a warning, not a failure, until the next signed list replaces it.
+    Anything else fails."""
+    category = e.get("category")
+    if category in repo.TAXONOMY_SLUGS:
+        return False
+    if category in repo.CATEGORIES:
+        return True
+    fail(n, f"the category is one of {' '.join(repo.TAXONOMY_SLUGS)}")
+
+
 def provider(n, root=ROOT):
     """A plugin of this repository that brings a service's models, named for the service."""
     file = root / "plugins" / n / "plugin.yml"
@@ -390,6 +406,7 @@ def check(path, root=ROOT, unsigned=False, fetch=None):
             sys.exit(f"the list expired on {index['expires']}")
     seen = set()
     fetched = 0
+    old_categories = []
     for e in index["plugins"]:
         n = e.get("name", "?")
         # store/index.rs read_entry: a release connector is listed under its own kind and
@@ -453,6 +470,8 @@ def check(path, root=ROOT, unsigned=False, fetch=None):
                 fail(n, f"bad download {d}")
         if e.get("category") and not WORD.match(e["category"]):
             fail(n, "bad category")
+        if index["format"] == 3 and not unsigned and old_category(n, e):
+            old_categories.append(n)
         if len(e.get("tags", [])) > 8 or not all(WORD.match(t) for t in e.get("tags", [])):
             fail(n, "bad tags")
         for key in ("created", "updated"):
@@ -477,6 +496,10 @@ def check(path, root=ROOT, unsigned=False, fetch=None):
             assert all(NAME.match(s) for s in e["skills"]), n
     for m in index.get("verified", []):
         assert set(m) == {"name", "url", "key"} and m["url"].startswith("https://")
+    if old_categories:
+        print(f"warning: {len(old_categories)} entries have a topic as their category, not one of the "
+              f"Workshop's ({' '.join(repo.TAXONOMY_SLUGS)}); the next signed list writes it from "
+              f"catalog.yml: {' '.join(old_categories)}", file=sys.stderr)
     if fetch and not set(fetch) <= seen:
         sys.exit(f"not in the list: {' '.join(sorted(set(fetch) - seen))}")
     print(f"ok: {len(index['plugins'])} entries, serial {index['serial']}"
