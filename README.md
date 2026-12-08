@@ -25,7 +25,7 @@ pinned/<pack>/                  a pack pinned in its author's GitHub repository:
 covers/<name>.webp              the card picture of each plugin and pack (at most 512 KiB)
 covers/src/<name>.svg           its source; scripts/make-covers.py writes them, render-covers.sh renders
 screenshots/<name>/             optional demo pictures of an item (up to 8, at most 1 MiB each)
-catalog.yml                     categories, tags and screenshots of each item; a plugin's author, license, source
+catalog.yml                     category, topics (categories), tags and screenshots of each item; a plugin's author, license, source
 verified.yml                    mirrors the maintainer vouches for
 mirrors.yml                     outside skill catalogues scripts/mirror.py turns into unsigned lists
 scripts/                        package.sh, package-packs.sh, publish.py, check-index.py (a list, or --repo a repository), mirror.py
@@ -34,12 +34,12 @@ site/                           the page and the signed list (index.json, index.
 
 | Pack | Kind | Badge | Author | License |
 | --- | --- | --- | --- | --- |
-| [duskcode-engineering](packs/duskcode-engineering) | skills | Official | duskcode | MIT |
-| [duskcode-security](packs/duskcode-security) | skills | Official | duskcode | MIT |
-| [duskcode-engineering-agents](packs/duskcode-engineering-agents) | agents | Official | duskcode | MIT |
-| [duskcode-mobile-agents](packs/duskcode-mobile-agents) | agents | Official | duskcode | MIT |
-| [duskcode-testing-agents](packs/duskcode-testing-agents) | agents | Official | duskcode | MIT |
-| [duskcode-security-agents](packs/duskcode-security-agents) | agents | Official | duskcode | MIT |
+| [duskcode-engineering](packs/duskcode-engineering) | skills | Verified | duskcode | MIT |
+| [duskcode-security](packs/duskcode-security) | skills | Verified | duskcode | MIT |
+| [duskcode-engineering-agents](packs/duskcode-engineering-agents) | agents | Verified | duskcode | MIT |
+| [duskcode-mobile-agents](packs/duskcode-mobile-agents) | agents | Verified | duskcode | MIT |
+| [duskcode-testing-agents](packs/duskcode-testing-agents) | agents | Verified | duskcode | MIT |
+| [duskcode-security-agents](packs/duskcode-security-agents) | agents | Verified | duskcode | MIT |
 | [web-builder-skills](packs/web-builder-skills) | skills | Verified | Anthropic ([source](https://github.com/anthropics/skills)) | Apache-2.0 |
 | [dev-workflow-skills](packs/dev-workflow-skills) | skills | Verified | OpenAI ([source](https://github.com/openai/skills)) | Apache-2.0 |
 | [gpu-computing-skills](packs/gpu-computing-skills) | skills | Verified | NVIDIA ([source](https://github.com/NVIDIA/skills)) | CC-BY-4.0 AND Apache-2.0 |
@@ -58,7 +58,10 @@ site/                           the page and the signed list (index.json, index.
 | [visual-design-skills](pinned/visual-design-skills) | skills, pinned | Verified | Anthropic ([source](https://github.com/anthropics/skills/tree/e4bb5d960d87126ff3b3a8af1a104b7db67560ba)) | Apache-2.0 |
 
 The four agent packs together hold every agent of duskcode, including those it also builds in.
-Official is duskcode's own work; Verified is somebody else's, checked and signed here.
+Every item of this list is Verified, duskcode's own work and somebody else's alike: checked
+and signed here. The Author column, like the "by" line in the app, says whose work it is.
+The list still writes `badge: official` for duskcode's own work and `badge: verified` for
+anybody else's; duskcode shows both badges as "Verified".
 The pinned packs are not copied here: duskcode fetches their files from the author's
 repository at the reviewed commit and checks every file's SHA-256 ([docs/mirrors.md](docs/mirrors.md)).
 The copied packs keep their license and notice files and name their changes
@@ -114,15 +117,43 @@ builds need the `wasm32-unknown-unknown` target, which the release workflow inst
 `crates/phone-kit` is shared by ios-simulator and vphone: the phone panel and the MCP
 tool over one `Phone` trait.
 
+## Categories
+
+Each item is filed under one Workshop category, its `category` in `catalog.yml` and in the
+list; the page draws one shelf per category, in this order:
+
+| `category` | Shown as | What it holds |
+| --- | --- | --- |
+| `interface` | Interfaces | Other windows for duskcode: layouts and workbenches. |
+| `appearance` | Appearance | Themes, fonts and looks. |
+| `providers` | Providers | Models and the services that serve them. |
+| `coding` | Coding | Writing, reviewing and testing code. |
+| `work` | Work and teams | Docs, tasks, tickets and team chat. |
+| `cloud` | Cloud and data | Hosting, databases, payments and monitoring. |
+| `research` | Docs and research | Reference docs, the web and models to look things up in. |
+| `safety` | Safety | Sandboxes, permissions and security reviews. |
+| `automation` | Automation | Remote control, browsers and jobs that run on their own. |
+| `devices` | Devices | Simulators and phones beside a chat. |
+| `gpu` | GPU and ML | CUDA, kernels and accelerated data. |
+| `design` | Design and media | Front ends, art, audio and documents. |
+
+An item's `categories` are its topics: 1 to 3 of the fixed list `coding`, `review`,
+`testing`, `security`, `research`, `writing`, `data`, `devops`, `design`, `productivity`,
+`devices`, `communication`. The two fields are kept apart for the clients already
+released: duskcode 0.80 takes any word in `category`, but refuses the whole signed list
+when `categories` holds anything outside the fixed list. The categories are in
+`scripts/repo.py` (`TAXONOMY`); `scripts/check-index.py --repo .` refuses an item without
+one of them.
+
 ## Tiers
 
-A tier is about the list an item came from; the Official and Verified badges above are
-about who wrote an item of this list.
+A tier is about the list an item came from; the author line says who wrote an item.
 
-- **Official**: what this repository's list offers, signed by the store's Ed25519 key
-  that is built into duskcode. A contribution becomes Official when a pull request is
+- **Verified**, this repository's list (the source named `official`): signed by the
+  store's Ed25519 key that is built into duskcode. Its items show as Verified, duskcode's
+  own work and anybody else's alike. A contribution is listed when a pull request is
   reviewed and merged, and the maintainer builds it and signs the next list.
-- **Verified**: a mirror somebody else runs. It publishes its own `index.json` and
+- **Verified mirror**: a mirror somebody else runs. It publishes its own `index.json` and
   `index.json.sig`, signed with its own Ed25519 key. The maintainer checks it and adds its
   `name`, `url` and `key` to `verified.yml`; the next signed official list carries them, and
   duskcode shows a mirror a user added with exactly that address and key as Verified.
