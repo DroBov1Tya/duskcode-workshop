@@ -22,6 +22,49 @@ fn web(url: &str) -> bool {
     url.starts_with("https://") || url.starts_with("http://")
 }
 
+/// A file named by a link's address: a path on this machine, without a line number.
+fn file(url: &str) -> Option<String> {
+    let path = url.strip_prefix("file://").unwrap_or(url);
+    let path = path.split('#').next().unwrap_or(path);
+    let path = match path.rsplit_once(':') {
+        Some((head, line)) if line.chars().all(|c| c.is_ascii_digit()) => head,
+        _ => path,
+    };
+    (path.starts_with('/') || path.starts_with("~/")).then(|| path.to_owned())
+}
+
+const GLOBE: &str = "M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM3 10h14M10 3c-2 2-2.8 4.4-2.8 7s.8 5 2.8 7M10 3c2 2 2.8 4.4 2.8 7s-.8 5-2.8 7";
+const FILE: &str =
+    "M6 3h5l4 4v9.5a.5.5 0 0 1-.5.5h-8.5a.5.5 0 0 1-.5-.5v-13A.5.5 0 0 1 6 3zM11 3v4h4";
+
+/// The start of a link: to the web with a globe before it, to a file with a page, and
+/// to anything else nowhere. The click itself is the page's (`conversation::clicked`).
+fn link(url: &str, title: &str) -> String {
+    let title = escape(title);
+    let mark = |path: &str| {
+        format!(
+            "<svg class=\"icon link-icon\" viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"{path}\"/></svg>"
+        )
+    };
+    if web(url) {
+        format!(
+            "<a class=\"link link-web\" href=\"{}\" title=\"{}\">{}",
+            escape(url),
+            if title.is_empty() { escape(url) } else { title },
+            mark(GLOBE)
+        )
+    } else if let Some(path) = file(url) {
+        format!(
+            "<a class=\"link link-file\" href=\"\" data-file=\"{}\" title=\"{}\">{}",
+            escape(&path),
+            escape(&path),
+            mark(FILE)
+        )
+    } else {
+        format!("<a class=\"link\" href=\"\" title=\"{title}\">")
+    }
+}
+
 pub fn render(text: &str) -> String {
     let options =
         Options::ENABLE_TABLES | Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TASKLISTS;
@@ -40,20 +83,8 @@ pub fn render(text: &str) -> String {
         }
         Event::End(TagEnd::CodeBlock) => Event::Html(CowStr::from("</code></pre></div>")),
         Event::Start(Tag::Link {
-            link_type,
-            dest_url,
-            title,
-            id,
-        }) => Event::Start(Tag::Link {
-            link_type,
-            dest_url: if web(&dest_url) {
-                dest_url
-            } else {
-                CowStr::from("")
-            },
-            title,
-            id,
-        }),
+            dest_url, title, ..
+        }) => Event::Html(CowStr::from(link(&dest_url, &title))),
         Event::Start(Tag::Image { dest_url, .. }) => Event::Html(CowStr::from(format!(
             "<span class=\"picture-link\" title=\"{}\">",
             escape(&dest_url)

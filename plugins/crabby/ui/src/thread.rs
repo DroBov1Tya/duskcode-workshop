@@ -7,7 +7,8 @@ use interface_ui::{
     data::base,
     icons::icon,
     menus::{MenuButton, Title, thread_items},
-    state::app,
+    plugins::PluginsPage,
+    state::{Sheet, app},
 };
 use leptos::prelude::*;
 use serde_json::json;
@@ -36,14 +37,17 @@ pub fn Main() -> impl IntoView {
                 <Title/>
                 <MenuButton name="thread" title="Thread" items=thread_items>{icon("down")}</MenuButton>
                 <span class="grow"></span>
-                <button class="ghost" class:on=move || app.panel.get() title="Environment" on:click=move |_| {
+                <button class="ghost" class:on=move || app.panel.get()
+                    title=move || if app.panel.get() { "Hide the panel" } else { "Show the panel" }
+                    on:click=move |_| {
                     app.panel.update(|shown| *shown = !*shown);
                     app.keep("panel", json!(app.panel.get_untracked()));
                 }>
                     {icon("panel")}
                 </button>
             </header>
-            <div class="body">
+            {move || (app.sheet.get() == Sheet::Plugins).then(|| view! { <PluginsPage/> })}
+            <div class="body" class:hidden=move || app.sheet.get() == Sheet::Plugins>
                 <div class="thread">
                     <Conversation fold=Fold::Steps/>
                     <div class="dock">

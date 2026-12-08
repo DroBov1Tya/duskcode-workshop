@@ -1,17 +1,20 @@
 //! Everything the page shows, as signals, and what the user does with it.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use leptos::{prelude::*, task::spawn_local};
 use serde_json::{Value, json};
 
 use crate::{
     data::{
-        Approval, Change, ChangeSum, Chat, Context, Edit, Git, Message, Output, Project, Question,
-        RowKind, Segment, Status, base,
+        Approval, Change, ChangeSum, Chat, Context, Edit, Git, Job, Message, Output, Project,
+        Question, RowKind, Segment, Status, base,
     },
     host,
 };
+
+/// The model and effort an agent was started on, as far as they are known.
+pub type Run = (Option<String>, Option<String>);
 
 /// What covers the window, if anything.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -85,6 +88,24 @@ pub struct App {
     pub context: RwSignal<Option<Context>>,
     /// Files the agents made or changed since the thread started, newest first.
     pub outputs: RwSignal<Vec<Output>>,
+    /// The open thread's background commands, oldest first.
+    pub jobs: RwSignal<Vec<Job>>,
+    /// The side panel's data of the open thread is still being read.
+    pub reading: RwSignal<bool>,
+    /// The widths the user dragged the window's columns to, by name.
+    pub widths: RwSignal<HashMap<String, f64>>,
+    /// The parts of the side panel that are open, by name.
+    pub sections: RwSignal<HashSet<String>>,
+    /// The providers folded away in the model menu.
+    pub providers: RwSignal<HashSet<String>>,
+    /// The model and effort each agent was started on, by its thread, as the core told.
+    pub agent_runs: RwSignal<HashMap<String, Run>>,
+    /// The agent whose thread the side tab shows; none when it lists them all.
+    pub tab: RwSignal<Option<String>>,
+    /// The side tab of the agents is open.
+    pub tab_open: RwSignal<bool>,
+    /// What the agent in the side tab said and did.
+    pub tab_segments: RwSignal<Vec<Segment>>,
 }
 
 pub fn app() -> App {
@@ -129,6 +150,15 @@ impl App {
             git: RwSignal::new(None),
             context: RwSignal::new(None),
             outputs: RwSignal::new(Vec::new()),
+            jobs: RwSignal::new(Vec::new()),
+            reading: RwSignal::new(false),
+            widths: RwSignal::new(HashMap::new()),
+            sections: RwSignal::new(HashSet::new()),
+            providers: RwSignal::new(HashSet::new()),
+            agent_runs: RwSignal::new(HashMap::new()),
+            tab: RwSignal::new(None),
+            tab_open: RwSignal::new(false),
+            tab_segments: RwSignal::new(Vec::new()),
         }
     }
 
@@ -201,6 +231,34 @@ impl App {
     pub fn keep(self, name: &str, value: Value) {
         host::tell(json!({ "keep": { name: value } }));
     }
+
+    /// The agents of the open thread at work now.
+    pub fn agents_working(self) -> usize {
+        let agents = self.agents();
+        self.working.with(|working| {
+            agents
+                .iter()
+                .filter(|agent| working.contains(&agent.id))
+                .count()
+        })
+    }
+
+    /// Opens or closes a part of the side panel, and keeps the choice.
+    pub fn toggle_section(self, name: &str) {
+        self.sections.update(|open| {
+            if !open.remove(name) {
+                open.insert(name.to_owned());
+            }
+        });
+        self.keep("sections", json!(self.sections.get_untracked()));
+    }
+
+    /// The width a column was dragged to, or its own.
+    pub fn width(self, name: &str, own: f64) -> f64 {
+        self.widths
+            .with(|widths| widths.get(name).copied())
+            .unwrap_or(own)
+    }
 }
 
 /// Starts the page: the core's status and what the window kept, then the lists.
@@ -208,6 +266,28 @@ pub fn begin(app: App) {
     set_interval(
         move || app.now.set(js_sys::Date::now()),
         std::time::Duration::from_secs(1),
+    );
+    // While something runs in the background, its list and the agent's tab follow it.
+    set_interval(
+        move || {
+            let Some(id) = app.open.get_untracked() else {
+                return;
+            };
+            let running = app
+                .jobs
+                .with_untracked(|jobs| jobs.iter().any(|job| job.running));
+            if running {
+                spawn_local(jobs(app, id));
+            }
+            if let Some(agent) = app.tab.get_untracked()
+                && app
+                    .working
+                    .with_untracked(|working| working.contains(&agent))
+            {
+                spawn_local(agent_messages(app, agent));
+            }
+        },
+        std::time::Duration::from_secs(3),
     );
     spawn_local(async move {
         let first = match host::ask(json!("start")).await {
@@ -229,6 +309,15 @@ pub fn begin(app: App) {
         }
         if let Ok(folded) = serde_json::from_value::<HashSet<String>>(kept["folded"].clone()) {
             app.folded.set(folded);
+        }
+        if let Ok(widths) = serde_json::from_value(kept["widths"].clone()) {
+            app.widths.set(widths);
+        }
+        if let Ok(open) = serde_json::from_value(kept["sections"].clone()) {
+            app.sections.set(open);
+        }
+        if let Ok(folded) = serde_json::from_value(kept["providers"].clone()) {
+            app.providers.set(folded);
         }
         refresh(app).await;
         let last = kept["chat"].as_str().and_then(|id| app.chat(id));
@@ -278,10 +367,18 @@ fn clear(app: App) {
     app.git.set(None);
     app.context.set(None);
     app.outputs.set(Vec::new());
+    app.jobs.set(Vec::new());
+    app.tab.set(None);
+    app.tab_open.set(false);
+    app.tab_segments.set(Vec::new());
 }
 
 /// Puts `next` on screen and what was there before it in the way back.
 fn remember(app: App, next: Option<String>) {
+    // A thread opened from the list leaves the Plugins page.
+    if app.sheet.get_untracked() == Sheet::Plugins {
+        app.sheet.set(Sheet::None);
+    }
     let now = app.open.get_untracked();
     if now != next {
         app.back.update(|back| back.push(now));
@@ -330,6 +427,7 @@ fn load(app: App, id: String) {
     app.open.set(Some(id.clone()));
     clear(app);
     app.loading.set(true);
+    app.reading.set(true);
     app.keep("chat", json!(id));
     spawn_local(async move {
         // The user may have gone to another chat while this one was read.
@@ -353,6 +451,7 @@ fn load(app: App, id: String) {
                 let messages: Vec<Message> = serde_json::from_value(messages).unwrap_or_default();
                 app.questions.set(waiting_questions(&messages));
                 app.segments.set(history(&messages));
+                remember_agents(app, &id, &messages);
             }
             Err(error) => app.fail(error),
         }
@@ -382,6 +481,66 @@ fn load(app: App, id: String) {
         work(app, id).await;
         focus_input();
     });
+}
+
+/// The agents a thread asked, as its `ask_agent` answers name them: the thread list
+/// leaves agents' threads out, and these answers are where a kept thread says which
+/// they were, with the model and effort each was started on.
+fn remember_agents(app: App, parent: &str, messages: &[Message]) {
+    let asked: std::collections::HashMap<&str, i64> = messages
+        .iter()
+        .flat_map(|message| {
+            message
+                .tool_calls
+                .iter()
+                .filter(|call| call.name == "ask_agent")
+                .map(move |call| (call.id.as_str(), message.created_at))
+        })
+        .collect();
+    for message in messages {
+        let Some(at) = message.tool_call_id.as_deref().and_then(|id| asked.get(id)) else {
+            continue;
+        };
+        let Some(agent) = asked_agent(&message.content) else {
+            continue;
+        };
+        let (name, kind, id, run) = agent;
+        if app.chat(&id).is_none() {
+            app.chats.update(|chats| {
+                chats.push(Chat {
+                    id: id.clone(),
+                    name: Some(name),
+                    agent: Some(kind),
+                    parent_thread_id: Some(parent.to_owned()),
+                    created_at: *at,
+                    active_at: *at,
+                    ..Chat::default()
+                })
+            });
+        }
+        app.agent_runs.update(|runs| {
+            runs.entry(id).or_insert(run);
+        });
+    }
+}
+
+/// `Name (agent kind, thread id, model m, effort e) works on it…`, as its parts.
+fn asked_agent(text: &str) -> Option<(String, String, String, Run)> {
+    let (name, rest) = text.split_once(" (agent ")?;
+    let (kind, rest) = rest.split_once(", thread ")?;
+    let (id, rest) = rest.split_once(", model ")?;
+    let (model, rest) = rest.split_once(", effort ")?;
+    let (effort, _) = rest.split_once(')')?;
+    let known = |value: &str, none: &str| (value != none).then(|| value.to_owned());
+    Some((
+        name.trim().to_owned(),
+        kind.to_owned(),
+        id.to_owned(),
+        (
+            known(model, "no model"),
+            known(effort, "the provider's default"),
+        ),
+    ))
 }
 
 /// The questions the agent asked since the user last spoke: they still wait.
@@ -443,6 +602,7 @@ fn history(messages: &[Message]) -> Vec<Segment> {
                 if segment.user.is_some() && started > 0 {
                     segment.worked.set(Some(message.created_at - started));
                 }
+                segment.at.set(Some(message.created_at));
             }
             "Tool" => {
                 if let Some(tool) = message.tool_call_id.as_ref().and_then(|id| tools.get(id)) {
@@ -525,11 +685,31 @@ pub async fn changed(app: App, id: String) {
 /// Reads what the open thread's side panel shows: its changes, its project's branch,
 /// how full its context is and the files made since it started.
 pub async fn work(app: App, id: String) {
-    changed(app, id.clone()).await;
     let shown = || {
         app.open
             .with_untracked(|open| open.as_deref() == Some(id.as_str()))
     };
+    // Each part shows as soon as it is read; what is slow does not hold the others.
+    let report = {
+        let id = id.clone();
+        async move {
+            let report = host::request_for(
+                json!({ "Command": { "Context": { "thread_id": id } } }),
+                "Answer",
+            )
+            .await;
+            if let Ok(report) = report
+                && app
+                    .open
+                    .with_untracked(|open| open.as_deref() == Some(id.as_str()))
+            {
+                app.context.set(Some(context(&report["Context"])));
+            }
+        }
+    };
+    spawn_local(report);
+    spawn_local(jobs(app, id.clone()));
+    changed(app, id.clone()).await;
     let Some(chat) = app.chat(&id) else {
         return;
     };
@@ -544,16 +724,6 @@ pub async fn work(app: App, id: String) {
     {
         app.git.set(serde_json::from_value(git).ok());
     }
-    let report = host::request_for(
-        json!({ "Command": { "Context": { "thread_id": id } } }),
-        "Answer",
-    )
-    .await;
-    if let Ok(report) = report
-        && shown()
-    {
-        app.context.set(Some(context(&report["Context"])));
-    }
     if let Ok(outputs) = host::request_for(json!({ "Project": "Outputs" }), "Outputs").await
         && shown()
     {
@@ -562,6 +732,95 @@ pub async fn work(app: App, id: String) {
         outputs.sort_by_key(|output| std::cmp::Reverse(output.modified));
         app.outputs.set(outputs);
     }
+    if shown() {
+        app.reading.set(false);
+    }
+}
+
+/// Reads the open thread's background commands again.
+pub async fn jobs(app: App, id: String) {
+    let listed =
+        host::request_for(json!({ "Work": { "Jobs": { "thread_id": id } } }), "Jobs").await;
+    if let Ok(listed) = listed
+        && app
+            .open
+            .with_untracked(|open| open.as_deref() == Some(id.as_str()))
+    {
+        app.jobs
+            .set(serde_json::from_value(listed).unwrap_or_default());
+    }
+}
+
+/// Stops a background command of the open thread.
+pub fn stop_job(app: App, job: String) {
+    let Some(id) = app.open.get_untracked() else {
+        return;
+    };
+    spawn_local(async move {
+        let stop = json!({ "Work": { "StopJob": { "thread_id": id, "job_id": job } } });
+        match host::request(stop).await {
+            Ok(_) => jobs(app, id).await,
+            Err(error) => app.fail(error),
+        }
+    });
+}
+
+/// Stops an agent the open thread asked.
+pub fn stop_agent(app: App, agent: String) {
+    spawn_local(async move {
+        if let Err(error) =
+            host::request(json!({ "Thread": { "StopAgent": { "thread_id": agent } } })).await
+        {
+            app.fail(error);
+        }
+    });
+}
+
+/// Shows an agent's own thread in the side tab.
+pub fn show_agent(app: App, agent: String) {
+    app.tab_open.set(true);
+    app.tab.set(Some(agent.clone()));
+    app.tab_segments.set(Vec::new());
+    spawn_local(agent_messages(app, agent));
+}
+
+/// Reads an agent's thread for the side tab.
+pub async fn agent_messages(app: App, agent: String) {
+    let messages = host::request_for(
+        json!({ "Thread": { "Messages": { "thread_id": agent } } }),
+        "Messages",
+    )
+    .await;
+    if app
+        .tab
+        .with_untracked(|tab| tab.as_deref() != Some(agent.as_str()))
+    {
+        return;
+    }
+    match messages {
+        Ok(messages) => {
+            let messages: Vec<Message> = serde_json::from_value(messages).unwrap_or_default();
+            app.tab_segments.set(history(&messages));
+        }
+        Err(error) => app.fail(error),
+    }
+}
+
+/// Opens a file a message names: in the editor the settings name, else in the file
+/// manager. Only files inside a saved project are opened; the app refuses the rest.
+pub fn open_file(app: App, path: String) {
+    spawn_local(async move {
+        let editor = app
+            .status
+            .with_untracked(|status| status.open_files_with.clone());
+        let call = match editor {
+            Some(editor) => json!({ "op": "edit", "path": path, "editor": editor }),
+            None => json!({ "op": "reveal", "path": path }),
+        };
+        if let Err(error) = host::host(call).await {
+            app.fail(format!("{path} could not be opened: {error}"));
+        }
+    });
 }
 
 /// A context report as the panel shows it.
@@ -583,7 +842,35 @@ fn context(report: &Value) -> Context {
         })
         .filter_map(|detail| detail["name"].as_str().map(str::to_owned))
         .collect();
+    let mut categories: Vec<(String, u64)> = report["sources"]
+        .as_array()
+        .map(|sources| {
+            sources
+                .iter()
+                .filter_map(|source| {
+                    Some((
+                        source["category"].as_str()?.to_owned(),
+                        source["tokens"].as_u64()?,
+                    ))
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    if categories.is_empty() {
+        categories = sections
+            .iter()
+            .filter_map(|section| {
+                Some((
+                    section["name"].as_str()?.to_owned(),
+                    section["tokens"].as_u64()?,
+                ))
+            })
+            .filter(|(_, tokens)| *tokens > 0)
+            .collect();
+    }
+    categories.sort_by_key(|(_, tokens)| std::cmp::Reverse(*tokens));
     Context {
+        categories,
         total: report["total"].as_u64().unwrap_or_default(),
         limit: report["limit"].as_u64().unwrap_or_default(),
         instructions,

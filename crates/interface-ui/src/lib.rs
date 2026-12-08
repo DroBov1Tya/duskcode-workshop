@@ -1,6 +1,7 @@
 //! The page side of an interface plugin: the way to its program (`host`), what the
 //! core's answers and events become (`data`, `events`, `state`), and the parts every
-//! look draws alike: the conversation, the message box's parts and the sheets. A
+//! look draws alike: the conversation, the message box's parts, the sheets, the Plugins
+//! page, and what moves (`motion`: parts that ease in and out, columns that resize). A
 //! plugin's page lays these out in its own frame and style sheet and starts with
 //! [`mount`].
 #![cfg(target_arch = "wasm32")]
@@ -14,6 +15,8 @@ pub mod icons;
 pub mod list;
 pub mod markdown;
 pub mod menus;
+pub mod motion;
+pub mod plugins;
 pub mod sheets;
 pub mod state;
 

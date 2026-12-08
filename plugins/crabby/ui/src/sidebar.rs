@@ -9,6 +9,7 @@ use interface_ui::{
     icons::icon,
     list::{Group, Mark, groups},
     menus::{MenuButton, app_items},
+    motion::{Resizer, width},
     state::{self, App, Sheet, app},
 };
 use leptos::prelude::*;
@@ -39,7 +40,9 @@ pub fn Sidebar() -> impl IntoView {
     let all = RwSignal::new(HashSet::<String>::new());
     let place = move |glyph: &'static str, title: &'static str, sheet: Sheet| {
         view! {
-            <button class="nav" class:on=move || app.sheet.get() == sheet on:click=move |_| app.sheet.set(sheet)>
+            <button class="nav" class:on=move || app.sheet.get() == sheet on:click=move |_| {
+                app.sheet.update(|open| *open = if *open == sheet && sheet == Sheet::Plugins { Sheet::None } else { sheet });
+            }>
                 {icon(glyph)}<span>{title}</span>
             </button>
         }
@@ -63,10 +66,14 @@ pub fn Sidebar() -> impl IntoView {
             .unwrap_or_else(|| "No model chosen".to_owned())
     };
     view! {
-        <aside class="side">
+        <aside class="side" style:width=width("side")>
+            <Resizer name="side" min=200.0 max=420.0/>
             <div class="side-top drag" on:mousedown=drag>{steps(app)}</div>
             <nav class="side-nav">
-                <button class="nav" on:click=move |_| state::fresh(app, app.folder.get_untracked())>
+                <button class="nav" on:click=move |_| {
+                    app.sheet.set(Sheet::None);
+                    state::fresh(app, app.folder.get_untracked());
+                }>
                     {icon("plus")}<span>"New"</span>
                 </button>
                 <button class="nav" class:on=move || searching.get() on:click=move |_| {
