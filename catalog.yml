@@ -62,6 +62,7 @@ plugins:
     author: duskcode
     license: MIT
     source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/nanogpt
+    category: providers
     categories: [coding]
     tags: [nanogpt, models, provider, balance]
     screenshots:
