@@ -237,8 +237,8 @@ def brings(folder, manifest):
     """A plugin's `mcp`, `programs` and `skills` as format 3 lists them and as duskcode
     derives them from the package's plugin.yml (store/mod.rs `servers`, manifest.rs
     `programs`, the folders under skills/): servers sorted by name, programs (its
-    platform, panel, contract program, interface, hooks, command wrapper and buttons)
-    sorted and each once, skills by folder name."""
+    platform, panel, contract program, interface, hooks, command wrapper, buttons and
+    setting actions) sorted and each once, skills by folder name."""
     servers = []
     for name, server in sorted((manifest.get("mcp") or {}).items()):
         if "url" in server:
@@ -258,6 +258,8 @@ def brings(folder, manifest):
             commands.append(action["run"])
         elif "window" in action:
             commands.append(action["window"])
+    commands += [setting["run"] for setting in (manifest.get("settings") or [])
+                 if isinstance(setting, dict) and setting.get("run") is not None]
     programs = sorted({" ".join(command) for command in commands})
     skills = sorted(p.name for p in (folder / "skills").iterdir() if p.is_dir()) \
         if (folder / "skills").is_dir() else []
@@ -347,7 +349,7 @@ def plugin_problems(folder, meta):
             found += interface_problems(name, manifest)
             found += brings_problems(name, brings(folder, manifest))
         except (KeyError, TypeError, AttributeError) as error:
-            found.append(f"{name}: plugin.yml's mcp, platform, ui, interface, hooks or buttons cannot be read: {error}")
+            found.append(f"{name}: plugin.yml's mcp, platform, ui, interface, hooks, buttons or settings cannot be read: {error}")
     if "authors" in meta:
         names = meta["authors"]
         if "author" in meta or not isinstance(names, list) or not names \

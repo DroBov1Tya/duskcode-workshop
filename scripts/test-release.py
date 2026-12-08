@@ -206,5 +206,22 @@ class CatalogPackages(unittest.TestCase):
             self.assertEqual(graph["programs"], ["./bin/project-graph {project}"])
 
 
+    def test_setting_actions_match_catalog_programs(self):
+        manifest = {
+            "hooks": [{"command": ["./existing"]}],
+            "settings": [
+                "existing_key",
+                {"key": "plain", "kind": "text"},
+                {"key": "retry", "kind": "action", "run": ["./existing"]},
+                {"key": "send", "kind": "action", "run": ["./metrics", "send"]},
+            ],
+        }
+        self.assertEqual(repo.brings(HERE, manifest)["programs"], ["./existing", "./metrics send"])
+        with tempfile.TemporaryDirectory() as folder, patch.object(publish, "FORMAT", 3):
+            telemetry = self.entry("opentelemetry", "0.1.0", pathlib.Path(folder), {})
+            self.assertEqual(telemetry["programs"],
+                             ["./bin/opentelemetry hook", "./bin/opentelemetry panel", "./bin/opentelemetry send"])
+
+
 if __name__ == "__main__":
     unittest.main()
