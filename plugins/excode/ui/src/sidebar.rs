@@ -4,6 +4,8 @@
 use std::collections::HashSet;
 
 use interface_ui::{
+    context::Tone,
+    context_view::ContextDetails,
     conversation::drag,
     data::{Chat, span},
     icons::icon,
@@ -76,17 +78,26 @@ fn Rail() -> impl IntoView {
     }
 }
 
-/// A ring of how much of the current model's limits is used, opening their details.
+/// The ring at the rail's foot: how full the open chat's context is, opening the details
+/// of that and, below, of the provider's own limits.
 #[component]
 fn Limits() -> impl IntoView {
     let app = app();
-    let used = move || {
-        app.status
-            .with(|status| status.limits.as_ref().and_then(|limits| limits.used()))
+    // The chat's context; none while no chat is open or its report is not read yet.
+    let gauge = move || {
+        let compact = app.status.with(|status| status.auto_compact_at);
+        app.context.with(|context| {
+            context
+                .as_ref()
+                .filter(|c| c.limit > 0)
+                .map(|c| c.gauge(compact))
+        })
     };
+    let used = move || gauge().map(|gauge| gauge.percent);
+    let tone = move || gauge().map(|gauge| gauge.tone);
     // The ring's circumference is 2π·7.
     let dash = move || format!("{:.2} 44", used().unwrap_or(0) as f64 * 43.98 / 100.0);
-    let details = move || {
+    let provider = move || {
         let (limits, page) = app
             .status
             .with(|status| (status.limits.clone(), status.usage_url.clone()));
@@ -109,54 +120,67 @@ fn Limits() -> impl IntoView {
             .unwrap_or_default();
         let empty = windows.is_empty() && rates.is_empty();
         view! {
+            <div class="menu-title">"Provider limits"</div>
+            {empty.then(|| view! { <div class="none">"This provider reports no limits"</div> })}
+            {windows.into_iter().map(|window| {
+                let used = window.used_percent.min(100);
+                view! {
+                    <div class="limit">
+                        <div class="limit-head">
+                            <span>{window.name()}</span>
+                            <span class="limit-note">{format!("{used}% used")}</span>
+                        </div>
+                        <div class="limit-bar" class:warn={used >= 80}><span style:width=format!("{used}%")></span></div>
+                        {window.resets_in.map(|seconds| view! { <div class="limit-note">{format!("Resets in {}", span(seconds))}</div> })}
+                    </div>
+                }
+            }).collect_view()}
+            {rates.into_iter().map(|(name, rate)| {
+                let used = 100 - rate.remaining.min(rate.limit) * 100 / rate.limit;
+                view! {
+                    <div class="limit">
+                        <div class="limit-head">
+                            <span>{name}</span>
+                            <span class="limit-note">{format!("{} of {} left", rate.remaining, rate.limit)}</span>
+                        </div>
+                        <div class="limit-bar" class:warn={used >= 80}><span style:width=format!("{used}%")></span></div>
+                    </div>
+                }
+            }).collect_view()}
+            {page.filter(|url| url.starts_with("https://")).map(|url| view! {
+                <button class="item" on:click=move |_| {
+                    app.menu.set("");
+                    let url = url.clone();
+                    leptos::task::spawn_local(async move {
+                        let _ = interface_ui::host::host(serde_json::json!({ "op": "open_link", "url": url })).await;
+                    });
+                }>{icon("globe")}<span class="item-text">"Open the provider's usage page"</span></button>
+            })}
+        }
+    };
+    let details = move || {
+        view! {
             <div class="menu popover limits">
-                <div class="menu-title">"Usage limits"</div>
-                {empty.then(|| view! { <div class="none">"The current model's provider reports no limits."</div> })}
-                {windows.into_iter().map(|window| {
-                    let used = window.used_percent.min(100);
-                    view! {
-                        <div class="limit">
-                            <div class="limit-head">
-                                <span>{window.name()}</span>
-                                <span class="limit-note">{format!("{used}% used")}</span>
-                            </div>
-                            <div class="limit-bar" class:warn={used >= 80}><span style:width=format!("{used}%")></span></div>
-                            {window.resets_in.map(|seconds| view! { <div class="limit-note">{format!("Resets in {}", span(seconds))}</div> })}
-                        </div>
-                    }
-                }).collect_view()}
-                {rates.into_iter().map(|(name, rate)| {
-                    let used = 100 - rate.remaining.min(rate.limit) * 100 / rate.limit;
-                    view! {
-                        <div class="limit">
-                            <div class="limit-head">
-                                <span>{name}</span>
-                                <span class="limit-note">{format!("{} of {} left", rate.remaining, rate.limit)}</span>
-                            </div>
-                            <div class="limit-bar" class:warn={used >= 80}><span style:width=format!("{used}%")></span></div>
-                        </div>
-                    }
-                }).collect_view()}
-                {page.filter(|url| url.starts_with("https://")).map(|url| view! {
-                    <button class="item" on:click=move |_| {
-                        app.menu.set("");
-                        let url = url.clone();
-                        leptos::task::spawn_local(async move {
-                            let _ = interface_ui::host::host(serde_json::json!({ "op": "open_link", "url": url })).await;
-                        });
-                    }>{icon("globe")}<span class="item-text">"Open the provider's usage page"</span></button>
-                })}
+                <div class="menu-title">"Context"</div>
+                {move || if app.open.with(Option::is_some) {
+                    view! { <div class="context-details"><ContextDetails/></div> }.into_any()
+                } else {
+                    view! { <div class="none">"Open a chat to see its context"</div> }.into_any()
+                }}
+                {provider()}
             </div>
         }
     };
     view! {
         <div class="pick limits-pick">
             <button class="rail-button ring" class:on=move || app.menu.get() == "limits"
-                title=move || match used() { Some(used) => format!("Usage limits: {used}% used"), None => "Usage limits".to_owned() }
+                title=move || match used() { Some(used) => format!("Context: {used}% used"), None => "Context".to_owned() }
                 on:click=move |_| app.menu.update(|open| *open = if *open == "limits" { "" } else { "limits" })>
                 <svg class="ring-icon" viewBox="0 0 20 20" aria-hidden="true">
                     <circle class="ring-track" cx="10" cy="10" r="7"></circle>
-                    <circle class="ring-used" class:hidden=move || used().is_none_or(|used| used == 0) class:warn=move || used().is_some_and(|used| used >= 80) cx="10" cy="10" r="7" stroke-dasharray=dash></circle>
+                    <circle class="ring-used" class:hidden=move || used().is_none_or(|used| used == 0)
+                        class:warn=move || tone() == Some(Tone::Near) class:full=move || tone() == Some(Tone::Full)
+                        cx="10" cy="10" r="7" stroke-dasharray=dash></circle>
                 </svg>
             </button>
             <Appear when=Signal::derive(move || app.menu.get() == "limits") motion="pop">{details}</Appear>

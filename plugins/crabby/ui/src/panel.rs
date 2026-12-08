@@ -5,7 +5,8 @@
 //! has nothing for is left out.
 
 use interface_ui::{
-    data::{Chat, base, lasted, tokens},
+    context_view::ContextDetails,
+    data::{Chat, base, lasted},
     icons::icon,
     motion::{Appear, Resizer, width},
     sheets::output_row,
@@ -13,9 +14,6 @@ use interface_ui::{
 };
 use leptos::{prelude::*, task::spawn_local};
 use serde_json::json;
-
-/// The colours of the context's parts, in the order they are listed.
-const HUES: [&str; 6] = ["blue", "orange", "green", "gold", "grey", "dim"];
 
 #[component]
 pub fn Panel() -> impl IntoView {
@@ -205,60 +203,7 @@ fn ContextRow() -> impl IntoView {
             .into_any()
         }
     };
-    let body = move || {
-        let Some(context) = app.context.get() else {
-            return view! { <div class="panel-line">{waiting()}</div> }.into_any();
-        };
-        let limit = context.limit.max(1);
-        let share = |count: u64| count as f64 * 100.0 / limit as f64;
-        let free = context.limit.saturating_sub(context.total);
-        let compact = app.status.with(|status| status.auto_compact_at);
-        let parts: Vec<(String, u64, &'static str)> = context
-            .categories
-            .iter()
-            .enumerate()
-            .map(|(at, (name, count))| (name.clone(), *count, HUES[at.min(HUES.len() - 1)]))
-            .collect();
-        view! {
-            <div class="context-head">
-                <span>{format!("{}% used", context.percent())}</span>
-                <span class="panel-note">{format!("{} / {}", tokens(context.total), tokens(context.limit))}</span>
-            </div>
-            <div class="context-bar">
-                {parts.iter().map(|(name, count, hue)| view! {
-                    <span class=format!("hue-{hue}") title=name.clone() style:width=format!("{:.2}%", share(*count))></span>
-                }).collect_view()}
-            </div>
-            <div class="context-line">
-                <span>"Auto-compact at"</span>
-                <span class="panel-note">{match compact {
-                    Some(percent) => format!("{percent}% ({})", tokens(context.limit * percent / 100)),
-                    None => "Off".to_owned(),
-                }}</span>
-            </div>
-            {parts.into_iter().map(|(name, count, hue)| {
-                let mut title = name.clone();
-                if let Some(first) = title.get_mut(0..1) {
-                    first.make_ascii_uppercase();
-                }
-                view! {
-                    <div class="context-line part">
-                        <span class=format!("swatch hue-{hue}")></span>
-                        <span class="panel-name">{title}</span>
-                        <span class="panel-note">{tokens(count)}</span>
-                        <span class="context-share">{format!("{:.1}%", share(count))}</span>
-                    </div>
-                }
-            }).collect_view()}
-            <div class="context-line part free">
-                <span class="swatch hue-none"></span>
-                <span class="panel-name">"Free space"</span>
-                <span class="panel-note">{tokens(free)}</span>
-                <span class="context-share">{format!("{:.1}%", share(free))}</span>
-            </div>
-        }
-        .into_any()
-    };
+    let body = move || view! { <ContextDetails/> };
     move || shown().then(|| view! { <Row name="context" title="Context" aside=aside>{body}</Row> })
 }
 

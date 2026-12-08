@@ -1,5 +1,5 @@
 name: excode
-version: 0.2.0
+version: 0.2.1
 description: "ExCode, a desktop interface for Dusk Code whose look follows OpenAI's Codex desktop app: your projects and threads in a list, one centred conversation, a card of what the thread changed and made, and a rounded message box with the model, effort and permissions under your hand."
 # Its window is the system's web view. Linux waits until WebKitGTK is proven under Landlock.
 platforms: [macos]

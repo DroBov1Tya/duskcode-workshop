@@ -682,6 +682,23 @@ pub async fn changed(app: App, id: String) {
     }
 }
 
+/// Reads how full the thread's context is and what it is made of, and shows it if the
+/// thread is still the open one.
+pub async fn read_context(app: App, id: String) {
+    let report = host::request_for(
+        json!({ "Command": { "Context": { "thread_id": id } } }),
+        "Answer",
+    )
+    .await;
+    if let Ok(report) = report
+        && app
+            .open
+            .with_untracked(|open| open.as_deref() == Some(id.as_str()))
+    {
+        app.context.set(Some(context(&report["Context"])));
+    }
+}
+
 /// Reads what the open thread's side panel shows: its changes, its project's branch,
 /// how full its context is and the files made since it started.
 pub async fn work(app: App, id: String) {
@@ -690,24 +707,7 @@ pub async fn work(app: App, id: String) {
             .with_untracked(|open| open.as_deref() == Some(id.as_str()))
     };
     // Each part shows as soon as it is read; what is slow does not hold the others.
-    let report = {
-        let id = id.clone();
-        async move {
-            let report = host::request_for(
-                json!({ "Command": { "Context": { "thread_id": id } } }),
-                "Answer",
-            )
-            .await;
-            if let Ok(report) = report
-                && app
-                    .open
-                    .with_untracked(|open| open.as_deref() == Some(id.as_str()))
-            {
-                app.context.set(Some(context(&report["Context"])));
-            }
-        }
-    };
-    spawn_local(report);
+    spawn_local(read_context(app, id.clone()));
     spawn_local(jobs(app, id.clone()));
     changed(app, id.clone()).await;
     let Some(chat) = app.chat(&id) else {
