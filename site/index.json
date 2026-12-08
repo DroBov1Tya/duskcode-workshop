@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "serial": 12,
-  "expires": "2027-06-06T06:32:28Z",
+  "serial": 13,
+  "expires": "2027-06-06T09:08:34Z",
   "plugins": [
     {
       "name": "compact",
@@ -26,7 +26,7 @@
           "size": 1295025
         }
       ],
-      "installs": 7,
+      "installs": 8,
       "category": "productivity",
       "tags": [
         "interface",
@@ -74,7 +74,7 @@
     },
     {
       "name": "crabby",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "kind": "interface",
       "description": "Crabby, a desktop interface for Dusk Code whose look follows Anthropic's Claude desktop app: your projects and threads in a list, one centred conversation with its steps folded into a line, a one-line message box, and a panel of the thread's environment, connectors, outputs and changes.",
       "platforms": [
@@ -90,12 +90,12 @@
         {
           "os": "macos",
           "arch": "aarch64",
-          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/crabby-v0.1.0/crabby-0.1.0-macos-aarch64.tar.gz",
-          "sha256": "fe1479f1d6a5a8999ffdd63f5c12f788576d550e00da4d9e2569eba7f0be5020",
-          "size": 1206103
+          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/crabby-v0.2.0/crabby-0.2.0-macos-aarch64.tar.gz",
+          "sha256": "47605c6165979535b7b62449c402311f759fc4d4c44bbdeb3cfc2cecdb39526c",
+          "size": 1346374
         }
       ],
-      "installs": 2,
+      "installs": 6,
       "category": "productivity",
       "tags": [
         "interface",
@@ -103,16 +103,27 @@
         "threads",
         "projects"
       ],
+      "cover": {
+        "path": "covers/crabby.webp",
+        "sha256": "38504775f35b8062cce708283319daa6eaa6a7bbb0a623b905e72d13b9b2924b",
+        "size": 23120
+      },
       "screenshots": [
         {
-          "path": "screenshots/crabby/1-thread-and-environment.png",
-          "sha256": "17021adfe036ab06a43e9dd83437efa1e068b9512ff6f33aa27be3531824d81a",
-          "size": 308038,
-          "caption": "A finished thread in Crabby with its folded steps and the panel of its environment and changes (demo data)"
+          "path": "screenshots/crabby/1-thread-and-panel.png",
+          "sha256": "2467844ba5561030076e6c91143dcfba9d76cbfb8941c983d1f54f1fc9c27b55",
+          "size": 414976,
+          "caption": "A finished thread in Crabby, its steps folded into one line, beside the panel with its environment and context open"
+        },
+        {
+          "path": "screenshots/crabby/2-plugins.png",
+          "sha256": "c06c86f2bebca63d0ec59f827b5b1002185d92c92d3cd8eee55d46217f785045",
+          "size": 289498,
+          "caption": "Plugins in Crabby: what is installed here, then the Workshop's shelves"
         }
       ],
       "created": "2026-12-07T19:31:25Z",
-      "updated": "2026-12-07T19:31:25Z",
+      "updated": "2026-12-08T07:52:05Z",
       "author": "duskcode",
       "license": "MIT",
       "source": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/crabby",
@@ -133,7 +144,7 @@
     },
     {
       "name": "excode",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "kind": "interface",
       "description": "ExCode, a desktop interface for Dusk Code whose look follows OpenAI's Codex desktop app: your projects and threads in a list, one centred conversation, a card of what the thread changed and made, and a rounded message box with the model, effort and permissions under your hand.",
       "platforms": [
@@ -149,12 +160,12 @@
         {
           "os": "macos",
           "arch": "aarch64",
-          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/excode-v0.1.0/excode-0.1.0-macos-aarch64.tar.gz",
-          "sha256": "2c3f8f84d2203e431d9371fec1c9b546ee6ee7b90700803b712bc32271f4cba7",
-          "size": 1203400
+          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/excode-v0.2.0/excode-0.2.0-macos-aarch64.tar.gz",
+          "sha256": "ee5482b9d01decb2c8dac55b357f99ba9ae32bd4cd70a4ce9a98d8acdd30961e",
+          "size": 1337903
         }
       ],
-      "installs": 1,
+      "installs": 5,
       "category": "productivity",
       "tags": [
         "interface",
@@ -162,16 +173,33 @@
         "threads",
         "projects"
       ],
+      "cover": {
+        "path": "covers/excode.webp",
+        "sha256": "7f40ecb7f302154e235f9b3448a35aa26d770acc0d77a92e0fe14e3499ef126f",
+        "size": 13200
+      },
       "screenshots": [
         {
           "path": "screenshots/excode/1-thread-and-card.png",
-          "sha256": "7bde665ccccdbfdf300b76a6fd0146e900889201a27e59561203d36df80a6a86",
-          "size": 220318,
-          "caption": "A finished thread in ExCode beside the card of its changes, outputs and agents (demo data)"
+          "sha256": "4a3b5e29cd05e410c5215825b356c23b95f5611be206b941844e85b57469f700",
+          "size": 367086,
+          "caption": "A finished thread in ExCode beside the card of its changes, outputs and subagents"
+        },
+        {
+          "path": "screenshots/excode/2-subagent-tab.png",
+          "sha256": "026d453142842390a5d29090a046d018ca7e659727fec9ab9bd15245ce07bc15",
+          "size": 492436,
+          "caption": "A subagent's own thread in the Subagents tab, with its model and effort"
+        },
+        {
+          "path": "screenshots/excode/3-model-and-effort.png",
+          "sha256": "9d29b6877466da894082dfbb94950569aa3056af1cf6acd681639a5d233eed6c",
+          "size": 396128,
+          "caption": "The model and its reasoning effort on a slider over the message box"
         }
       ],
       "created": "2026-12-07T19:40:46Z",
-      "updated": "2026-12-07T19:40:46Z",
+      "updated": "2026-12-08T07:52:05Z",
       "author": "duskcode",
       "license": "MIT",
       "source": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/excode",
@@ -351,7 +379,7 @@
           "size": 1687729
         }
       ],
-      "installs": 2,
+      "installs": 5,
       "category": "devops",
       "tags": [
         "telemetry",
