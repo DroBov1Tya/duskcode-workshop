@@ -1,7 +1,7 @@
 {
   "format": 3,
-  "serial": 11,
-  "expires": "2027-06-05T06:43:11Z",
+  "serial": 12,
+  "expires": "2027-06-06T06:32:28Z",
   "plugins": [
     {
       "name": "compact",
@@ -73,6 +73,124 @@
       }
     },
     {
+      "name": "crabby",
+      "version": "0.1.0",
+      "kind": "interface",
+      "description": "Crabby, a desktop interface for Dusk Code whose look follows Anthropic's Claude desktop app: your projects and threads in a list, one centred conversation with its steps folded into a line, a one-line message box, and a panel of the thread's environment, connectors, outputs and changes.",
+      "platforms": [
+        "macos"
+      ],
+      "clients": [
+        "gui"
+      ],
+      "permissions": {},
+      "homepage": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/crabby",
+      "providers": [],
+      "downloads": [
+        {
+          "os": "macos",
+          "arch": "aarch64",
+          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/crabby-v0.1.0/crabby-0.1.0-macos-aarch64.tar.gz",
+          "sha256": "fe1479f1d6a5a8999ffdd63f5c12f788576d550e00da4d9e2569eba7f0be5020",
+          "size": 1206103
+        }
+      ],
+      "installs": 2,
+      "category": "productivity",
+      "tags": [
+        "interface",
+        "desktop",
+        "threads",
+        "projects"
+      ],
+      "screenshots": [
+        {
+          "path": "screenshots/crabby/1-thread-and-environment.png",
+          "sha256": "17021adfe036ab06a43e9dd83437efa1e068b9512ff6f33aa27be3531824d81a",
+          "size": 308038,
+          "caption": "A finished thread in Crabby with its folded steps and the panel of its environment and changes (demo data)"
+        }
+      ],
+      "created": "2026-12-07T19:31:25Z",
+      "updated": "2026-12-07T19:31:25Z",
+      "author": "duskcode",
+      "license": "MIT",
+      "source": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/crabby",
+      "categories": [
+        "productivity",
+        "coding"
+      ],
+      "badge": "official",
+      "mcp": [],
+      "programs": [
+        "./bin/crabby"
+      ],
+      "skills": [],
+      "interface": {
+        "title": "Crabby",
+        "needs": []
+      }
+    },
+    {
+      "name": "excode",
+      "version": "0.1.0",
+      "kind": "interface",
+      "description": "ExCode, a desktop interface for Dusk Code whose look follows OpenAI's Codex desktop app: your projects and threads in a list, one centred conversation, a card of what the thread changed and made, and a rounded message box with the model, effort and permissions under your hand.",
+      "platforms": [
+        "macos"
+      ],
+      "clients": [
+        "gui"
+      ],
+      "permissions": {},
+      "homepage": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/excode",
+      "providers": [],
+      "downloads": [
+        {
+          "os": "macos",
+          "arch": "aarch64",
+          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/excode-v0.1.0/excode-0.1.0-macos-aarch64.tar.gz",
+          "sha256": "2c3f8f84d2203e431d9371fec1c9b546ee6ee7b90700803b712bc32271f4cba7",
+          "size": 1203400
+        }
+      ],
+      "installs": 1,
+      "category": "productivity",
+      "tags": [
+        "interface",
+        "desktop",
+        "threads",
+        "projects"
+      ],
+      "screenshots": [
+        {
+          "path": "screenshots/excode/1-thread-and-card.png",
+          "sha256": "7bde665ccccdbfdf300b76a6fd0146e900889201a27e59561203d36df80a6a86",
+          "size": 220318,
+          "caption": "A finished thread in ExCode beside the card of its changes, outputs and agents (demo data)"
+        }
+      ],
+      "created": "2026-12-07T19:40:46Z",
+      "updated": "2026-12-07T19:40:46Z",
+      "author": "duskcode",
+      "license": "MIT",
+      "source": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/excode",
+      "categories": [
+        "productivity",
+        "coding"
+      ],
+      "badge": "official",
+      "mcp": [],
+      "programs": [
+        "./bin/excode"
+      ],
+      "skills": [],
+      "interface": {
+        "title": "ExCode",
+        "needs": []
+      }
+    },
+    {
       "name": "ios-simulator",
       "version": "1.0.0",
       "kind": "plugin",
@@ -116,6 +234,14 @@
         "sha256": "9d4cf57c472dfce1f6332305e0f8dab66c36803d476695683ae6fec381d425d7",
         "size": 18066
       },
+      "screenshots": [
+        {
+          "path": "screenshots/ios-simulator/1-simulator-panel.png",
+          "sha256": "69aa621365186f19cc7dfb4c87c390dd9f16b30793963022baaa2902c72440d4",
+          "size": 266249,
+          "caption": "The iOS Simulator panel beside a chat, on a Mac without Xcode yet: its setup steps"
+        }
+      ],
       "created": "2026-11-18T16:26:11Z",
       "updated": "2026-11-19T07:04:09Z",
       "author": "duskcode",
@@ -166,13 +292,21 @@
           "size": 1642543
         }
       ],
-      "installs": 0,
+      "installs": 4,
       "category": "coding",
       "tags": [
         "openai",
         "chatgpt",
         "models",
         "provider"
+      ],
+      "screenshots": [
+        {
+          "path": "screenshots/openai/1-chatgpt-provider.png",
+          "sha256": "6236b51043e0c7a53fe5e2a8006c63182fa7ec563574e8270b22254c8412d01f",
+          "size": 316935,
+          "caption": "The ChatGPT and OpenAI API kinds it adds to Connect a provider"
+        }
       ],
       "created": "2026-12-07T04:51:03Z",
       "updated": "2026-12-07T04:51:03Z",
@@ -186,6 +320,67 @@
       "mcp": [],
       "programs": [
         "./bin/openai"
+      ],
+      "skills": []
+    },
+    {
+      "name": "opentelemetry",
+      "version": "0.1.0",
+      "kind": "plugin",
+      "description": "Records usage counts and events and sends them in batches to a URL you set, as plain JSON or OTLP/HTTP JSON.",
+      "platforms": [
+        "macos"
+      ],
+      "clients": [],
+      "permissions": {
+        "network": [
+          {
+            "from_setting": "collector_url"
+          }
+        ],
+        "observe_events": true
+      },
+      "homepage": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/opentelemetry",
+      "providers": [],
+      "downloads": [
+        {
+          "os": "macos",
+          "arch": "aarch64",
+          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/opentelemetry-v0.1.0/opentelemetry-0.1.0-macos-aarch64.tar.gz",
+          "sha256": "2197fd105a60a56df0dfc79f468313e1cdc782987fdffc0c0fee0aa35541d73b",
+          "size": 1687729
+        }
+      ],
+      "installs": 2,
+      "category": "devops",
+      "tags": [
+        "telemetry",
+        "metrics",
+        "otlp"
+      ],
+      "screenshots": [
+        {
+          "path": "screenshots/opentelemetry/1-settings-tab.png",
+          "sha256": "10582b90e7c24e14259ab2286d3d994de43214ee5fd7c16a71b127cb423184cc",
+          "size": 328840,
+          "caption": "Its tab under Settings → Plugins: collector URL, format, send interval, counter reset, a header and Send now"
+        }
+      ],
+      "created": "2026-12-07T19:31:48Z",
+      "updated": "2026-12-07T20:37:21Z",
+      "author": "duskcode",
+      "license": "MIT",
+      "source": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/opentelemetry",
+      "categories": [
+        "devops",
+        "data"
+      ],
+      "badge": "official",
+      "mcp": [],
+      "programs": [
+        "./bin/opentelemetry hook",
+        "./bin/opentelemetry panel",
+        "./bin/opentelemetry send"
       ],
       "skills": []
     },
@@ -212,13 +407,21 @@
           "size": 1026641
         }
       ],
-      "installs": 0,
+      "installs": 4,
       "category": "coding",
       "tags": [
         "graph",
         "files",
         "functions",
         "window"
+      ],
+      "screenshots": [
+        {
+          "path": "screenshots/project-graph/1-file-graph.png",
+          "sha256": "ffa0106d82df92ab01b98a5e54292885de6ee8d1056008e048493e29701573b1",
+          "size": 205902,
+          "caption": "The file graph with dependency links and a stale file"
+        }
       ],
       "created": "2026-12-06T20:48:45Z",
       "updated": "2026-12-06T20:48:45Z",
@@ -260,7 +463,7 @@
           "size": 229426
         }
       ],
-      "installs": 0,
+      "installs": 5,
       "category": "security",
       "tags": [
         "sandbox",
@@ -268,6 +471,14 @@
         "landlock",
         "commands",
         "approvals"
+      ],
+      "screenshots": [
+        {
+          "path": "screenshots/sandbox/1-approval-mode.png",
+          "sha256": "1d2a71f97e42a0eec647b382ab2d3905681d72b7a7b1d8550912f0cf4e13fbb4",
+          "size": 235530,
+          "caption": "The Sandbox approval mode in the composer permissions menu"
+        }
       ],
       "created": "2026-12-07T05:42:26Z",
       "updated": "2026-12-07T05:42:26Z",
@@ -284,57 +495,6 @@
         "./bin/sandbox"
       ],
       "skills": []
-    },
-    {
-      "name": "slate",
-      "version": "0.1.0",
-      "kind": "interface",
-      "description": "Slate, a desktop interface for Dusk Code: your projects and threads in a list, one centred conversation, and a rounded message box with the model, effort and permissions under your hand.",
-      "platforms": [
-        "macos"
-      ],
-      "clients": [
-        "gui"
-      ],
-      "permissions": {},
-      "homepage": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/slate",
-      "providers": [],
-      "downloads": [
-        {
-          "os": "macos",
-          "arch": "aarch64",
-          "url": "https://github.com/DroBov1Tya/duskcode-workshop/releases/download/slate-v0.1.0/slate-0.1.0-macos-aarch64.tar.gz",
-          "sha256": "19fecc409cf82774b0ed6a0416bb9836e15cad0034e50c61449be2e79d4ad733",
-          "size": 1137905
-        }
-      ],
-      "installs": 0,
-      "category": "productivity",
-      "tags": [
-        "interface",
-        "desktop",
-        "threads",
-        "projects"
-      ],
-      "created": "2026-12-06T15:32:42Z",
-      "updated": "2026-12-06T15:32:42Z",
-      "author": "duskcode",
-      "license": "MIT",
-      "source": "https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/slate",
-      "categories": [
-        "productivity",
-        "coding"
-      ],
-      "badge": "official",
-      "mcp": [],
-      "programs": [
-        "./bin/slate"
-      ],
-      "skills": [],
-      "interface": {
-        "title": "Slate",
-        "needs": []
-      }
     },
     {
       "name": "telegram",
@@ -382,6 +542,14 @@
         "sha256": "9b695bf91517bae76e3b8551d999e2bc45d5ef7fadffb7fae50c51c51c886374",
         "size": 15608
       },
+      "screenshots": [
+        {
+          "path": "screenshots/telegram/1-token-setup.png",
+          "sha256": "c992953f8eb3602af1d2f66426a0dd9ee1f53bcf489623d5a732114c44ee96ef",
+          "size": 141622,
+          "caption": "Its setup: the bot token, typed for this run and never saved"
+        }
+      ],
       "created": "2026-11-18T16:26:11Z",
       "updated": "2026-11-18T16:26:11Z",
       "author": "duskcode",
@@ -443,6 +611,14 @@
         "sha256": "847aa9f4edba470f30b8d2f6cf3fde6fbfdbcf13a051ccb8e7c66a36806a0bd1",
         "size": 18986
       },
+      "screenshots": [
+        {
+          "path": "screenshots/vphone/1-launchpad-setup.png",
+          "sha256": "d33f689336090bab9153de7226cde000129353b29d002f7b077c940578bc942a",
+          "size": 263238,
+          "caption": "The vphone panel beside a chat, before vphone Launchpad is installed"
+        }
+      ],
       "created": "2026-11-18T16:26:11Z",
       "updated": "2026-11-18T16:26:11Z",
       "author": "duskcode",
