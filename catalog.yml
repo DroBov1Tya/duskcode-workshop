@@ -48,6 +48,14 @@ plugins:
     tags: [ios, simulator, xcode, panel]
     screenshots:
       - {file: 1-simulator-panel.png, caption: "The iOS Simulator panel beside a chat, on a Mac without Xcode yet: its setup steps"}
+  nanogpt:
+    author: duskcode
+    license: MIT
+    source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/nanogpt
+    categories: [coding]
+    tags: [nanogpt, models, provider, balance]
+    screenshots:
+      - {file: 1-nanogpt-provider.png, caption: "The NanoGPT kind it adds to Connect a provider"}
   openai:
     author: duskcode
     license: MIT
