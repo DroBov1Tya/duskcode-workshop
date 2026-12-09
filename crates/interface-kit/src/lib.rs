@@ -7,6 +7,8 @@
 #[cfg(feature = "build")]
 pub mod build;
 
+#[cfg(all(feature = "icon", target_os = "macos"))]
+mod icon;
 #[cfg(all(feature = "window", target_os = "macos"))]
 mod menu;
 #[cfg(all(feature = "window", target_os = "macos"))]
@@ -18,6 +20,8 @@ mod window;
 #[cfg(all(feature = "window", target_os = "macos"))]
 mod wire;
 
+#[cfg(all(feature = "icon", target_os = "macos"))]
+pub use icon::set_app_icon;
 #[cfg(all(feature = "window", target_os = "macos"))]
 pub use window::run;
 
