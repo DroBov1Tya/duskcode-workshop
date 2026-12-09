@@ -1,6 +1,6 @@
 # Compact by fuad00 (the author in catalog.yml); see NOTICE.md for who wrote what.
 name: compact
-version: 1.0.0
+version: 1.0.1
 description: "A compact desktop workbench for Dusk Code: chats, files, Git, terminal and usage in one window. fuad00 is the author of the Compact interface, adapted from the MIT-licensed Microsoft FreeHand frontend; adapted to the interface-plugin platform by Duskcode."
 # Its window is the system's web view. Linux waits until WebKitGTK is proven under Landlock.
 platforms: [macos]
