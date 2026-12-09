@@ -2917,6 +2917,35 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "df94ce210e5bc13cb6651479fa48d14f601d9858cfe0467f43ae157023b938d3"
 
 [[package]]
+name = "pentacore-memory"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "base64 0.22.1",
+ "getrandom 0.3.4",
+ "muda",
+ "serde",
+ "serde_json",
+ "tao",
+ "wasm-bindgen-cli-support",
+ "wry",
+]
+
+[[package]]
+name = "pentacore-memory-ui"
+version = "0.1.0"
+dependencies = [
+ "futures-channel",
+ "js-sys",
+ "leptos",
+ "serde",
+ "serde_json",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+]
+
+[[package]]
 name = "percent-encoding"
 version = "2.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
