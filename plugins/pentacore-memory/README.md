@@ -25,6 +25,23 @@ window says it is not installed and how to add it.
 - The connector's state as Dusk Code runs it (Running, Off, Starting, Failed).
 - **Refresh** (⌘R) reads it all again.
 
+## The working-memory skill
+
+The plugin brings a skill, [`skills/working-memory`](skills/working-memory/SKILL.md). When
+the plugin is switched on, Dusk Code copies it to `rules/skills/pentacore-memory/` and lists
+it as `pentacore-memory/working-memory`, on like any other pack; switching the plugin off
+takes it away (unless you edited it). `skills: {pentacore-memory/working-memory: false}` in
+`config.yml` switches the skill off alone.
+
+It tells the agent that PentaCore is where all its working memory goes, and that it must
+not keep plans, TODOs, progress, findings or handoffs in markdown files (`NOTES.md`,
+`PLAN.md`, `TODO.md` and the like): `resume` at the start, a goal with steps and a
+checklist, every attempt (failed ones too), fact, decision and open question as a note when
+it happens, `summarize` to close a step, `checkpoint` before stopping, `recall` before
+investigating again. Files the user asks for and the repository's own documentation are
+still written as files. Without the PentaCore connector the agent says so once and keeps
+notes the usual way.
+
 ## Clear database
 
 Asks first, in the window, saying what goes and what stays. Then it switches Dusk Code's
