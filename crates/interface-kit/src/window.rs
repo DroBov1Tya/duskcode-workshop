@@ -9,7 +9,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use tao::{
     dpi::LogicalSize,
-    event::{Event, WindowEvent},
+    event::{Event, StartCause, WindowEvent},
     event_loop::{ControlFlow, EventLoopBuilder},
     platform::macos::WindowBuilderExtMacOS,
     window::{Fullscreen, WindowBuilder},
@@ -139,6 +139,12 @@ fn open(interface: &'static Interface) -> Result<()> {
     event_loop.run(move |event, _, flow| {
         *flow = ControlFlow::Wait;
         let delivery = match event {
+            // AppKit gives a bare binary the blank executable's icon as it finishes
+            // launching, so Dusk Code's goes in after that.
+            Event::NewEvents(StartCause::Init) => {
+                crate::set_app_icon();
+                return;
+            }
             Event::WindowEvent {
                 event: WindowEvent::CloseRequested,
                 ..

@@ -43,7 +43,7 @@ mod window {
     use serde_json::{Value, json};
     use tao::{
         dpi::LogicalSize,
-        event::{Event, WindowEvent},
+        event::{Event, StartCause, WindowEvent},
         event_loop::{ControlFlow, EventLoopBuilder},
         platform::macos::WindowBuilderExtMacOS,
         window::{Fullscreen, WindowBuilder},
@@ -110,7 +110,6 @@ mod window {
             .with_fullsize_content_view(true)
             .build(&event_loop)?;
         let menus = menu::Menus::install(event_loop.create_proxy())?;
-        dock_icon();
 
         // A capability for the top document alone, so no frame can speak for the page.
         let mut secret = [0u8; 32];
@@ -194,6 +193,12 @@ mod window {
                 at
             };
             let delivery = match event {
+                // AppKit gives a bare binary the blank executable's icon as it finishes
+                // launching, so Dusk Code's goes in after that.
+                Event::NewEvents(StartCause::Init) => {
+                    interface_kit::set_app_icon();
+                    return;
+                }
                 Event::WindowEvent {
                     event: WindowEvent::CloseRequested,
                     ..
@@ -318,22 +323,6 @@ mod window {
             };
             let _ = webview.evaluate_script(&page::deliver(&delivery));
         });
-    }
-
-    /// The program is not an app bundle, so the Dock would show a blank icon for it.
-    fn dock_icon() {
-        use objc2::{AllocAnyThread, MainThreadMarker};
-        use objc2_app_kit::{NSApplication, NSImage};
-        use objc2_foundation::NSData;
-
-        let Some(main) = MainThreadMarker::new() else {
-            return;
-        };
-        let data = NSData::with_bytes(include_bytes!("../web/apple-touch-icon.png"));
-        if let Some(image) = NSImage::initWithData(NSImage::alloc(), &data) {
-            // SAFETY: on the main thread, with an image that lives past the call.
-            unsafe { NSApplication::sharedApplication(main).setApplicationIconImage(Some(&image)) };
-        }
     }
 
     fn answer(asker: &Asker, result: Value) -> String {

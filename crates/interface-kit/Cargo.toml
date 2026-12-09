@@ -11,9 +11,12 @@ license.workspace = true
 # page to WebAssembly.
 [features]
 window = [
-    "dep:base64", "dep:getrandom", "dep:muda", "dep:rfd", "dep:serde", "dep:serde_json",
-    "dep:tao", "dep:wry",
+    "icon", "dep:base64", "dep:getrandom", "dep:muda", "dep:rfd", "dep:serde",
+    "dep:serde_json", "dep:tao", "dep:wry",
 ]
+# Dusk Code's icon in the Dock and the app switcher, for an interface with a window of
+# its own (Compact).
+icon = ["dep:objc2", "dep:objc2-app-kit", "dep:objc2-foundation"]
 build = ["dep:wasm-bindgen-cli-support"]
 
 [dependencies]
@@ -31,3 +34,7 @@ muda = { version = "=0.22.2", optional = true }
 rfd = { version = "=0.18.0", default-features = false, features = ["gtk3"], optional = true }
 tao = { version = "=0.38.0", optional = true }
 wry = { version = "=0.58.2", optional = true }
+# The app icon; the versions tao and wry already bring.
+objc2 = { version = "0.6", optional = true }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["NSApplication", "NSImage", "NSResponder"], optional = true }
+objc2-foundation = { version = "0.3", default-features = false, features = ["NSData"], optional = true }
