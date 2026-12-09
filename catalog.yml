@@ -85,6 +85,13 @@ plugins:
     tags: [telemetry, metrics, otlp]
     screenshots:
       - {file: 1-settings-tab.png, caption: "Its tab under Settings → Plugins: collector URL, format, send interval, counter reset, a header and Send now"}
+  pentacore-memory:
+    author: duskcode
+    license: MIT
+    source: https://github.com/DroBov1Tya/duskcode-workshop/tree/main/plugins/pentacore-memory
+    category: work
+    categories: [productivity, research]
+    tags: [pentacore, memory, agents, window]
   project-graph:
     author: duskcode
     license: MIT

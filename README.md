@@ -75,6 +75,7 @@ by their authors, and their names are used only to say who wrote the work.
 | [excode](plugins/excode) | ExCode, a desktop interface after OpenAI's Codex desktop app: a rail, projects and recents, one centred conversation, a card of the thread's changes, outputs and subagents | macOS |
 | [ios-simulator](plugins/ios-simulator) | Xcode's iOS Simulator in a panel, and a tool for the agent to use it | macOS |
 | [opentelemetry](plugins/opentelemetry) | Records which controls were pressed, turns, tool calls, errors and approvals, never what was written, and sends them in batches as plain JSON or OTLP/HTTP JSON to a URL you set | macOS |
+| [pentacore-memory](plugins/pentacore-memory) | PentaCore: what the PentaCore connector's memory holds, in a window of its own, with its size on disk and Clear database | macOS |
 | [project-graph](plugins/project-graph) | The project's graph in a window of its own: files and their links, a file's functions with who uses them, describe runs in the background | macOS |
 | [sandbox](plugins/sandbox) | Locks the agent's commands to the project: the Sandbox approval mode, with Seatbelt or Landlock | macOS, Linux |
 | [telegram](plugins/telegram) | Talk to duskcode from Telegram: messages, answers, questions and approvals | macOS |
@@ -109,6 +110,10 @@ kind and leaves the entry out of the list.
 
 [project-graph](plugins/project-graph) opens a window of its own from a button (`action:
 {window: [...]}`), which needs a duskcode with protocol 48.
+[pentacore-memory](plugins/pentacore-memory) opens one the same way, beside the
+[pentacore](connectors/pentacore) connector: it runs that connector's program and writes in
+`~/.pentacore`, two permissions a duskcode before 0.80.1 does not know, so such a duskcode
+shows it as needing a newer one.
 [excode](plugins/excode) and [crabby](plugins/crabby) are duskcode's own interface plugins,
 listed the same way as Compact and built on `crates/interface-kit` and `crates/interface-ui`.
 Their pages are Rust compiled to WebAssembly while the program is built, so their release
