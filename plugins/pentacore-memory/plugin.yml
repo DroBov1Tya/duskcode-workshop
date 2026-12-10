@@ -1,10 +1,10 @@
 name: pentacore-memory
 title: PentaCore
-version: 0.1.0
+version: 0.1.1
 # The first Dusk Code whose plugins may write a named folder and run a release
 # connector's program (`write` and `exec: [connector:…]` below).
 duskcode_version: "0.80.1"
-description: "What the PentaCore connector's memory holds, in a window of its own: notes, entities, open goals, active steps and open questions for every project and this one, the database's size on disk and when it was last written, and Clear database to start PentaCore empty."
+description: "What the PentaCore connector's memory holds, in a window of its own: notes, entities, open goals, active steps and open questions for every project and this one, the database's size on disk and when it was last written, and Clear database to start PentaCore empty. With it comes the working-memory skill: the agent keeps its goals, steps, attempts, findings, decisions and handoffs in PentaCore, not in markdown files."
 # Its window is the system's web view, as Project Graph's.
 platforms: [macos]
 # Only the desktop app can open a plugin's window.
