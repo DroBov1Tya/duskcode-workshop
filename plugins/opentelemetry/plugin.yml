@@ -3,6 +3,8 @@ version: 0.1.0
 description: Records usage counts and events and sends them in batches to a URL you set, as plain JSON or OTLP/HTTP JSON.
 # It sends through the core's broker, which Linux cannot hold a plugin to yet.
 platforms: [macos]
+# Its hooks run in the core, whichever client is open.
+clients: [gui, tui, web]
 # Its tab under Settings, Plugins; the values are kept in config.yml.
 title: OpenTelemetry
 settings:

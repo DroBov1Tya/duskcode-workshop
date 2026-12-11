@@ -3,6 +3,8 @@ version: 1.0.0
 description: "Talk to duskcode from Telegram: messages, answers, questions and approvals."
 # Linux keeps plugins that need the network off until they can be held to the broker.
 platforms: [macos]
+# Its bot runs in the core, whichever client is open.
+clients: [gui, tui, web]
 permissions:
   # It reaches Telegram only, through the core's broker.
   network: [https://api.telegram.org]

@@ -2,6 +2,8 @@ name: sandbox
 version: 1.0.0
 description: "Locks the agent's commands to the project: the Sandbox approval mode, with Seatbelt on macOS and Landlock on Linux."
 platforms: [macos, linux]
+# It confines commands in the core, whichever client is open.
+clients: [gui, tui, web]
 permissions:
   # Every confined command starts through ./bin/sandbox, outside the plugin's own sandbox:
   # one sandbox cannot start inside another.

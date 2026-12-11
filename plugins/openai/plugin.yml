@@ -3,6 +3,8 @@ version: 0.1.0
 description: "OpenAI for duskcode: sign in with a ChatGPT plan, or use an OpenAI API key."
 # Its release is built for macOS only (.github/workflows/release.yml), as telegram's.
 platforms: [macos]
+# Its models are the core's, in every client.
+clients: [gui, tui, web]
 permissions:
   # It reaches OpenAI's sign-in and API only, through the core's broker.
   network: [https://auth.openai.com, https://api.openai.com]

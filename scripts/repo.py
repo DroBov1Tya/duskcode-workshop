@@ -13,6 +13,8 @@ import yaml
 
 import pictures
 
+# The clients a plugin names in `clients`: the desktop app, the terminal and the browser.
+CLIENTS = ("gui", "tui", "web")
 # The fixed list an item's `categories` are picked from.
 CATEGORIES = ("coding", "review", "testing", "security", "research", "writing", "data", "devops",
               "design", "productivity", "devices", "communication")
@@ -359,6 +361,12 @@ def serves_provider(manifest):
     return isinstance(provides, dict) and "provider" in provides
 
 
+def clients_ok(clients):
+    """`clients` in plugin.yml: the clients the plugin is for, so each lists only its own."""
+    return isinstance(clients, list) and clients and len(set(map(str, clients))) == len(clients) \
+        and all(client in CLIENTS for client in clients)
+
+
 def plugin_problems(folder, meta):
     name = folder.name
     try:
@@ -369,6 +377,8 @@ def plugin_problems(folder, meta):
     if not isinstance(manifest, dict) or manifest.get("name") != name or not PLUGIN_NAME.match(name) \
             or not plain(str(manifest.get("version", "")), 40):
         found.append(f"{name}: plugin.yml has the folder's name and a version")
+    if isinstance(manifest, dict) and not clients_ok(manifest.get("clients")):
+        found.append(f"{name}: plugin.yml names the clients it is for, each once: {' '.join(CLIENTS)}")
     if not serves_provider(manifest) and (company := company_in(name)):
         found.append(f"{name}: the name carries the company name {company}")
     if isinstance(manifest, dict):
