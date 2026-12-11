@@ -23,7 +23,9 @@ Another repository laid out the same way publishes its own list with WORKSHOP_RE
 its `owner/name` (docs/external-repositories.md).
 
 A version already in the signed list keeps the packages it was signed with, whatever its
-release holds now, so a release changed on GitHub is never signed again. A new version's
+release holds now, so a release changed on GitHub is never signed again; it keeps its
+`clients` too, which must be what its packages' plugin.yml says, so a plugin.yml that
+names other clients takes effect with the plugin's next version. A new version's
 packages must carry a build attestation from this repository's release workflow, and
 their hashes are shown for a yes before they are signed. Every list gets the next serial
 and an expiry, so duskcode refuses an older or a stale list.
@@ -327,7 +329,8 @@ def entry(manifest_file, local, signed, confirm, out, installs):
     manifest = yaml.safe_load(manifest_file.read_text())
     name, version = manifest["name"], str(manifest["version"])
     before = signed.get(name)
-    if before and before["version"] == version:
+    signed_already = before and before["version"] == version
+    if signed_already:
         downloads = before["downloads"]
     else:
         downloads = packages(name, version, local or not confirm)
@@ -348,7 +351,9 @@ def entry(manifest_file, local, signed, confirm, out, installs):
         "kind": "interface" if interface else kind(manifest),
         "description": manifest.get("description", ""),
         "platforms": manifest.get("platforms", []),
-        "clients": manifest.get("clients", []),
+        # duskcode refuses a package whose plugin.yml names other clients than the list, so
+        # a version already signed keeps the clients its packages were built with.
+        "clients": before.get("clients", []) if signed_already else manifest.get("clients", []),
         "permissions": manifest.get("permissions", {}),
         "homepage": f"https://github.com/{REPO}/tree/main/plugins/{name}",
         "providers": providers,
